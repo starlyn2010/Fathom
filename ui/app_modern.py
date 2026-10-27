@@ -1,17 +1,19 @@
 """
 Nova Modern Native Web-GUI Launcher (Zero-Electron / Ultralight WebView)
-Features:
-- Live RAM & CPU Tracker (Nova process + System RAM usage)
-- Dynamic Model Switcher with hot-reload (compare Liquid 2.6B vs Qwen 1.5B)
-- Background In-App Model Downloader with Progress Bar
+Complete Bridge with real functional methods for all UI elements:
+- Workspaces / Project directory explorer
+- Real files / artifacts lister and viewer
+- Active memory inspection from dynamic memory engine
+- Real model downloader and switcher with RAM tracking
 """
 
 import os
 import sys
+import json
 import logging
 import webview
 import psutil
-from typing import Dict, Any
+from typing import Dict, Any, List
 
 logger = logging.getLogger("NovaGUI")
 
@@ -51,7 +53,6 @@ class NovaWebBridge:
     def get_hardware_audit(self) -> Dict[str, Any]:
         """Auditoría de hardware y lista de modelos."""
         audit = HardwareAuditor.audit_system()
-        # Marcar modelo activo actual
         for m in audit.get("available_models", audit.get("catalog", [])):
             m["is_active"] = (m.get("filename") == self.active_model_file)
         active = next((m for m in audit.get("available_models", audit.get("catalog", []))
@@ -99,10 +100,7 @@ class NovaWebBridge:
         return {"loaded": False, "name": "Ninguno", "filename": "", "size_mb": 0}
 
     def switch_model(self, filename: str) -> Dict[str, Any]:
-        """
-        Cambia el modelo activo: descarga el anterior de RAM y carga el nuevo.
-        Hot-reload real — no solo cambia el string.
-        """
+        """Hot-reload real del modelo en RAM."""
         target_path = os.path.join(MODELS_DIR, filename)
         if not os.path.exists(target_path):
             return {"status": "error", "message": f"El archivo {filename} no existe en disco."}
@@ -110,42 +108,77 @@ class NovaWebBridge:
         if filename == self.active_model_file:
             return {"status": "ok", "message": "Ese modelo ya está activo.", "active_model": self.get_active_model()}
 
-        logger.info(f"Switching model from {self.active_model_file} -> {filename}")
+        logger.info(f"Switching model: {self.active_model_file} -> {filename}")
         self.active_model_file = filename
 
-        # Hot-reload: recargar el motor embebido con el nuevo modelo
         try:
             engine = self.orchestrator.integrator.embedded_engine
-            # Liberar modelo anterior de RAM
             if engine.llm is not None:
                 del engine.llm
                 engine.llm = None
-                logger.info("Previous model freed from RAM.")
-
-            # Cargar nuevo modelo
             engine.model_path = target_path
             success = engine.load_model()
 
             if success:
-                logger.info(f"Model {filename} loaded successfully.")
                 return {
                     "status": "success",
                     "message": f"Modelo cambiado a {filename}",
                     "active_model": self.get_active_model()
                 }
-            else:
-                return {"status": "error", "message": "No se pudo cargar el modelo."}
+            return {"status": "error", "message": "No se pudo cargar el modelo."}
         except Exception as e:
-            logger.error(f"Error switching model: {e}")
             return {"status": "error", "message": f"Error al cambiar modelo: {e}"}
 
     def start_download_model(self, model_id: str) -> Dict[str, Any]:
-        """Inicia la descarga de un modelo oficial (ej: Qwen 1.5B)."""
         return ModelManager.start_download(model_id)
 
     def get_download_progress(self) -> Dict[str, Any]:
-        """Consulta el estado del progreso de la descarga en vivo."""
         return ModelManager.get_download_progress()
+
+    # =========================================================================
+    # REAL FUNCTIONAL UTILITIES FOR UI PANELS
+    # =========================================================================
+    def get_workspace_files(self) -> List[Dict[str, Any]]:
+        """Lista archivos reales del proyecto para el panel derecho de Artifacts."""
+        files = []
+        try:
+            for entry in os.listdir(ROOT_DIR):
+                full_path = os.path.join(ROOT_DIR, entry)
+                if os.path.isfile(full_path) and not entry.startswith("."):
+                    ext = os.path.splitext(entry)[1].lower().replace(".", "")
+                    size_kb = round(os.path.getsize(full_path) / 1024, 1)
+                    files.append({
+                        "name": entry,
+                        "path": full_path,
+                        "ext": ext or "txt",
+                        "size_kb": size_kb
+                    })
+        except Exception as e:
+            logger.error(f"Error reading workspace: {e}")
+        return files[:8]
+
+    def read_file_content(self, filename: str) -> Dict[str, Any]:
+        """Lee el contenido de un archivo real del proyecto al hacer clic en Artifacts."""
+        target = os.path.join(ROOT_DIR, os.path.basename(filename))
+        if not os.path.exists(target):
+            return {"status": "error", "message": "Archivo no encontrado"}
+        try:
+            with open(target, "r", encoding="utf-8", errors="replace") as f:
+                content = f.read(2500)
+            return {"status": "success", "filename": os.path.basename(filename), "content": content}
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
+
+    def get_recent_memories(self) -> List[str]:
+        """Obtiene las memorias reales almacenadas en el motor de memoria."""
+        try:
+            mem_engine = self.orchestrator.memory
+            if hasattr(mem_engine, "storage") and hasattr(mem_engine.storage, "memories"):
+                mems = [m.content for m in mem_engine.storage.memories[-5:]]
+                return mems if mems else ["Memoria inicializada sin registros previos."]
+        except Exception:
+            pass
+        return ["Sistema ReAct listo. 0 telemetría activa."]
 
 
 def launch_gui():
@@ -156,10 +189,10 @@ def launch_gui():
         title="Nova AI",
         url=html_path,
         js_api=bridge,
-        width=1100,
-        height=780,
-        min_size=(880, 600),
-        background_color="#f7f7f8"
+        width=1140,
+        height=800,
+        min_size=(900, 640),
+        background_color="#ffffff"
     )
     webview.start(debug=False)
 

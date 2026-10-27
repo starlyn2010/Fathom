@@ -20,7 +20,7 @@
       --text-secondary: #475467;
       --text-tertiary: #98a2b3;
       --accent-green: #12b76a;
-      --accent-green-bg: #ecfdf3;
+      --accent-blue: #2563eb;
       --btn-dark: #0f172a;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -54,49 +54,23 @@
       color: var(--text-secondary);
       flex-shrink: 0;
     }
-
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .nav-arrows {
-      display: flex;
-      gap: 8px;
-      color: var(--text-tertiary);
-    }
+    .nav-left { display: flex; align-items: center; gap: 16px; }
     .nav-arrows button {
       background: none; border: none; cursor: pointer; color: var(--text-tertiary); font-size: 13px;
     }
     .nav-arrows button:hover { color: var(--text-primary); }
-
-    .nav-menu {
-      display: flex;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
+    .nav-menu { display: flex; gap: 14px; font-size: 12px; }
     .nav-menu span { cursor: pointer; }
     .nav-menu span:hover { color: var(--text-primary); }
 
-    .nav-right-icons {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--text-tertiary);
-      font-size: 13px;
-    }
-
-    /* MAIN APP BODY */
+    /* WORKSPACE */
     #app-body {
       flex: 1;
       display: flex;
       overflow: hidden;
     }
 
-    /* ==========================================================================
-       LEFT SIDEBAR (Matches Qoder 100%)
-       ========================================================================== */
+    /* LEFT SIDEBAR */
     #sidebar {
       width: 220px;
       min-width: 220px;
@@ -108,14 +82,7 @@
       padding: 10px 8px 12px;
     }
 
-    .sidebar-top-section {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    /* Coding Pill Selector at top of sidebar */
-    .pill-coding-mode {
+    .pill-mode-indicator {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -148,7 +115,7 @@
     }
     .sidebar-btn:hover { background: rgba(0,0,0,0.04); color: var(--text-primary); }
 
-    .sidebar-label-group {
+    .sidebar-section-title {
       font-size: 11px;
       font-weight: 600;
       color: var(--text-tertiary);
@@ -176,30 +143,6 @@
       font-weight: 600;
     }
 
-    .sidebar-bottom-section {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .bonus-credits-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-    .bonus-icon {
-      width: 24px; height: 24px; border-radius: 6px; background: #f0fdf4;
-      color: var(--accent-green); display: flex; align-items: center; justify-content: center;
-    }
-
     .profile-pill {
       display: flex;
       align-items: center;
@@ -211,16 +154,13 @@
       color: var(--text-primary);
       cursor: pointer;
     }
-    .profile-pill:hover { background: rgba(0,0,0,0.04); }
     .profile-avatar {
       width: 22px; height: 22px; border-radius: 50%;
       background: #cbd5e1; color: #334155; font-size: 11px;
       font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
 
-    /* ==========================================================================
-       CENTER COLUMN (Stream & Home States)
-       ========================================================================== */
+    /* CENTER WORKSPACE */
     #center-column {
       flex: 1;
       display: flex;
@@ -230,7 +170,6 @@
       position: relative;
     }
 
-    /* Top Project Title Bar in Center */
     .center-top-bar {
       height: 42px;
       padding: 0 32px;
@@ -239,18 +178,17 @@
       justify-content: space-between;
       border-bottom: 1px solid rgba(0,0,0,0.04);
       font-size: 13px;
-      color: var(--text-secondary);
     }
-    .project-name-pill {
+    .project-name-btn {
       font-weight: 600;
       color: var(--text-primary);
       display: flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      background: none; border: none;
     }
 
-    /* Chat & Content Container */
     #center-content {
       flex: 1;
       overflow-y: auto;
@@ -260,7 +198,7 @@
       gap: 20px;
     }
 
-    /* HOME SCREEN (When entering the app, before chatting) */
+    /* HOME SCREEN */
     #home-screen {
       flex: 1;
       display: flex;
@@ -290,19 +228,10 @@
       border-radius: 12px;
       color: white; font-weight: 700; font-size: 22px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
     }
-    .home-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-    .home-desc {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      max-width: 480px;
-      line-height: 1.6;
-    }
+    .home-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+    .home-desc { font-size: 13.5px; color: var(--text-secondary); max-width: 480px; line-height: 1.6; }
+
     .home-grid-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -324,18 +253,10 @@
       background: #f1f5f9;
       transform: translateY(-1px);
     }
-    .action-starter-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-    .action-starter-sub {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      margin-top: 2px;
-    }
+    .action-starter-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .action-starter-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
 
-    /* CHAT STREAM (When conversation is active) */
+    /* CHAT STREAM */
     #conversation-stream {
       display: none;
       flex-direction: column;
@@ -347,12 +268,7 @@
       width: 100%;
       margin: 0 auto;
     }
-
-    .user-row {
-      display: flex;
-      justify-content: flex-end;
-      width: 100%;
-    }
+    .user-row { display: flex; justify-content: flex-end; width: 100%; }
     .user-pill {
       background: #f2f4f7;
       color: var(--text-primary);
@@ -363,41 +279,11 @@
       max-width: 80%;
       white-space: pre-wrap;
     }
+    .nova-row { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 
-    .nova-row {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* QODER SPEC CARDS (From user screenshot) */
-    .spec-card {
-      border: 1px solid var(--border);
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 6px 0;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-    }
-    .spec-card:hover { border-color: var(--border-dark); }
-    .spec-left { display: flex; align-items: center; gap: 10px; }
-    .spec-icon {
-      width: 28px; height: 28px; border-radius: 6px;
-      background: #f2f4f7; color: #475467;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 11px; font-family: var(--font-mono);
-    }
-    .spec-icon.blue { background: #eff8ff; color: #175cd3; }
-    .spec-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-    .spec-ext { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
-
-    /* Collapsible Thought */
+    /* Thought Accordion */
     .thought-disclosure {
-      margin: 4px 0 10px 0;
+      margin: 2px 0 8px 0;
       border-left: 2px solid #cbd5e1;
       padding-left: 10px;
     }
@@ -415,29 +301,20 @@
       white-space: pre-wrap;
     }
 
-    /* Markdown Text */
-    .markdown-body {
-      font-size: 14px;
-      line-height: 1.7;
-      color: #1d2939;
-    }
+    .markdown-body { font-size: 14px; line-height: 1.7; color: #1d2939; }
     .markdown-body p { margin: 6px 0; }
     .markdown-body ul, .markdown-body ol { padding-left: 20px; margin: 6px 0; }
-    .markdown-body li { margin: 2px 0; }
     .markdown-body code {
       background: #f2f4f7; padding: 2px 5px; border-radius: 4px;
       font-family: var(--font-mono); font-size: 12.5px; color: #026aa2;
     }
 
-    /* ==========================================================================
-       QODER INPUT DOCK (Capsule at bottom)
-       ========================================================================== */
+    /* INPUT DOCK */
     #input-dock {
       padding: 10px 32px 18px;
       background: var(--bg-center);
       flex-shrink: 0;
     }
-
     .dock-shell {
       max-width: 780px;
       margin: 0 auto;
@@ -449,33 +326,19 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s;
     }
-    .dock-shell:focus-within {
-      border-color: #98a2b3;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
-    }
-
+    .dock-shell:focus-within { border-color: #98a2b3; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
     #user-input {
       width: 100%; border: none; outline: none; background: transparent;
       resize: none; font-size: 13.5px; line-height: 1.5; color: var(--text-primary);
       min-height: 28px; max-height: 140px; font-family: inherit;
     }
-    #user-input::placeholder { color: #98a2b3; }
-
     .dock-bottom-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid #f2f4f7;
-      padding-top: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid #f2f4f7; padding-top: 8px;
     }
-
-    .dock-left-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .dock-left-actions { display: flex; align-items: center; gap: 8px; }
     .tool-btn {
       width: 24px; height: 24px; border-radius: 6px;
       background: none; border: none; color: #667085;
@@ -488,29 +351,16 @@
       font-size: 11px; color: #b54708; background: #fffaeb;
       border: 1px solid #fedf89; padding: 2px 8px; border-radius: 6px;
       font-weight: 500; display: flex; align-items: center; gap: 4px;
-    }
-
-    .dock-right-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .model-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: #344054;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 6px;
       cursor: pointer;
     }
-    .model-badge:hover { border-color: #cbd5e1; }
 
+    .dock-right-actions { display: flex; align-items: center; gap: 8px; }
+    .model-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: #f8fafc; border: 1px solid var(--border);
+      color: #344054; font-size: 11.5px; font-weight: 600;
+      padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    }
     .btn-send-round {
       width: 28px; height: 28px; border-radius: 50%;
       background: var(--btn-dark); border: none; color: white;
@@ -520,19 +370,11 @@
     .btn-send-round:disabled { background: #eaecf0; color: #98a2b3; cursor: not-allowed; }
 
     .dock-subtext {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: #98a2b3;
-      max-width: 780px;
-      margin: 4px auto 0;
-      padding: 0 4px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: #98a2b3; max-width: 780px; margin: 4px auto 0; padding: 0 4px;
     }
 
-    /* ==========================================================================
-       RIGHT INSPECTOR (Exact Qoder Knowledge, Memory & Artifacts Pane)
-       ========================================================================== */
+    /* RIGHT INSPECTOR (Interactive Real Artifacts & Memory) */
     #right-pane {
       width: 250px;
       min-width: 250px;
@@ -545,25 +387,6 @@
       gap: 16px;
     }
 
-    .right-header {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--accent-green);
-      font-weight: 600;
-    }
-
-    .project-summary-box {
-      font-size: 11px;
-      color: #475467;
-      line-height: 1.5;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-
     .right-section-title {
       font-size: 10.5px;
       font-weight: 700;
@@ -573,21 +396,24 @@
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
 
     .artifact-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 4px;
+      justify-content: space-between;
+      padding: 6px 6px;
       border-radius: 6px;
       font-size: 11.5px;
       color: #344054;
       cursor: pointer;
+      transition: background 0.1s;
     }
     .artifact-row:hover { background: #f2f4f7; }
+    .artifact-size { font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono); }
 
-    /* Modal */
+    /* Modals & Viewer */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 50;
       background: rgba(16, 24, 40, 0.4);
@@ -597,7 +423,7 @@
     .modal-overlay.open { display: flex; }
     .modal-card {
       background: #ffffff; border-radius: 12px;
-      border: 1px solid var(--border); width: 100%; max-width: 520px;
+      border: 1px solid var(--border); width: 100%; max-width: 540px;
       padding: 20px 22px; max-height: 80vh; overflow-y: auto;
       box-shadow: 0 20px 40px rgba(0,0,0,0.1);
     }
@@ -606,41 +432,41 @@
       margin-bottom: 8px; cursor: pointer; transition: all 0.1s;
     }
     .model-item:hover { border-color: #98a2b3; background: #f9fafb; }
-    .model-item.active { border-color: #175cd3; background: #eff8ff; }
+    .model-item.active { border-color: #2563eb; background: #eff6ff; }
   </style>
 </head>
 <body>
 
-  <!-- ==================== TOP WINDOW NAVIGATION ==================== -->
+  <!-- TOP MENUBAR -->
   <header id="top-nav">
     <div class="nav-left">
       <div class="nav-arrows">
-        <button onclick="window.history.back()" title="Atrás">←</button>
-        <button onclick="window.history.forward()" title="Adelante">→</button>
+        <button onclick="goHome()" title="Ir al inicio">←</button>
+        <button onclick="startNewChat()" title="Nueva sesión">→</button>
       </div>
       <div class="nav-menu">
-        <span>File</span>
-        <span>Edit</span>
-        <span>View</span>
-        <span>Help</span>
+        <span onclick="goHome()">Proyecto</span>
+        <span onclick="openSettings()">Modelos</span>
+        <span onclick="loadWorkspaceFiles()">Archivos</span>
+        <span onclick="alert('Nova AI v2.8.0 - Agente local-first autónomo\n0 telemetría, 100% privacidad')">Acerca de</span>
       </div>
     </div>
 
-    <div class="nav-right-icons">
-      <span style="cursor:pointer;" onclick="goHome()" title="Pantalla principal">📁</span>
-      <span style="cursor:pointer;" onclick="openSettings()" title="Ajustes de modelo">⚙</span>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span id="quick-status-dot" style="font-size:11px; color:#12b76a; font-weight:600;">● CPU Listo</span>
+      <button onclick="openSettings()" title="Ajustes de modelo" style="background:none; border:none; cursor:pointer; color:#667085;">⚙</button>
     </div>
   </header>
 
-  <!-- ==================== MAIN THREE-PANE WORKSPACE ==================== -->
+  <!-- APP BODY -->
   <div id="app-body">
 
-    <!-- 1. LEFT SIDEBAR (Qoder) -->
+    <!-- 1. LEFT SIDEBAR -->
     <aside id="sidebar">
       <div class="sidebar-top-section">
-        <div class="pill-coding-mode">
+        <div class="pill-mode-indicator" onclick="openSettings()" title="Modo actual del agente">
           <span>⚡</span>
-          <span>Coding</span>
+          <span>Coding Agent</span>
         </div>
 
         <button class="sidebar-btn" onclick="startNewChat()">
@@ -648,17 +474,17 @@
           <span>New Task</span>
         </button>
 
-        <button class="sidebar-btn" onclick="goHome()">
+        <button class="sidebar-btn" onclick="focusSearchPrompt()">
           <span>🔍</span>
-          <span>Search</span>
+          <span>Buscar en código</span>
         </button>
 
-        <div class="sidebar-label-group">
+        <div class="sidebar-section-title">
           <span>Workspaces</span>
-          <span style="cursor:pointer;" onclick="startNewChat()">＋</span>
+          <span style="cursor:pointer;" onclick="loadWorkspaceFiles()" title="Refrescar archivos">⟳</span>
         </div>
 
-        <div class="sidebar-label-group">
+        <div class="sidebar-section-title">
           <span>Recent tasks</span>
         </div>
         <div id="tasks-history">
@@ -667,22 +493,14 @@
       </div>
 
       <div class="sidebar-bottom-section">
-        <button class="sidebar-btn" style="font-size:12px;">
-          <span>⚡</span> Automations
+        <button class="sidebar-btn" onclick="quickPrompt('Muestra las herramientas activas en ReAct')" style="font-size:12px;">
+          <span>⚡</span> Herramientas activas
         </button>
-        <button class="sidebar-btn" style="font-size:12px;">
-          <span>🧩</span> Extensions
+        <button class="sidebar-btn" onclick="openSettings()" style="font-size:12px;">
+          <span>🧩</span> Gestor de Modelos
         </button>
 
-        <div class="bonus-credits-card" onclick="openSettings()">
-          <div class="bonus-icon">🎁</div>
-          <div style="flex:1;">
-            <div style="font-weight:600; color:var(--text-primary);">Inferencia Local SOTA</div>
-            <div style="font-size:10px; color:var(--text-tertiary);">0 Telemetría · CPU activa</div>
-          </div>
-        </div>
-
-        <div class="profile-pill">
+        <div class="profile-pill" onclick="openSettings()">
           <div class="profile-avatar">S</div>
           <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Starlyn · Local First</div>
           <span style="color:var(--text-tertiary); font-size:11px;">⚙</span>
@@ -690,14 +508,14 @@
       </div>
     </aside>
 
-    <!-- 2. CENTER WORKSPACE -->
+    <!-- 2. CENTER COLUMN -->
     <main id="center-column">
       <div class="center-top-bar">
-        <div class="project-name-pill" onclick="goHome()">
+        <button class="project-name-btn" onclick="goHome()" title="Volver a la pantalla principal">
           <span>Seleccionar proyecto destacado</span>
           <span style="font-size:10px; color:var(--text-tertiary);">⋯</span>
-        </div>
-        <div style="font-size:11px; color:#12b76a; font-weight:600;">
+        </button>
+        <div style="font-size:11px; color:#12b76a; font-weight:600;" id="status-chip">
           ● 100% Local CPU
         </div>
       </div>
@@ -728,7 +546,7 @@
                 <div class="action-starter-sub">Cálculos simbólicos sin LLM</div>
               </div>
 
-              <div class="action-starter-card" onclick="quickPrompt('Busca en la web: últimas noticias de Liquid Foundation Models')">
+              <div class="action-starter-card" onclick="quickPrompt('Busca en la web: ultimas novedades de IA local en 2025')">
                 <div class="action-starter-title">🌐 DuckDuckGo Web</div>
                 <div class="action-starter-sub">Búsqueda directa local</div>
               </div>
@@ -736,80 +554,75 @@
           </div>
         </div>
 
-        <!-- B) CONVERSATION STREAM (When chat is in progress) -->
-        <div id="conversation-stream">
-          <!-- Dynamic messages go here -->
-        </div>
+        <!-- B) CONVERSATION STREAM -->
+        <div id="conversation-stream"></div>
       </div>
 
       <!-- QODER PROMPT DOCK -->
       <footer id="input-dock">
         <div class="dock-shell">
           <textarea id="user-input"
-            placeholder="Press and hold the mouse to dictate text, or type prompt..."
+            placeholder="Escribe tu instrucción para Nova o presiona Enter..."
             rows="1"
             onkeydown="handleKey(event)"
             oninput="autoResize(this)"></textarea>
 
           <div class="dock-bottom-row">
             <div class="dock-left-actions">
-              <button class="tool-btn" onclick="alert('Adjuntar archivo')" title="Adjuntar">+</button>
-              <button class="tool-btn" title="Mención">@</button>
-              <div class="permission-pill">
+              <button class="tool-btn" onclick="attachFilePrompt()" title="Adjuntar archivo del proyecto">+</button>
+              <button class="tool-btn" onclick="insertMention('@')" title="Mencionar herramienta o archivo">@</button>
+              <div class="permission-pill" onclick="alert('Permiso: Modo autónomo local con acceso completo a archivos y comandos PowerShell en tu máquina.')" title="Modo de ejecución del agente">
                 <span>⚠</span> Full access
               </div>
             </div>
 
             <div class="dock-right-actions">
-              <div class="model-badge" onclick="openSettings()">
+              <div class="model-badge" onclick="openSettings()" title="Clic para cambiar de modelo GGUF">
                 <span id="dock-model-name">Liquid LFM 2.5 (2.6B)</span>
                 <span style="font-size:9px; color:#98a2b3;">▾</span>
               </div>
-              <button class="btn-send-round" id="send-btn" onclick="sendMessage()">↑</button>
+              <button class="btn-send-round" id="send-btn" onclick="sendMessage()" title="Enviar instrucción">↑</button>
             </div>
           </div>
         </div>
 
         <div class="dock-subtext">
-          <span>🖥 Local Host</span>
-          <span id="ram-meter">RAM: ... MB · 32%</span>
+          <span>🖥 Local Host · 0 Telemetría</span>
+          <span id="ram-meter">RAM: ... MB</span>
         </div>
       </footer>
     </main>
 
-    <!-- 3. RIGHT INSPECTOR (Artifacts & Knowledge) -->
+    <!-- 3. RIGHT INSPECTOR (Functional Real Artifacts & Memory) -->
     <aside id="right-pane">
-      <div class="right-header">
-        <span>🌱 Updated just now</span>
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:11px; font-weight:700; color:#12b76a;">🌱 Memoria Sincronizada</span>
+        <button onclick="loadWorkspaceFiles()" style="background:none; border:none; cursor:pointer; color:#98a2b3; font-size:11px;" title="Refrescar">⟳</button>
       </div>
 
-      <div class="project-summary-box">
-        Nova opera en modo local-first de bajo consumo (CPU). No requiere Ollama ni servicios en background.
+      <div style="font-size:11.5px; color:#475467; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px 12px; line-height:1.5;" id="inspector-summary">
+        Nova opera directamente sobre tu CPU. Ejecuta comandos de PowerShell y edita código con diffs quirúrgicos.
       </div>
 
-      <div class="right-section-title">Artifacts</div>
-      <div class="artifact-row">
-        <span>📄</span>
-        <span>SPEC_FRAGILITY_PAPER_V2.txt</span>
+      <div class="right-section-title">
+        <span>Archivos del Proyecto</span>
+        <span style="font-size:10px; color:#98a2b3;" id="files-count">...</span>
       </div>
-      <div class="artifact-row">
-        <span>📝</span>
-        <span>NUEVOS_EXPERIMENTOS.md</span>
-      </div>
-      <div class="artifact-row">
-        <span>📘</span>
-        <span>README.md</span>
+      <div id="real-artifacts-list" style="display:flex; flex-direction:column; gap:2px;">
+        <div style="font-size:11px; color:#98a2b3;">Cargando archivos...</div>
       </div>
 
-      <div class="right-section-title" style="margin-top:10px;">Knowledge</div>
-      <div style="font-size:11.5px; color:#475467; display:flex; align-items:center; gap:6px;">
-        <span style="color:#12b76a;">●</span> Memory updated
+      <div class="right-section-title" style="margin-top:8px;">
+        <span>Memorias Recientes</span>
+      </div>
+      <div id="real-memories-list" style="font-size:11px; color:#475467; display:flex; flex-direction:column; gap:6px;">
+        <div>● Sistema ReAct inicializado.</div>
       </div>
     </aside>
 
   </div>
 
-  <!-- ==================== MODAL DE MODELOS ==================== -->
+  <!-- MODAL DE MODELOS -->
   <div class="modal-overlay no-select" id="settings-modal" onclick="modalBgClick(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -820,19 +633,38 @@
     </div>
   </div>
 
+  <!-- FILE VIEWER MODAL (When clicking any file in Artifacts) -->
+  <div class="modal-overlay no-select" id="file-modal" onclick="closeFileModal()">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="file-modal-title" style="font-size:14px; font-weight:700; color:#0f172a;">Archivo</h3>
+        <button onclick="closeFileModal()" style="background:none; border:none; cursor:pointer; color:#667085;">✕</button>
+      </div>
+      <pre id="file-modal-content" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; font-size:12px; font-family:var(--font-mono); color:#1e293b; max-height:360px; overflow-y:auto; white-space:pre-wrap;"></pre>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button onclick="askNovaAboutFile()" class="sidebar-btn" style="width:auto; background:#0f172a; color:#fff; padding:6px 14px; font-size:12px;">Preguntar a Nova sobre este archivo</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let isThinking = false;
     let isHome = true;
+    let selectedFileForPrompt = '';
 
     marked.setOptions({ breaks: true, gfm: true });
 
     window.addEventListener('load', async () => {
       autoResize(document.getElementById('user-input'));
       await pollTelemetry();
+      await loadWorkspaceFiles();
       setInterval(pollTelemetry, 3500);
 
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeSettings();
+        if (e.key === 'Escape') {
+          closeSettings();
+          closeFileModal();
+        }
       });
     });
 
@@ -857,6 +689,23 @@
       document.getElementById('conversation-stream').style.display = 'flex';
       document.getElementById('user-input').value = prompt;
       sendMessage();
+    }
+
+    function focusSearchPrompt() {
+      const inp = document.getElementById('user-input');
+      inp.value = 'Busca en los archivos del proyecto: ';
+      inp.focus();
+    }
+
+    function attachFilePrompt() {
+      loadWorkspaceFiles();
+      alert('Selecciona cualquier archivo del panel derecho "Archivos del Proyecto" para inspeccionarlo o consultarlo con Nova.');
+    }
+
+    function insertMention(char) {
+      const inp = document.getElementById('user-input');
+      inp.value += ' ' + char;
+      inp.focus();
     }
 
     function handleKey(e) {
@@ -909,6 +758,7 @@
 
         appendNovaMsg(reply, thinking, duration);
         if (res.nova_ram_mb) updateRam(res);
+        await loadWorkspaceFiles();
       } catch(err) {
         document.getElementById(tid)?.remove();
         appendNovaMsg(`⚠ Error: ${err.message}`);
@@ -983,6 +833,69 @@
 
     function esc(s) {
       return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // REAL WORKSPACE FILES & ARTIFACTS
+    async function loadWorkspaceFiles() {
+      try {
+        const files = await window.pywebview.api.get_workspace_files();
+        const list = document.getElementById('real-artifacts-list');
+        document.getElementById('files-count').textContent = `${files.length} archivos`;
+
+        if (!files || files.length === 0) {
+          list.innerHTML = '<div style="font-size:11px; color:#98a2b3;">No hay archivos detectados.</div>';
+          return;
+        }
+
+        list.innerHTML = files.map(f => `
+          <div class="artifact-row" onclick="viewFile('${f.name}')" title="Clic para ver contenido">
+            <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+              <span>${getFileIcon(f.ext)}</span>
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(f.name)}</span>
+            </div>
+            <span class="artifact-size">${f.size_kb} KB</span>
+          </div>`).join('');
+
+        const mems = await window.pywebview.api.get_recent_memories();
+        const memList = document.getElementById('real-memories-list');
+        memList.innerHTML = mems.map(m => `<div>● ${esc(m.slice(0, 70))}${m.length > 70 ? '…' : ''}</div>`).join('');
+      } catch(e) {}
+    }
+
+    function getFileIcon(ext) {
+      if (['py'].includes(ext)) return '🐍';
+      if (['md'].includes(ext)) return '📝';
+      if (['json', 'yaml', 'yml'].includes(ext)) return '⚙';
+      if (['txt', 'log'].includes(ext)) return '📄';
+      if (['bat', 'ps1'].includes(ext)) return '⚡';
+      return '📄';
+    }
+
+    async function viewFile(filename) {
+      selectedFileForPrompt = filename;
+      try {
+        const res = await window.pywebview.api.read_file_content(filename);
+        if (res.status === 'success') {
+          document.getElementById('file-modal-title').textContent = res.filename;
+          document.getElementById('file-modal-content').textContent = res.content;
+          document.getElementById('file-modal').classList.add('open');
+        } else {
+          alert('Error: ' + res.message);
+        }
+      } catch(e) {
+        alert('Error al leer archivo: ' + e);
+      }
+    }
+
+    function closeFileModal() {
+      document.getElementById('file-modal').classList.remove('open');
+    }
+
+    function askNovaAboutFile() {
+      closeFileModal();
+      if (selectedFileForPrompt) {
+        quickPrompt(`Lee y analiza el archivo ${selectedFileForPrompt} y explica su propósito.`);
+      }
     }
 
     async function pollTelemetry() {
