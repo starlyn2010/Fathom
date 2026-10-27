@@ -63,14 +63,54 @@ class ModelManager:
         os.makedirs(MODELS_DIR, exist_ok=True)
         local_files = [f for f in os.listdir(MODELS_DIR) if f.endswith(".gguf")]
 
+        # Detectar modelo activo (el primero encontrado, LFM tiene prioridad)
+        active_file = ""
+        for pref in ["LFM", "qwen", "llama", "Llama"]:
+            match = next((f for f in local_files if pref.lower() in f.lower()), None)
+            if match:
+                active_file = match
+                break
+        if not active_file and local_files:
+            active_file = local_files[0]
+
         catalog = []
         for m in OFFICIAL_MODELS_CATALOG:
             item = dict(m)
-            item["downloaded"] = m["filename"] in local_files
-            if item["downloaded"]:
+            is_downloaded = m["filename"] in local_files
+            item["is_downloaded"] = is_downloaded
+            item["downloaded"] = is_downloaded  # compatibilidad
+            item["is_active"] = (m["filename"] == active_file)
+            item["model_id"] = m["id"]
+            if is_downloaded:
                 filepath = os.path.join(MODELS_DIR, m["filename"])
-                item["actual_size_mb"] = round(os.path.getsize(filepath) / (1024 * 1024), 1)
+                try:
+                    item["size_mb"] = round(os.path.getsize(filepath) / (1024 * 1024), 1)
+                except Exception:
+                    pass
             catalog.append(item)
+
+        # También incluir cualquier GGUF local que no esté en el catálogo
+        catalog_filenames = {m["filename"] for m in OFFICIAL_MODELS_CATALOG}
+        for fname in local_files:
+            if fname not in catalog_filenames:
+                fpath = os.path.join(MODELS_DIR, fname)
+                try:
+                    size_mb = round(os.path.getsize(fpath) / (1024 * 1024), 1)
+                except Exception:
+                    size_mb = 0
+                catalog.append({
+                    "id": fname,
+                    "model_id": fname,
+                    "name": fname,
+                    "filename": fname,
+                    "description": "Modelo local personalizado",
+                    "size_mb": size_mb,
+                    "is_downloaded": True,
+                    "downloaded": True,
+                    "is_active": (fname == active_file),
+                    "ram_required_gb": round(size_mb / 700, 1),
+                })
+
         return catalog
 
     @staticmethod
@@ -132,6 +172,12 @@ class HardwareAuditor:
         used_ram_gb = round(mem.used / (1024 ** 3), 1)
         cpu_count = os.cpu_count() or 2
 
+        try:
+            import platform
+            cpu_name = platform.processor() or f"{cpu_count} núcleos"
+        except Exception:
+            cpu_name = f"{cpu_count} núcleos"
+
         if total_ram_gb <= 4.5:
             recommended_model_id = "qwen2.5-coder-1.5b"
             tier = "Ultra-Light (4GB RAM)"
@@ -142,13 +188,20 @@ class HardwareAuditor:
             recommended_model_id = "liquid-2.6b"
             tier = "Alto Rendimiento (16GB RAM)"
 
+        catalog = ModelManager.get_available_models()
+        active_model = next((m for m in catalog if m.get("is_active")), None)
+
         return {
             "total_ram_gb": total_ram_gb,
+            "ram_total_gb": total_ram_gb,       # alias para la UI
             "avail_ram_gb": avail_ram_gb,
             "used_ram_gb": used_ram_gb,
             "ram_percent": mem.percent,
             "cpu_cores": cpu_count,
+            "cpu_name": cpu_name,
             "tier": tier,
             "recommended_model_id": recommended_model_id,
-            "catalog": ModelManager.get_available_models()
+            "catalog": catalog,
+            "available_models": catalog,        # alias que usa la UI
+            "active_model": active_model or {}
         }
