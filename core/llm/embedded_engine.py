@@ -126,7 +126,7 @@ class EmbeddedInferenceEngine:
             return thought, answer if answer else raw
 
         # 2. Marcador con exclamación invertida (¡) o interrogación invertida (¿)
-        inv_match = re.search(r'^(.*?)(¡.*)', raw, re.DOTALL)
+        inv_match = re.search(r'^(.*?)(¡.*|¿.*)', raw, re.DOTALL)
         if inv_match and len(inv_match.group(1).strip()) > 10:
             thought = inv_match.group(1).strip()
             answer = inv_match.group(2).strip()
@@ -135,22 +135,20 @@ class EmbeddedInferenceEngine:
             return thought, answer
 
         # 3. Transición de monólogo en inglés hacia saludo/respuesta en español
-        spanish_starts = (
-            r'(?:Hola\b|Soy Nova\b|Entendido\b|Claro\b|Por supuesto\b|Aquí\b|'
-            r'El resultado\b|Para \b|Con gusto\b|De acuerdo\b|En qué puedo\b|'
-            r'Saludos\b|No puedo\b|Hecho\b|Como asistente\b)'
-        )
-        m = re.search(rf'^(.*?(?:\.|\n))\s*({spanish_starts}.*)', raw, re.DOTALL | re.IGNORECASE)
-        if m and len(m.group(1).strip()) > 15:
-            thought_cand = m.group(1).strip()
-            ans_cand = m.group(2).strip()
-            p1_lower = thought_cand.lower()
-            if any(w in p1_lower for w in [
-                'user', 'respond', 'spanish', 'english', 'instruction',
-                'greeting', 'think', 'rule', 'let me', 'should', 'must', 'always', 'never'
-            ]):
-                thought_cand = re.sub(r'</?(?:think|reasoning|thought)>', '', thought_cand, flags=re.IGNORECASE).strip()
-                ans_cand = re.sub(r'</?(?:think|reasoning|thought)>', '', ans_cand, flags=re.IGNORECASE).strip()
-                return thought_cand, ans_cand
+        # Encuentra la PRIMERA ocurrencia donde el razonamiento en inglés termina y comienza el español
+        pattern = r'(\.|\n)\s*([¡¿]|(?:Sí|No|Hola|Soy|Para|El|La|Los|Las|De acuerdo|Entendido|Claro|Por supuesto|Aquí|Con gusto|Como asistente|Nova:?)\b)'
+        for m in re.finditer(pattern, raw):
+            candidate_pos = m.start(2)
+            if candidate_pos > 15:
+                thought = raw[:candidate_pos].strip()
+                answer = raw[candidate_pos:].strip()
+                thought_lower = thought.lower()
+                if any(w in thought_lower for w in [
+                    'user', 'respond', 'spanish', 'english', 'instruction',
+                    'greeting', 'think', 'rule', 'let me', 'should', 'must', 'always', 'never'
+                ]):
+                    thought = re.sub(r'</?(?:think|reasoning|thought)>', '', thought, flags=re.IGNORECASE).strip()
+                    answer = re.sub(r'</?(?:think|reasoning|thought)>', '', answer, flags=re.IGNORECASE).strip()
+                    return thought, answer
 
         return "", raw
