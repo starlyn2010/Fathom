@@ -9,43 +9,20 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
-    /* ==========================================================================
-       APPLE DESIGN SYSTEM (HIG - macOS Sequoia / iOS Precision Tokens)
-       ========================================================================== */
     :root {
-      --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", -apple-system-subheadline, system-ui, sans-serif;
-      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
-
-      /* Colors */
-      --text-primary: #1d1d1f;
-      --text-secondary: #515154;
-      --text-tertiary: #86868b;
-      --bg-canvas: #fbfbfd;
-      --bg-sidebar: rgba(245, 245, 247, 0.82);
-      --bg-glass: rgba(255, 255, 255, 0.88);
-      --bg-card: #ffffff;
-      --border-subtle: rgba(0, 0, 0, 0.08);
-      --border-hover: rgba(0, 0, 0, 0.16);
-
-      /* Apple Accents */
-      --accent: #5e5ce6;           /* Apple System Indigo */
-      --accent-hover: #4e4cb8;
-      --accent-soft: rgba(94, 92, 230, 0.08);
-      --accent-border: rgba(94, 92, 230, 0.25);
-      --green-apple: #34c759;
-
-      /* Squircles & Continuous Radii */
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 18px;
-      --radius-xl: 22px;
-      --radius-pill: 9999px;
-
-      /* Apple Elevation & Physics */
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
-      --shadow-float: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.02);
-      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.04);
-      --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg-app: #f7f8fa;
+      --bg-sidebar: #f2f3f5;
+      --bg-canvas: #ffffff;
+      --border-subtle: #e5e7eb;
+      --border-hover: #d1d5db;
+      --text-main: #18191b;
+      --text-muted: #64748b;
+      --text-sub: #94a3b8;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-green: #10b981;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,827 +30,680 @@
     button, .no-select { user-select: none !important; -webkit-user-select: none !important; }
 
     body {
-      font-family: var(--font-apple);
-      background: var(--bg-canvas);
-      color: var(--text-primary);
+      font-family: var(--font-stack);
+      background: var(--bg-app);
+      color: var(--text-main);
       height: 100vh;
       display: flex;
+      flex-direction: column;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      letter-spacing: -0.011em;
     }
 
-    /* ===================== SIDEBAR (Frosted Vibrancy) ===================== */
-    #sidebar {
-      width: 260px;
-      min-width: 260px;
+    /* ==========================================================================
+       TOP APPLICATION WINDOW BAR (Qoder Window Header)
+       ========================================================================== */
+    #top-bar {
+      height: 38px;
       background: var(--bg-sidebar);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .top-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .top-nav-actions button {
+      background: none; border: none; color: var(--text-muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 13px;
+    }
+    .top-nav-actions button:hover { color: var(--text-main); }
+
+    .top-menu-items {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .top-menu-items span { cursor: pointer; transition: color 0.1s; }
+    .top-menu-items span:hover { color: var(--text-main); }
+
+    .top-right-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-mode {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE LAYOUT (Sidebar Left + Center Stream + Right Inspector)
+       ========================================================================== */
+    #workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR (Qoder Sidebar) */
+    #sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: var(--bg-sidebar);
       border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      padding: 0;
-      transition: width 0.28s var(--ease-apple), min-width 0.28s var(--ease-apple), transform 0.28s var(--ease-apple);
-      z-index: 10;
+      justify-content: space-between;
+      padding: 10px 8px 12px;
     }
 
-    #sidebar.collapsed {
-      width: 0;
-      min-width: 0;
-      overflow: hidden;
-      border-right: none;
+    .sidebar-upper {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    .sidebar-header {
-      padding: 16px 14px 14px;
-      border-bottom: 1px solid rgba(0,0,0,0.05);
+    .btn-action-primary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: background 0.12s;
+    }
+    .btn-action-primary:hover { background: rgba(0,0,0,0.05); }
+
+    .sidebar-section-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 14px 10px 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nova-icon {
-      width: 32px; height: 32px;
-      background: linear-gradient(145deg, #7c3aed, #5e5ce6);
-      border-radius: 9px;
-      display: flex; align-items: center; justify-content: center;
-      color: white; font-weight: 700; font-size: 15px;
-      box-shadow: 0 2px 6px rgba(94, 92, 230, 0.28);
-      flex-shrink: 0;
-    }
-
-    .brand-meta { display: flex; flex-direction: column; }
-    .brand-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
-    .brand-badge { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
-
-    .toggle-sidebar-btn {
-      width: 28px; height: 28px;
-      border-radius: var(--radius-sm);
-      background: none; border: none;
-      color: var(--text-tertiary);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: all 0.15s ease;
-    }
-    .toggle-sidebar-btn:hover { background: rgba(0,0,0,0.06); color: var(--text-primary); }
-
-    .sidebar-body {
-      padding: 14px 10px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      overflow-y: auto;
-    }
-
-    .btn-new-chat {
-      display: flex; align-items: center; justify-content: space-between;
-      width: 100%; padding: 9px 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      color: var(--text-primary);
-      font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.2s var(--ease-apple);
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 8px;
-    }
-    .btn-new-chat:hover {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
-      transform: translateY(-0.5px);
-    }
-    .btn-new-chat:active { transform: scale(0.98); }
-
-    .section-label {
-      font-size: 10px; font-weight: 700;
-      color: var(--text-tertiary);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 12px 8px 4px;
-    }
+    .sidebar-section-title span:hover { color: var(--text-main); cursor: pointer; }
 
     .history-item {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      font-size: 13px; color: var(--text-secondary);
-      cursor: pointer; transition: all 0.15s ease;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .history-item:hover { background: rgba(0,0,0,0.05); color: var(--text-primary); }
-    .history-item.active { background: rgba(0,0,0,0.08); color: var(--text-primary); font-weight: 600; }
-    .history-empty { font-size: 12px; color: var(--text-tertiary); padding: 8px 10px; font-style: italic; }
-
-    /* Telemetry Footer with Apple Meters */
-    .sidebar-footer {
-      padding: 12px 12px 14px;
-      border-top: 1px solid rgba(0,0,0,0.05);
-      display: flex; flex-direction: column; gap: 8px;
-      background: rgba(255,255,255,0.4);
-    }
-
-    .telemetry-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 8px 10px;
-      display: flex; flex-direction: column; gap: 5px;
-      box-shadow: var(--shadow-sm);
-    }
-    .telemetry-row {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 10.5px; font-family: var(--font-mono); color: var(--text-secondary);
-    }
-    .telemetry-label { color: var(--text-tertiary); }
-    .telemetry-val { font-weight: 600; color: var(--text-primary); }
-    .meter-track {
-      height: 4px; width: 100%;
-      background: #ececf0;
-      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .meter-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #5e5ce6, #7c3aed);
-      border-radius: 99px;
-      transition: width 0.4s var(--ease-apple);
+    .history-item:hover { background: rgba(0,0,0,0.04); color: var(--text-main); }
+    .history-item.active {
+      background: #e2e8f0;
+      color: var(--text-main);
+      font-weight: 600;
     }
 
-    .btn-settings {
-      display: flex; align-items: center; gap: 7px;
-      padding: 7px 8px; border-radius: var(--radius-sm);
-      font-size: 12.5px; color: var(--text-secondary);
-      cursor: pointer; transition: all 0.15s ease;
-      border: none; background: none; width: 100%; text-align: left;
+    .sidebar-lower {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
     }
-    .btn-settings:hover { background: rgba(0,0,0,0.05); color: var(--text-primary); }
 
-    /* ===================== MAIN CANVAS ===================== */
-    #main {
+    .user-footer-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .user-footer-card:hover { background: rgba(0,0,0,0.04); }
+    .user-avatar-badge {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #cbd5e1; color: #334155; font-size: 11px;
+      font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* CENTER CHAT WORKSPACE */
+    #center-pane {
       flex: 1;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
       background: var(--bg-canvas);
+      overflow: hidden;
       position: relative;
     }
 
-    /* Top Floating Utility Bar */
-    .canvas-bar {
-      height: 48px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 20px;
-      border-bottom: 1px solid rgba(0,0,0,0.03);
-      flex-shrink: 0;
-    }
-    .expand-btn {
-      display: none;
-      width: 28px; height: 28px;
-      border-radius: var(--radius-sm);
-      background: none; border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      cursor: pointer; align-items: center; justify-content: center;
-      transition: all 0.15s;
-    }
-    .expand-btn:hover { background: rgba(0,0,0,0.05); color: var(--text-primary); }
-
-    /* Chat Stream Container */
-    #chat-container {
+    #chat-stream {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 20px 24px;
+      padding: 24px 36px 20px;
       display: flex;
       flex-direction: column;
-      gap: 32px;
-      scroll-behavior: smooth;
+      gap: 28px;
     }
 
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
+    .chat-subheading {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-    /* ===================== WELCOME ONBOARDING ===================== */
-    #welcome-screen {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      gap: 20px; padding: 40px 20px;
-      text-align: center;
-    }
-    .welcome-spark {
-      width: 60px; height: 60px;
-      background: linear-gradient(135deg, #5e5ce6, #af52de);
-      border-radius: var(--radius-xl);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px; color: white;
-      box-shadow: 0 10px 28px rgba(94, 92, 230, 0.22);
-    }
-    .welcome-title {
-      font-size: 25px; font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.02em;
-    }
-    .welcome-sub {
-      font-size: 14px; color: var(--text-secondary);
-      max-width: 440px; line-height: 1.6;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
-    .chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary); font-size: 13px; font-weight: 500;
-      padding: 8px 16px; border-radius: var(--radius-pill);
-      cursor: pointer; transition: all 0.2s var(--ease-apple);
-      box-shadow: var(--shadow-sm);
-    }
-    .chip:hover {
-      border-color: var(--accent-border);
-      color: var(--accent);
-      background: var(--accent-soft);
-      transform: translateY(-1px);
-    }
-    .chip:active { transform: scale(0.97); }
-
-    /* ===================== MESSAGES (NO BOXES, RETINA TYPOGRAPHY) ===================== */
-    .msg-wrapper {
-      max-width: 760px;
+    /* Stream Content & Free Text */
+    .msg-row {
+      max-width: 820px;
       width: 100%;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    /* User Pill: iOS/macOS iMessage Neutral Material */
-    .user-container {
+    .user-msg-block {
       display: flex;
       justify-content: flex-end;
       width: 100%;
+      margin-bottom: 4px;
     }
     .user-pill {
-      background: #e9e9ed;
-      color: var(--text-primary);
-      border-radius: 19px;
-      padding: 10px 18px;
-      font-size: 15px;
-      line-height: 1.55;
-      max-width: 82%;
+      background: #f1f3f5;
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 9px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 80%;
       word-break: break-word;
       white-space: pre-wrap;
     }
 
-    /* Nova Response: Free-Flowing Direct Canvas Typography */
-    .nova-container {
+    .nova-msg-block {
+      width: 100%;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      width: 100%;
     }
-    .nova-header {
+
+    /* Collapsible Thought (Qoder / ChatGPT Accordion) */
+    .thought-disclosure {
+      margin: 2px 0 8px 0;
+      border-left: 2px solid #cbd5e1;
+      padding-left: 10px;
+    }
+    .thought-trigger {
+      background: none; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: #64748b;
+      padding: 2px 0; transition: color 0.12s;
+    }
+    .thought-trigger:hover { color: var(--text-main); }
+    .thought-trigger .chevron {
+      font-size: 9px; transition: transform 0.18s; display: inline-block;
+    }
+    .thought-trigger.open .chevron { transform: rotate(90deg); }
+    .thought-sheet {
+      display: none;
+      margin-top: 6px; padding: 8px 12px;
+      background: #f8fafc; border-radius: 6px;
+      font-size: 11.5px; color: #475569; font-family: var(--font-mono);
+      line-height: 1.55; max-height: 260px; overflow-y: auto;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* Free Text Typography (No Cards!) */
+    .markdown-content {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #1e293b;
+      word-break: break-word;
+    }
+    .markdown-content p { margin: 6px 0; }
+    .markdown-content p:first-child { margin-top: 0; }
+    .markdown-content ul, .markdown-content ol { padding-left: 20px; margin: 6px 0; }
+    .markdown-content li { margin: 3px 0; }
+    .markdown-content code {
+      background: #f1f5f9; padding: 2px 5px; border-radius: 4px;
+      font-family: var(--font-mono); font-size: 12.5px; color: #2563eb;
+    }
+
+    /* Artifact / File Attachment Box (Qoder Cards) */
+    .qoder-file-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 6px 0;
+      transition: all 0.15s;
+    }
+    .qoder-file-card:hover { border-color: #cbd5e1; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .file-card-left { display: flex; align-items: center; gap: 10px; }
+    .file-icon-box {
+      width: 28px; height: 28px; border-radius: 6px; background: #eff6ff;
+      color: #2563eb; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; font-family: var(--font-mono);
+    }
+    .file-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+    .file-meta { font-size: 10.5px; color: #94a3b8; font-family: var(--font-mono); }
+
+    /* Action bar */
+    .msg-feedback-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+    .msg-feedback-bar button {
+      background: none; border: none; color: #94a3b8; cursor: pointer;
+      display: flex; align-items: center; gap: 4px; font-size: 11.5px;
+    }
+    .msg-feedback-bar button:hover { color: #334155; }
+
+    /* ==========================================================================
+       QODER PROMPT DOCK (Input Capsule)
+       ========================================================================== */
+    #input-dock-container {
+      padding: 10px 36px 18px;
+      background: var(--bg-canvas);
+      flex-shrink: 0;
+    }
+
+    .qoder-dock {
+      max-width: 820px;
+      margin: 0 auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .qoder-dock:focus-within {
+      border-color: #94a3b8;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.06);
+    }
+
+    #user-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      resize: none;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #0f172a;
+      min-height: 28px;
+      max-height: 140px;
+      font-family: inherit;
+    }
+    #user-input::placeholder { color: #94a3b8; }
+
+    .dock-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #f8fafc;
+      padding-top: 6px;
+    }
+
+    .dock-left-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dock-tool-btn {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: none; border: none; color: #64748b;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; transition: all 0.12s;
+    }
+    .dock-tool-btn:hover { background: #f1f5f9; color: #0f172a; }
+
+    .dock-badge-permission {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 11px; color: #d97706; background: #fffbeb;
+      border: 1px solid #fef3c7; padding: 2px 7px; border-radius: 5px;
+      font-weight: 500;
+    }
+
+    .dock-right-tools {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 2px;
     }
-    .nova-avatar {
-      width: 22px; height: 22px;
-      background: linear-gradient(135deg, #5e5ce6, #af52de);
-      border-radius: 6px;
-      display: flex; align-items: center; justify-content: center;
-      color: white; font-weight: 700; font-size: 10px;
-    }
-    .nova-author { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
-    .nova-badge { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
 
-    /* ===================== APPLE DISCLOSURE GROUP (COLLAPSIBLE REASONING) ===================== */
-    .thought-disclosure {
-      margin: 4px 0 10px 0;
-      border-left: 2px solid #dcdce2;
-      padding-left: 12px;
+    .dock-model-selector {
+      display: flex; align-items: center; gap: 6px;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      color: #334155; font-size: 11px; font-weight: 600;
+      padding: 3px 9px; border-radius: 6px; cursor: pointer;
     }
-    .thought-trigger {
-      background: none;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
+    .dock-model-selector:hover { border-color: #cbd5e1; }
+
+    .btn-send-round {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #0f172a; border: none; color: #ffffff;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; transition: all 0.15s;
+    }
+    .btn-send-round:hover { background: #334155; }
+    .btn-send-round:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+
+    /* Dock Bottom Status Line */
+    .dock-subline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94a3b8;
+      max-width: 820px;
+      margin: 4px auto 0;
+      padding: 0 4px;
+    }
+    .dock-subline span { display: flex; align-items: center; gap: 4px; }
+
+    /* ==========================================================================
+       RIGHT INSPECTOR PANE (Artifacts / Knowledge Sidebar from Qoder screenshot)
+       ========================================================================== */
+    #right-inspector {
+      width: 250px;
+      min-width: 250px;
+      background: #fbfcfd;
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px;
+      overflow-y: auto;
+      gap: 16px;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .inspector-card-summary {
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.5;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .inspector-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .artifact-pill-item {
+      display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      padding: 3px 0;
-      transition: color 0.15s ease;
-    }
-    .thought-trigger:hover { color: var(--text-primary); }
-    .thought-chevron {
-      font-size: 8px;
-      color: var(--text-tertiary);
-      transition: transform 0.2s var(--ease-apple);
-      display: inline-block;
-    }
-    .thought-trigger.open .thought-chevron {
-      transform: rotate(90deg);
-    }
-    .thought-sheet {
-      display: none;
-      margin-top: 8px;
-      padding: 10px 14px;
-      background: rgba(0, 0, 0, 0.035);
-      border-radius: var(--radius-md);
-      font-size: 12px;
-      color: #48484a;
-      font-family: var(--font-mono);
-      line-height: 1.6;
-      max-height: 320px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    /* Clean Body Markdown */
-    .nova-body {
-      font-size: 15px;
-      line-height: 1.75;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-    .nova-body p { margin: 8px 0; }
-    .nova-body p:first-child { margin-top: 0; }
-    .nova-body p:last-child { margin-bottom: 0; }
-    .nova-body ul, .nova-body ol { padding-left: 22px; margin: 8px 0; }
-    .nova-body li { margin: 4px 0; }
-    .nova-body h1, .nova-body h2, .nova-body h3 {
-      font-weight: 700; color: var(--text-primary); margin: 18px 0 8px;
-    }
-    .nova-body h1 { font-size: 21px; letter-spacing: -0.015em; }
-    .nova-body h2 { font-size: 18px; letter-spacing: -0.012em; }
-    .nova-body h3 { font-size: 15px; }
-    .nova-body strong { font-weight: 600; }
-    .nova-body code {
-      background: rgba(0, 0, 0, 0.05);
+      font-size: 11.5px;
+      color: #334155;
+      padding: 5px 6px;
       border-radius: 5px;
-      padding: 2px 6px;
-      font-size: 13px;
-      color: var(--accent);
-      font-family: var(--font-mono);
+      cursor: pointer;
     }
+    .artifact-pill-item:hover { background: #f1f5f9; }
 
-    /* macOS Terminal Style Code Block */
-    .code-window {
-      background: #181824;
-      border-radius: var(--radius-md);
-      margin: 14px 0;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-    }
-    .code-window-header {
-      background: #12121b;
-      padding: 7px 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-family: var(--font-mono); color: #8e8ea0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .code-window pre {
-      padding: 14px 16px;
-      overflow-x: auto;
-      margin: 0;
-    }
-    .code-window pre code {
-      background: none;
-      color: #e2e8f0;
-      padding: 0;
-      font-size: 13px;
-    }
-    .btn-copy-code {
-      background: rgba(255,255,255,0.08);
-      border: none; border-radius: 4px;
-      color: #94a3b8; font-size: 10.5px;
-      padding: 2px 7px; cursor: pointer; transition: all 0.15s;
-    }
-    .btn-copy-code:hover { background: rgba(255,255,255,0.15); color: #fff; }
-
-    /* Action bar */
-    .nova-actions {
-      display: flex; align-items: center; gap: 10px;
-      margin-top: 8px;
-    }
-    .action-pill {
-      background: none; border: none;
-      color: var(--text-tertiary);
-      cursor: pointer; font-size: 12px;
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 8px; border-radius: var(--radius-sm);
-      transition: all 0.15s;
-    }
-    .action-pill:hover { background: rgba(0,0,0,0.05); color: var(--text-primary); }
-
-    /* Live Thinking Pulse */
-    .live-thinking {
-      display: flex; align-items: center; gap: 8px;
-      color: var(--text-secondary); font-size: 13px;
-      padding: 6px 0;
-    }
-    .wave-pulse { display: flex; gap: 4px; }
-    .wave-pulse span {
-      width: 5px; height: 5px;
-      background: var(--accent);
-      border-radius: 50%;
-      animation: pulse-wave 1.3s ease-in-out infinite;
-      opacity: 0.3;
-    }
-    .wave-pulse span:nth-child(2) { animation-delay: 0.2s; }
-    .wave-pulse span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes pulse-wave { 0%,100%{transform:scale(0.8);opacity:0.25} 50%{transform:scale(1.2);opacity:1} }
-
-    /* ===================== FLOATING APPLE INPUT BAR ===================== */
-    #input-area {
-      padding: 12px 20px 22px;
-      background: linear-gradient(180deg, rgba(251,251,253,0) 0%, rgba(251,251,253,0.92) 35%, var(--bg-canvas) 100%);
-      flex-shrink: 0;
-    }
-
-    .input-dock {
-      max-width: 760px;
-      margin: 0 auto;
-      background: var(--bg-glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      border-radius: var(--radius-xl);
-      padding: 8px 10px 8px 14px;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      box-shadow: var(--shadow-float);
-      transition: border-color 0.2s var(--ease-apple), box-shadow 0.2s var(--ease-apple);
-    }
-    .input-dock:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-float);
-    }
-
-    .btn-attach {
-      width: 32px; height: 32px;
-      border-radius: var(--radius-md);
-      background: none; border: 1px solid var(--border-subtle);
-      color: var(--text-tertiary);
-      cursor: pointer; flex-shrink: 0;
-      font-size: 17px; line-height: 1;
-      display: flex; align-items: center; justify-content: center;
-      transition: all 0.15s ease;
-    }
-    .btn-attach:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-
-    #user-input {
-      flex: 1; background: none; border: none; outline: none;
-      color: var(--text-primary); font-size: 14.5px; line-height: 1.55;
-      resize: none; min-height: 32px; max-height: 160px;
-      padding: 5px 0; font-family: inherit;
-    }
-    #user-input::placeholder { color: var(--text-tertiary); }
-
-    /* Model Pill with Live Green Status */
-    .model-selector-pill {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(0, 0, 0, 0.04);
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      color: var(--text-secondary);
-      font-size: 11.5px; font-weight: 500;
-      padding: 5px 11px; border-radius: var(--radius-pill);
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-    .model-selector-pill:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-    .model-selector-pill:active { transform: scale(0.96); }
-    .status-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--green-apple);
-      box-shadow: 0 0 4px rgba(52, 199, 89, 0.6);
-      flex-shrink: 0;
-    }
-
-    .btn-send {
-      width: 32px; height: 32px;
-      border-radius: var(--radius-md);
-      background: var(--accent);
-      border: none; color: white;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
-      font-size: 14px; transition: all 0.15s ease;
-    }
-    .btn-send:hover { background: var(--accent-hover); transform: translateY(-0.5px); }
-    .btn-send:active { transform: scale(0.95); }
-    .btn-send:disabled { background: #e5e5ea; color: #a1a1a6; cursor: not-allowed; transform: none; }
-
-    /* ===================== MACOS DIALOG SHEET (SETTINGS) ===================== */
+    /* Modal for Models */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 50;
-      background: rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
       align-items: center; justify-content: center; padding: 20px;
-      opacity: 0; transition: opacity 0.2s var(--ease-apple);
     }
-    .modal-overlay.open { display: flex; opacity: 1; }
-
+    .modal-overlay.open { display: flex; }
     .modal-box {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(32px);
-      -webkit-backdrop-filter: blur(32px);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-xl);
-      max-width: 600px; width: 100%;
-      padding: 24px 26px;
-      max-height: 86vh; overflow-y: auto;
-      box-shadow: var(--shadow-modal);
-      transform: scale(0.96);
-      transition: transform 0.22s var(--ease-apple);
+      background: #ffffff; border-radius: 12px;
+      border: 1px solid #e2e8f0; width: 100%; max-width: 540px;
+      padding: 20px 22px; max-height: 80vh; overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
     }
-    .modal-overlay.open .modal-box { transform: scale(1); }
-
-    .modal-title { font-size: 19px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.015em; }
-    .modal-sub { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
-
-    .hw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
-    .hw-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      box-shadow: var(--shadow-sm);
+    .model-option-card {
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;
+      margin-bottom: 8px; cursor: pointer; transition: all 0.12s;
     }
-    .hw-label { font-size: 10px; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; }
-    .hw-val { font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
-
-    .model-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 14px 16px; margin-bottom: 9px;
-      cursor: pointer; transition: all 0.18s var(--ease-apple);
-      box-shadow: var(--shadow-sm);
-    }
-    .model-card:hover {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-      transform: translateY(-1px);
-    }
-    .model-card.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-    .model-name { font-weight: 700; font-size: 14.5px; color: var(--text-primary); }
-    .model-desc { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.5; }
-    .model-tags { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
-    .tag {
-      background: rgba(0, 0, 0, 0.04);
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      color: var(--text-secondary);
-      font-size: 10.5px; font-weight: 500;
-      padding: 2px 8px; border-radius: var(--radius-pill);
-    }
-    .tag.green { background: rgba(52, 199, 89, 0.1); border-color: rgba(52, 199, 89, 0.3); color: #28a745; font-weight: 600; }
-    .tag.active { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
-
-    .progress-track { height: 6px; background: rgba(0,0,0,0.06); border-radius: 99px; overflow: hidden; margin-top: 8px; }
-    .progress-bar { height: 100%; background: linear-gradient(90deg, #5e5ce6, #af52de); border-radius: 99px; transition: width 0.3s; }
-
-    .btn-sheet-close {
-      background: rgba(0, 0, 0, 0.06);
-      border: none; color: var(--text-secondary);
-      border-radius: var(--radius-sm);
-      padding: 6px 13px; cursor: pointer; font-size: 12.5px; font-weight: 600;
-      transition: all 0.15s;
-    }
-    .btn-sheet-close:hover { background: rgba(0, 0, 0, 0.1); color: var(--text-primary); }
+    .model-option-card:hover { border-color: #94a3b8; background: #f8fafc; }
+    .model-option-card.active { border-color: #2563eb; background: #eff6ff; }
   </style>
 </head>
 <body>
 
-  <!-- ===== TRANSLUCENT APPLE SIDEBAR ===== -->
-  <aside id="sidebar" aria-label="Barra lateral">
-    <div class="sidebar-header">
-      <div class="brand-group">
-        <div class="nova-icon" aria-hidden="true">✦</div>
-        <div class="brand-meta">
-          <div class="brand-title">Nova AI</div>
-          <div class="brand-badge">local-first · macOS HIG</div>
-        </div>
-      </div>
-      <button class="toggle-sidebar-btn no-select" onclick="toggleSidebar()" title="Colapsar barra lateral" aria-label="Colapsar barra lateral">
-        ◨
-      </button>
-    </div>
-
-    <div class="sidebar-body">
-      <button class="btn-new-chat no-select" onclick="newConversation()" aria-label="Crear nueva conversación">
-        <span>Nueva conversación</span>
-        <span style="opacity: 0.5; font-size: 15px;">＋</span>
-      </button>
-
-      <div class="section-label">Historial</div>
-      <div id="history-list">
-        <div class="history-empty">Sin historial aún</div>
+  <!-- ==================== TOP WINDOW NAVIGATION (Qoder Window Header) ==================== -->
+  <header id="top-bar">
+    <div class="top-nav-actions">
+      <button onclick="window.history.back()" title="Atrás">←</button>
+      <button onclick="window.history.forward()" title="Adelante">→</button>
+      <div class="top-menu-items">
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+        <span>Help</span>
       </div>
     </div>
 
-    <!-- Telemetry Apple Meters -->
-    <div class="sidebar-footer">
-      <div class="telemetry-card">
-        <div class="telemetry-row">
-          <span class="telemetry-label">RAM Proceso:</span>
-          <span class="telemetry-val" id="app-ram-val">… MB</span>
-        </div>
-        <div class="meter-track">
-          <div class="meter-fill" id="app-ram-fill" style="width: 15%;"></div>
-        </div>
-        <div class="telemetry-row" style="margin-top: 3px;">
-          <span class="telemetry-label">RAM Equipo:</span>
-          <span class="telemetry-val" id="sys-ram-val">…/… GB</span>
-        </div>
+    <div class="top-right-chips">
+      <div class="pill-mode">
+        <span>⚡</span> Nova Agent
       </div>
-
-      <button class="btn-settings no-select" onclick="openSettings()" aria-label="Abrir configuración de modelos">
-        <span style="opacity:0.6;">⚙</span> Modelos e inferencia local
-      </button>
+      <button onclick="openSettings()" title="Ajustes de modelo" class="dock-tool-btn">⚙</button>
     </div>
-  </aside>
+  </header>
 
-  <!-- ===== MAIN CANVAS ===== -->
-  <main id="main">
-    <!-- Top Canvas Utility Bar -->
-    <div class="canvas-bar no-select">
-      <button class="expand-btn" id="expand-sidebar-btn" onclick="toggleSidebar()" title="Mostrar barra lateral" aria-label="Mostrar barra lateral">
-        ◨
-      </button>
-      <div style="flex:1;"></div>
-    </div>
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div id="workspace">
 
-    <!-- Chat Flow Stream -->
-    <div id="chat-container" role="log" aria-live="polite">
-      <div id="welcome-screen">
-        <div class="welcome-spark" aria-hidden="true">✦</div>
-        <h1 class="welcome-title">¿En qué puedo ayudarte hoy?</h1>
-        <p class="welcome-sub">Nova procesa todas las solicitudes directamente en tu procesador, con cero telemetría y sin dependencias en la nube.</p>
-        <div class="chips">
-          <button class="chip no-select" onclick="useChip('Calcula 256 × 48 + 1024')">🧮 Calcula 256 × 48</button>
-          <button class="chip no-select" onclick="useChip('Lista los archivos del escritorio')">📂 Mis archivos</button>
-          <button class="chip no-select" onclick="useChip('Busca en la web: novedades de IA local 2025')">🌐 Buscar en web</button>
-          <button class="chip no-select" onclick="useChip('¿Cuánta RAM estoy consumiendo ahora mismo?')">💾 Estado del sistema</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Floating Apple Input Bar -->
-    <footer id="input-area">
-      <div class="input-dock">
-        <button class="btn-attach no-select" onclick="alert('Función de adjuntar archivos próximamente.')" title="Adjuntar documento" aria-label="Adjuntar archivo">+</button>
-        <textarea id="user-input"
-          placeholder="Escribe un mensaje a Nova…"
-          rows="1"
-          aria-label="Mensaje para Nova"
-          onkeydown="handleKey(event)"
-          oninput="autoResize(this)"></textarea>
-        <button class="model-selector-pill no-select" onclick="openSettings()" title="Cambiar modelo de lenguaje" aria-label="Seleccionar modelo">
-          <div class="status-dot"></div>
-          <span id="model-pill-name">Cargando…</span>
-          <span style="font-size:8px; opacity:0.6;">▾</span>
+    <!-- LEFT SIDEBAR (Qoder Layout) -->
+    <aside id="sidebar">
+      <div class="sidebar-upper">
+        <button class="btn-action-primary" onclick="newConversation()">
+          <span style="font-size:14px; color:#2563eb;">＋</span>
+          <span>New Task</span>
         </button>
-        <button class="btn-send no-select" id="send-btn" onclick="sendMessage()" title="Enviar mensaje (Enter)" aria-label="Enviar mensaje">➤</button>
-      </div>
-    </footer>
-  </main>
+        <button class="btn-action-primary" onclick="alert('Buscador rápido')">
+          <span style="color:#64748b;">🔍</span>
+          <span>Search</span>
+        </button>
 
-  <!-- ===== MACOS MODAL SHEET ===== -->
-  <div class="modal-overlay no-select" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modal-sheet-title" onclick="modalBgClick(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:6px;">
-        <div>
-          <h2 class="modal-title" id="modal-sheet-title">Modelos & Hardware</h2>
-          <p class="modal-sub">Gestión de inferencia local y comparación de consumo en RAM</p>
+        <div class="sidebar-section-title">
+          <span>Workspaces</span>
+          <span>＋</span>
         </div>
-        <button class="btn-sheet-close no-select" onclick="closeSettings()" aria-label="Cerrar ventana">Cerrar</button>
+
+        <div class="sidebar-section-title">
+          <span>Recent tasks</span>
+        </div>
+        <div id="history-list">
+          <div class="history-item active">Conversación principal</div>
+        </div>
       </div>
 
-      <div class="hw-grid">
-        <div class="hw-card"><div class="hw-label">CPU</div><div class="hw-val" id="hw-cpu">…</div></div>
-        <div class="hw-card"><div class="hw-label">RAM Total</div><div class="hw-val" id="hw-ram">…</div></div>
-        <div class="hw-card"><div class="hw-label">Modelo Activo</div><div class="hw-val" id="hw-model">…</div></div>
-        <div class="hw-card"><div class="hw-label">Huella en RAM</div><div class="hw-val" id="hw-model-size">…</div></div>
+      <div class="sidebar-lower">
+        <button class="btn-action-primary" onclick="openSettings()" style="font-size:12px;">
+          <span>⚙</span> Modelos locales
+        </button>
+        <div class="user-footer-card">
+          <div class="user-avatar-badge">S</div>
+          <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Starlyn · Local</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER CHAT & STREAM WORKSPACE -->
+    <section id="center-pane">
+      <div id="chat-stream">
+        <div class="chat-subheading">
+          <span>Sesión activa</span> · <span id="session-status" style="color:#10b981;">Conectado a CPU</span>
+        </div>
+
+        <!-- Chat Stream Target -->
+        <div id="conversation-anchor" style="display:flex; flex-direction:column; gap:22px;"></div>
       </div>
 
-      <div style="height:1px; background:var(--border-subtle); margin:16px 0;"></div>
-      <div class="section-label" style="padding:0 0 10px;">Modelos en catálogo</div>
+      <!-- QODER PROMPT DOCK -->
+      <footer id="input-dock-container">
+        <div class="qoder-dock">
+          <textarea id="user-input"
+            placeholder="Describe tu tarea o presiona Enter para consultar..."
+            rows="1"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"></textarea>
+
+          <div class="dock-controls-row">
+            <div class="dock-left-tools">
+              <button class="dock-tool-btn" onclick="alert('Adjuntar archivo')" title="Adjuntar">+</button>
+              <button class="dock-tool-btn" title="Mención">@</button>
+              <div class="dock-badge-permission">
+                <span>⚠</span> Local CPU
+              </div>
+            </div>
+
+            <div class="dock-right-tools">
+              <div class="dock-model-selector" onclick="openSettings()">
+                <span id="dock-model-name">Liquid LFM 2.5 (2.6B)</span>
+                <span style="font-size:9px; color:#94a3b8;">▾</span>
+              </div>
+              <button class="btn-send-round" id="send-btn" onclick="sendMessage()">↑</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-subline">
+          <span>🖥 100% Local · 0 Telemetría</span>
+          <span id="ram-meter">RAM: ... MB</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- RIGHT INSPECTOR PANEL (Qoder Knowledge & Artifacts) -->
+    <aside id="right-inspector">
+      <div class="inspector-header">
+        <span style="font-weight:700; color:#334155; font-size:11px;">KNOWLEDGE & TOOLS</span>
+        <span style="font-size:10px; color:#10b981;">● Activo</span>
+      </div>
+
+      <div class="inspector-card-summary">
+        Nova opera directamente sobre tu procesador. Tiene acceso a PowerShell, edición de código en bloques quirúrgicos y DuckDuckGo sin cloud.
+      </div>
+
+      <div class="inspector-section-label">Herramientas en memoria</div>
+      <div class="artifact-pill-item">📄 run_command (PowerShell)</div>
+      <div class="artifact-pill-item">📝 edit_file (Surgical Diff)</div>
+      <div class="artifact-pill-item">🌐 search_web (DuckDuckGo)</div>
+      <div class="artifact-pill-item">🧮 calculate_math (Sympy)</div>
+
+      <div class="inspector-section-label" style="margin-top:8px;">Estado del Modelo</div>
+      <div class="inspector-card-summary" id="inspector-model-info" style="font-family:var(--font-mono); font-size:11px;">
+        Inferencia: GGUF CPU<br>Contexto: 2048 tokens
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ==================== MODAL DE MODELOS ==================== -->
+  <div class="modal-overlay no-select" id="settings-modal" onclick="modalBgClick(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:16px; font-weight:700; color:#0f172a;">Modelos de Inferencia Local</h3>
+        <button onclick="closeSettings()" style="background:none; border:none; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+
       <div id="model-list"></div>
-
-      <div id="download-section" style="display:none; margin-top:14px;">
-        <div style="font-size:12.5px; font-weight:600; color:var(--text-secondary); margin-bottom:5px;" id="download-label">Descargando…</div>
-        <div class="progress-track"><div class="progress-bar" id="download-bar" style="width:0%;"></div></div>
-        <div style="font-size:11px; font-family:var(--font-mono); color:var(--text-tertiary); margin-top:5px;" id="download-info">0 MB / 0 MB</div>
-      </div>
     </div>
   </div>
 
   <script>
-    // ===== STATE =====
     let isThinking = false;
     let conversations = [];
     let activeConvId = null;
-    let downloadInterval = null;
 
-    // ===== MARKED HIGHLIGHT CONFIG =====
-    marked.setOptions({
-      breaks: true,
-      gfm: true
-    });
+    marked.setOptions({ breaks: true, gfm: true });
 
-    // Custom code block renderer with macOS terminal header & individual copy button
-    const renderer = new marked.Renderer();
-    renderer.code = function(code, lang) {
-      const language = lang || 'código';
-      const codeId = 'code-' + Math.random().toString(36).substring(2, 8);
-      const highlighted = hljs.getLanguage(language)
-        ? hljs.highlight(code, { language }).value
-        : hljs.highlightAuto(code).value;
-
-      return `
-        <div class="code-window">
-          <div class="code-window-header">
-            <span>${language}</span>
-            <button class="btn-copy-code no-select" onclick="copySnippet('${codeId}')">Copiar</button>
-          </div>
-          <pre><code id="${codeId}" class="hljs ${language}">${highlighted}</code></pre>
-        </div>`;
-    };
-    marked.use({ renderer });
-
-    // ===== INIT =====
     window.addEventListener('load', async () => {
       autoResize(document.getElementById('user-input'));
       newConversation();
       await pollTelemetry();
       setInterval(pollTelemetry, 3500);
 
-      // Escape listener for macOS dialogs
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeSettings();
       });
     });
 
-    // ===== SIDEBAR TOGGLE =====
-    function toggleSidebar() {
-      const sb = document.getElementById('sidebar');
-      const expandBtn = document.getElementById('expand-sidebar-btn');
-      sb.classList.toggle('collapsed');
-      expandBtn.style.display = sb.classList.contains('collapsed') ? 'flex' : 'none';
-    }
-
-    // ===== CONVERSATION MANAGEMENT =====
     function newConversation() {
       const id = Date.now();
-      conversations.unshift({ id, title: 'Nueva conversación', messages: [] });
+      conversations.unshift({ id, title: 'Nueva tarea', messages: [] });
       activeConvId = id;
       renderHistory();
-      clearChat();
-    }
-
-    function clearChat() {
-      document.getElementById('chat-container').innerHTML = `
-        <div id="welcome-screen">
-          <div class="welcome-spark" aria-hidden="true">✦</div>
-          <h1 class="welcome-title">¿En qué puedo ayudarte hoy?</h1>
-          <p class="welcome-sub">Nova procesa todas las solicitudes directamente en tu procesador, con cero telemetría y sin dependencias en la nube.</p>
-          <div class="chips">
-            <button class="chip no-select" onclick="useChip('Calcula 256 × 48 + 1024')">🧮 Calcula 256 × 48</button>
-            <button class="chip no-select" onclick="useChip('Lista los archivos del escritorio')">📂 Mis archivos</button>
-            <button class="chip no-select" onclick="useChip('Busca en la web: novedades de IA local 2025')">🌐 Buscar en web</button>
-            <button class="chip no-select" onclick="useChip('¿Cuánta RAM estoy consumiendo ahora mismo?')">💾 Estado del sistema</button>
-          </div>
-        </div>`;
+      document.getElementById('conversation-anchor').innerHTML = '';
+      appendNovaMsg('¿En qué proyecto o tarea de código deseas trabajar hoy?', '', 0, false);
     }
 
     function renderHistory() {
-      const el = document.getElementById('history-list');
-      if (conversations.length <= 1 && conversations[0]?.title === 'Nueva conversación') {
-        el.innerHTML = '<div class="history-empty">Sin historial aún</div>';
+      const list = document.getElementById('history-list');
+      if (conversations.length === 0) {
+        list.innerHTML = '<div class="history-item">Sin tareas</div>';
         return;
       }
-      el.innerHTML = conversations.map(c => `
-        <div class="history-item ${c.id === activeConvId ? 'active' : ''} no-select"
-          onclick="switchConv(${c.id})">
-          <span style="opacity:0.4;">💬</span>
-          <span style="overflow:hidden;text-overflow:ellipsis;">${esc(c.title)}</span>
+      list.innerHTML = conversations.map(c => `
+        <div class="history-item ${c.id === activeConvId ? 'active' : ''}" onclick="switchConv(${c.id})">
+          ${esc(c.title)}
         </div>`).join('');
     }
 
@@ -881,23 +711,13 @@
       activeConvId = id;
       renderHistory();
       const conv = conversations.find(c => c.id === id);
-      if (!conv || conv.messages.length === 0) { clearChat(); return; }
-      document.getElementById('chat-container').innerHTML = '';
+      if (!conv) return;
+      const anchor = document.getElementById('conversation-anchor');
+      anchor.innerHTML = '';
       conv.messages.forEach(m => {
-        if (m.role === 'user') {
-          appendUserMsg(m.content, false);
-        } else {
-          appendNovaMsg(m.content, m.thinking, m.duration, false);
-        }
+        if (m.role === 'user') appendUserMsg(m.content, false);
+        else appendNovaMsg(m.content, m.thinking, m.duration, false);
       });
-    }
-
-    // ===== CHAT INTERACTIONS =====
-    function useChip(text) {
-      const inp = document.getElementById('user-input');
-      inp.value = text;
-      autoResize(inp);
-      sendMessage();
     }
 
     function handleKey(e) {
@@ -909,7 +729,7 @@
 
     function autoResize(el) {
       el.style.height = 'auto';
-      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+      el.style.height = Math.min(el.scrollHeight, 140) + 'px';
     }
 
     async function sendMessage() {
@@ -917,11 +737,9 @@
       const text = inp.value.trim();
       if (!text || isThinking) return;
 
-      document.getElementById('welcome-screen')?.remove();
-
       const conv = conversations.find(c => c.id === activeConvId);
-      if (conv && conv.title === 'Nueva conversación') {
-        conv.title = text.slice(0, 32) + (text.length > 32 ? '…' : '');
+      if (conv && conv.title === 'Nueva tarea') {
+        conv.title = text.slice(0, 24) + (text.length > 24 ? '…' : '');
         renderHistory();
       }
 
@@ -933,18 +751,12 @@
       appendUserMsg(text);
       conv?.messages.push({ role: 'user', content: text });
 
-      // Thinking Wave
       const tid = 'live-think-' + Date.now();
-      document.getElementById('chat-container').insertAdjacentHTML('beforeend', `
-        <div class="msg-wrapper" id="${tid}">
-          <div class="nova-container">
-            <div class="nova-header">
-              <div class="nova-avatar" aria-hidden="true">✦</div>
-              <span class="nova-author">Nova</span>
-            </div>
-            <div class="live-thinking">
-              <div class="wave-pulse"><span></span><span></span><span></span></div>
-              <span>Pensando…</span>
+      document.getElementById('conversation-anchor').insertAdjacentHTML('beforeend', `
+        <div class="msg-row" id="${tid}">
+          <div class="nova-msg-block">
+            <div style="font-size:12px; color:#64748b; display:flex; align-items:center; gap:6px;">
+              <span>⚡</span> <span>Pensando e interactuando con herramientas…</span>
             </div>
           </div>
         </div>`);
@@ -953,7 +765,7 @@
       try {
         const res = await window.pywebview.api.send_prompt(text);
         document.getElementById(tid)?.remove();
-        const reply = (res.text || '').trim() || 'Sin respuesta.';
+        const reply = (res.text || '').trim() || 'Completado.';
         const thinking = res.thinking || '';
         const duration = res.duration || 0;
 
@@ -971,19 +783,19 @@
     }
 
     function appendUserMsg(content, scroll = true) {
-      const container = document.getElementById('chat-container');
-      const wrapper = document.createElement('div');
-      wrapper.className = 'msg-wrapper';
-      wrapper.innerHTML = `
-        <div class="user-container">
+      const anchor = document.getElementById('conversation-anchor');
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-row';
+      wrap.innerHTML = `
+        <div class="user-msg-block">
           <div class="user-pill">${esc(content)}</div>
         </div>`;
-      container.appendChild(wrapper);
+      anchor.appendChild(wrap);
       if (scroll) scrollBottom();
     }
 
     function appendNovaMsg(content, thinking = '', duration = 0, scroll = true) {
-      const container = document.getElementById('chat-container');
+      const anchor = document.getElementById('conversation-anchor');
       const id = 'nova-' + Date.now() + Math.random().toString(36).slice(2, 6);
       const parsedMarkdown = marked.parse(content);
 
@@ -992,30 +804,27 @@
         const durLabel = duration > 0 ? ` (${duration}s)` : '';
         thoughtHtml = `
           <div class="thought-disclosure">
-            <button class="thought-trigger no-select" onclick="toggleThought(this)" aria-expanded="false">
-              <span class="thought-chevron">▶</span>
+            <button class="thought-trigger no-select" onclick="toggleThought(this)">
+              <span class="chevron">▶</span>
               <span>Razonamiento${durLabel}</span>
             </button>
             <div class="thought-sheet">${esc(thinking.trim())}</div>
           </div>`;
       }
 
-      const wrapper = document.createElement('div');
-      wrapper.className = 'msg-wrapper';
-      wrapper.innerHTML = `
-        <div class="nova-container" id="${id}">
-          <div class="nova-header">
-            <div class="nova-avatar" aria-hidden="true">✦</div>
-            <span class="nova-author">Nova</span>
-            <span class="nova-badge">local</span>
-          </div>
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-row';
+      wrap.innerHTML = `
+        <div class="nova-msg-block" id="${id}">
           ${thoughtHtml}
-          <div class="nova-body">${parsedMarkdown}</div>
-          <div class="nova-actions no-select">
-            <button class="action-pill" onclick="copyNovaMsg('${id}')">📋 Copiar respuesta</button>
+          <div class="markdown-content">${parsedMarkdown}</div>
+          <div class="msg-feedback-bar no-select">
+            <button onclick="copyMsg('${id}')">📋 Copiar</button>
+            <span>·</span>
+            <span>Local</span>
           </div>
         </div>`;
-      container.appendChild(wrapper);
+      anchor.appendChild(wrap);
       if (scroll) scrollBottom();
     }
 
@@ -1024,45 +833,23 @@
       const isHidden = (sheet.style.display === 'none' || !sheet.style.display);
       sheet.style.display = isHidden ? 'block' : 'none';
       btn.classList.toggle('open', isHidden);
-      btn.setAttribute('aria-expanded', isHidden);
     }
 
-    function copyNovaMsg(id) {
+    function copyMsg(id) {
       const el = document.getElementById(id);
-      const body = el?.querySelector('.nova-body');
-      const text = body ? body.innerText : '';
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = el?.querySelector('.action-pill');
-        if (btn) {
-          const orig = btn.innerHTML;
-          btn.innerHTML = '✓ Copiado';
-          setTimeout(() => { btn.innerHTML = orig; }, 1400);
-        }
-      });
-    }
-
-    function copySnippet(codeId) {
-      const el = document.getElementById(codeId);
-      if (!el) return;
-      navigator.clipboard.writeText(el.innerText).then(() => {
-        const btn = el.closest('.code-window')?.querySelector('.btn-copy-code');
-        if (btn) {
-          btn.textContent = '✓ Copiado';
-          setTimeout(() => { btn.textContent = 'Copiar'; }, 1400);
-        }
-      });
+      const txt = el?.querySelector('.markdown-content')?.innerText || '';
+      navigator.clipboard.writeText(txt);
     }
 
     function scrollBottom() {
-      const c = document.getElementById('chat-container');
-      c.scrollTop = c.scrollHeight;
+      const stream = document.getElementById('chat-stream');
+      stream.scrollTop = stream.scrollHeight;
     }
 
     function esc(s) {
       return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    // ===== TELEMETRY & METERS =====
     async function pollTelemetry() {
       try {
         const t = await window.pywebview.api.get_system_telemetry();
@@ -1074,24 +861,14 @@
       const appRam = t.nova_ram_mb || 0;
       const sysUsed = t.system_ram_used_gb || 0;
       const sysTotal = t.system_ram_total_gb || 16;
-
-      document.getElementById('app-ram-val').textContent = `${appRam} MB`;
-      document.getElementById('sys-ram-val').textContent = `${sysUsed}/${sysTotal} GB`;
-
-      // Calculate percentage for progress meter
-      const pct = Math.min(100, Math.round((appRam / (sysTotal * 1024)) * 100));
-      document.getElementById('app-ram-fill').style.width = Math.max(8, pct) + '%';
-
+      document.getElementById('ram-meter').textContent = `App: ${appRam} MB | PC: ${sysUsed}/${sysTotal} GB`;
       if (t.active_model?.name) {
-        const n = t.active_model.name;
-        document.getElementById('model-pill-name').textContent = n.length > 20 ? n.slice(0, 18) + '…' : n;
+        document.getElementById('dock-model-name').textContent = t.active_model.name;
       }
     }
 
-    // ===== SETTINGS MODAL =====
     function openSettings() {
-      const modal = document.getElementById('settings-modal');
-      modal.classList.add('open');
+      document.getElementById('settings-modal').classList.add('open');
       loadHW();
     }
     function closeSettings() {
@@ -1104,74 +881,24 @@
     async function loadHW() {
       try {
         const a = await window.pywebview.api.get_hardware_audit();
-        document.getElementById('hw-cpu').textContent = a.cpu_name || `${a.cpu_cores || '?'} núcleos`;
-        document.getElementById('hw-ram').textContent = `${a.ram_total_gb || a.total_ram_gb || '?'} GB`;
-        const am = a.active_model || {};
-        document.getElementById('hw-model').textContent = am.name || 'Ninguno';
-        document.getElementById('hw-model-size').textContent = am.size_mb ? `${am.size_mb} MB` : '—';
-
         const models = a.available_models || a.catalog || [];
         const el = document.getElementById('model-list');
-        if (!models.length) { el.innerHTML = '<div class="history-empty">Sin modelos disponibles.</div>'; return; }
-
         el.innerHTML = models.map(m => `
-          <div class="model-card ${m.is_active ? 'active' : ''}"
-            onclick="selectModel('${m.filename}','${m.model_id || m.id || ''}',${!!m.is_downloaded})">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div class="model-name">${esc(m.name)}</div>
-              ${m.is_active ? '<span class="tag active">En uso</span>' : ''}
-            </div>
-            <div class="model-desc">${esc(m.description || '')}</div>
-            <div class="model-tags">
-              <span class="tag">${m.size_mb ? m.size_mb + ' MB' : '—'}</span>
-              ${m.ram_required_gb ? `<span class="tag">${m.ram_required_gb} GB RAM</span>` : ''}
-              ${m.is_downloaded ? '<span class="tag green">✓ Instalado</span>' : '<span class="tag">⬇ Descargar</span>'}
-            </div>
+          <div class="model-option-card ${m.is_active ? 'active' : ''}" onclick="selectModel('${m.filename}')">
+            <div style="font-weight:600; font-size:13px; color:#0f172a;">${esc(m.name)}</div>
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">${esc(m.description || '')} · ${m.size_mb || 0} MB</div>
           </div>`).join('');
-      } catch(e) {
-        document.getElementById('model-list').innerHTML = `<div style="color:#e02424; font-size:12.5px;">Error: ${e.message}</div>`;
-      }
+      } catch(e) {}
     }
 
-    async function selectModel(filename, modelId, isDownloaded) {
-      if (isDownloaded && filename) {
+    async function selectModel(filename) {
+      if (filename) {
         try {
           await window.pywebview.api.switch_model(filename);
           await loadHW();
           await pollTelemetry();
         } catch(e) {}
-      } else if (modelId) {
-        startDownload(modelId);
       }
-    }
-
-    async function startDownload(modelId) {
-      document.getElementById('download-section').style.display = 'block';
-      document.getElementById('download-label').textContent = `Descargando ${modelId}…`;
-      try {
-        await window.pywebview.api.start_download_model(modelId);
-        if (downloadInterval) clearInterval(downloadInterval);
-        downloadInterval = setInterval(checkDownload, 1400);
-      } catch(e) {}
-    }
-
-    async function checkDownload() {
-      try {
-        const p = await window.pywebview.api.get_download_progress();
-        if (!p) return;
-        const pct = p.total_mb > 0 ? Math.round((p.downloaded_mb / p.total_mb) * 100) : 0;
-        document.getElementById('download-bar').style.width = pct + '%';
-        document.getElementById('download-info').textContent = `${(p.downloaded_mb||0).toFixed(1)} MB / ${(p.total_mb||0).toFixed(1)} MB (${pct}%)`;
-        if (p.status === 'done' || p.progress_percent >= 100) {
-          clearInterval(downloadInterval);
-          document.getElementById('download-label').textContent = '✓ Descarga completada';
-          await loadHW();
-        }
-        if (p.error) {
-          clearInterval(downloadInterval);
-          document.getElementById('download-label').textContent = `⚠ Error: ${p.error}`;
-        }
-      } catch(e) {}
     }
   </script>
 </body>
