@@ -33,66 +33,93 @@
 </head>
 <body class="bg-gray-950 text-gray-100 flex flex-col h-screen overflow-hidden select-none font-sans">
 
-  <!-- Header -->
-  <header class="h-14 border-b border-gray-800 bg-gray-900/80 backdrop-blur flex items-center justify-between px-6 shrink-0">
+  <!-- Header with Telemetry & Model Switcher -->
+  <header class="h-16 border-b border-gray-800 bg-gray-900/90 backdrop-blur flex items-center justify-between px-6 shrink-0">
     <div class="flex items-center space-x-3">
-      <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-lg border border-sky-500/30">
+      <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-lg border border-sky-500/30 shadow-inner">
         🛰️
       </div>
       <div>
-        <span class="font-semibold text-gray-100 tracking-wide text-base">Nova AI</span>
-        <span class="ml-2 text-xs font-mono bg-sky-950 text-sky-400 border border-sky-800/60 px-2 py-0.5 rounded-full">v2.8.0 SOTA</span>
+        <div class="flex items-center space-x-2">
+          <span class="font-bold text-gray-100 tracking-wide text-base">Nova AI</span>
+          <span class="text-[10px] font-mono bg-sky-950 text-sky-400 border border-sky-800/60 px-2 py-0.5 rounded-full">v2.8.0 SOTA</span>
+        </div>
+        <p class="text-[11px] text-gray-400">0 Telemetría • 100% Local</p>
       </div>
     </div>
-    <div class="flex items-center space-x-4 text-xs">
-      <div id="model-badge" class="bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 px-2.5 py-1 rounded-md font-mono">
-        Modelo: Detectando...
-      </div>
-      <div class="flex items-center space-x-1.5 bg-gray-800/80 px-3 py-1.5 rounded-md border border-gray-700">
+
+    <!-- Live Performance & RAM Tracker -->
+    <div class="flex items-center space-x-3 text-xs">
+      <!-- Active Model Pill (Click to open manager) -->
+      <button onclick="showOnboarding()" class="flex items-center space-x-1.5 bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-700/80 px-3 py-1.5 rounded-lg transition-all text-emerald-300 font-mono shadow-sm">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="ram-indicator" class="text-gray-300 font-mono">RAM: ~160 MB</span>
+        <span id="active-model-name">Liquid LFM 2.5 (2.6B)</span>
+        <span class="text-emerald-500 text-[10px]">▼</span>
+      </button>
+
+      <!-- Nova RAM Tracker -->
+      <div class="bg-gray-800/80 border border-gray-700 px-3 py-1.5 rounded-lg font-mono text-gray-300 flex items-center space-x-1.5">
+        <span class="text-sky-400">App RAM:</span>
+        <span id="app-ram" class="font-bold text-white">... MB</span>
       </div>
-      <div class="text-gray-400">0 Telemetría • 100% Local</div>
+
+      <!-- System RAM Tracker -->
+      <div class="bg-gray-800/80 border border-gray-700 px-3 py-1.5 rounded-lg font-mono text-gray-300 flex items-center space-x-1.5">
+        <span class="text-purple-400">PC RAM:</span>
+        <span id="sys-ram" class="font-bold text-white">...</span>
+      </div>
     </div>
   </header>
 
-  <!-- Hardware / Model Onboarding Modal (Appears if no model or requested) -->
+  <!-- Hardware, Model Selector & Downloader Modal -->
   <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
       <div class="flex items-start justify-between">
         <div>
           <h3 class="text-lg font-bold text-white flex items-center space-x-2">
-            <span>⚙️ Configuración Inicial de Hardware y Modelos</span>
+            <span>📊 Comparador de Modelos y Rastreador de Consumo</span>
           </h3>
-          <p class="text-xs text-gray-400 mt-1">Auditamos tu hardware para sugerir el modelo más veloz que no congele tu PC.</p>
+          <p class="text-xs text-gray-400 mt-1">Cambia entre modelos descargados o descarga Qwen 1.5B para comparar el gasto de RAM y velocidad de CPU.</p>
         </div>
-        <button onclick="closeOnboarding()" class="text-gray-400 hover:text-white text-sm">✕</button>
+        <button onclick="closeOnboarding()" class="text-gray-400 hover:text-white text-base">✕</button>
       </div>
 
-      <!-- Specs Card -->
-      <div id="specs-summary" class="bg-gray-950 p-4 rounded-xl border border-gray-800 grid grid-cols-3 gap-3 text-center text-xs">
+      <!-- Live RAM & Hardware Specs Card -->
+      <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 grid grid-cols-3 gap-3 text-center text-xs">
         <div>
-          <span class="text-gray-500 block">RAM Total</span>
-          <span id="spec-ram" class="font-bold text-sky-400 text-sm">...</span>
+          <span class="text-gray-500 block">RAM Total PC</span>
+          <span id="modal-spec-ram" class="font-bold text-sky-400 text-sm">...</span>
         </div>
         <div>
-          <span class="text-gray-500 block">Núcleos CPU</span>
-          <span id="spec-cpu" class="font-bold text-sky-400 text-sm">...</span>
+          <span class="text-gray-500 block">Núcleos de CPU</span>
+          <span id="modal-spec-cpu" class="font-bold text-sky-400 text-sm">...</span>
         </div>
         <div>
-          <span class="text-gray-500 block">Perfil Recomendado</span>
-          <span id="spec-tier" class="font-bold text-emerald-400 text-sm">...</span>
+          <span class="text-gray-500 block">Gasto de App Nova</span>
+          <span id="modal-app-ram" class="font-bold text-emerald-400 text-sm">...</span>
         </div>
       </div>
 
-      <!-- Models List -->
-      <div id="models-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+      <!-- Download Progress Bar (Hidden by default) -->
+      <div id="download-progress-container" class="hidden bg-gray-950 p-3.5 rounded-xl border border-sky-800/80 space-y-2">
+        <div class="flex justify-between text-xs font-mono">
+          <span id="download-title" class="text-sky-400 font-bold">Descargando Qwen 2.5 Coder 1.5B...</span>
+          <span id="download-metrics" class="text-gray-400">0%</span>
+        </div>
+        <div class="w-full bg-gray-800 rounded-full h-2.5 overflow-hidden">
+          <div id="download-progress-bar" class="bg-sky-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Models List with Action Buttons -->
+      <div id="models-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
         <!-- Rendered by JS -->
       </div>
 
-      <div class="flex justify-end pt-2">
-        <button onclick="closeOnboarding()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-gray-950 transition-all">
-          Continuar a Nova
+      <div class="flex justify-between items-center pt-2 border-t border-gray-800 text-xs text-gray-400">
+        <span>💡 El modelo Qwen 1.5B es el más ligero en RAM (apenas ~1.4GB)</span>
+        <button onclick="closeOnboarding()" class="px-5 py-2 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-gray-950 transition-all shadow-md">
+          Cerrar
         </button>
       </div>
     </div>
@@ -102,14 +129,14 @@
   <main id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl mx-auto w-full">
     
     <!-- Welcome Card -->
-    <div class="p-6 rounded-xl bg-gray-900 border border-gray-800 shadow-sm text-center my-6">
-      <h2 class="text-xl font-bold text-white mb-2">Nova AI (Asistente Local Autónomo)</h2>
+    <div class="p-6 rounded-2xl bg-gray-900 border border-gray-800 shadow-sm text-center my-6">
+      <h2 class="text-xl font-bold text-white mb-2">Asistente Autónomo Nova (Local-First)</h2>
       <p class="text-sm text-gray-400 max-w-lg mx-auto">
-        Bucle ReAct activado con edición quirúrgica, ejecución de PowerShell auto-correctiva y privacidad absoluta en tu equipo.
+        Bucle ReAct con edición quirúrgica, ejecución de PowerShell auto-correctiva y privacidad absoluta en tu equipo.
       </p>
       <div class="mt-4 flex items-center justify-center space-x-3">
-        <button onclick="showOnboarding()" class="text-xs bg-gray-800 hover:bg-gray-700 text-sky-400 px-3 py-1.5 rounded-lg border border-gray-700 transition-all">
-          ⚙️ Ajustar Modelo y Hardware
+        <button onclick="showOnboarding()" class="text-xs bg-gray-800 hover:bg-gray-700 text-sky-400 px-3.5 py-1.5 rounded-lg border border-gray-700 transition-all flex items-center space-x-1.5">
+          <span>⚙️ Cambiar Modelo / Descargar Qwen</span>
         </button>
       </div>
     </div>
@@ -146,6 +173,8 @@
     const sendBtn = document.getElementById('send-btn');
     const onboardingModal = document.getElementById('onboarding-modal');
 
+    let downloadInterval = null;
+
     function autoResize(textarea) {
       textarea.style.height = 'auto';
       textarea.style.height = (textarea.scrollHeight) + 'px';
@@ -160,58 +189,116 @@
 
     function showOnboarding() {
       onboardingModal.classList.remove('hidden');
+      updateTelemetry();
     }
 
     function closeOnboarding() {
       onboardingModal.classList.add('hidden');
     }
 
-    async function initSystem() {
+    async function updateTelemetry() {
       if (window.pywebview && window.pywebview.api) {
-        const audit = await window.pywebview.api.get_hardware_audit();
-        document.getElementById('spec-ram').textContent = `${audit.total_ram_gb} GB (${audit.avail_ram_gb} GB libre)`;
-        document.getElementById('spec-cpu').textContent = `${audit.cpu_cores} Cores`;
-        document.getElementById('spec-tier').textContent = audit.tier;
-
-        const currentModel = await window.pywebview.api.get_active_model();
-        if (currentModel && currentModel.loaded) {
-          document.getElementById('model-badge').textContent = `⚡ Modelo: ${currentModel.name}`;
-        } else {
-          document.getElementById('model-badge').textContent = `⚠️ Sin modelo local`;
-          showOnboarding();
+        const t = await window.pywebview.api.get_system_telemetry();
+        document.getElementById('app-ram').textContent = `${t.nova_ram_mb} MB`;
+        document.getElementById('modal-app-ram').textContent = `${t.nova_ram_mb} MB`;
+        document.getElementById('sys-ram').textContent = `${t.system_ram_used_gb} / ${t.system_ram_total_gb} GB (${t.system_ram_percent}%)`;
+        
+        if (t.active_model && t.active_model.loaded) {
+          document.getElementById('active-model-name').textContent = t.active_model.name;
         }
 
-        renderModelsList(audit.catalog, audit.recommended_model_id, currentModel);
+        const audit = await window.pywebview.api.get_hardware_audit();
+        document.getElementById('modal-spec-ram').textContent = `${audit.total_ram_gb} GB (${audit.avail_ram_gb} GB libre)`;
+        document.getElementById('modal-spec-cpu').textContent = `${audit.cpu_cores} Cores`;
+
+        renderModelsList(audit.catalog, t.active_model);
       }
     }
 
-    function renderModelsList(catalog, recId, currentModel) {
+    function renderModelsList(catalog, activeModel) {
       const list = document.getElementById('models-list');
       list.innerHTML = '';
+
       catalog.forEach(m => {
-        const isRec = m.id === recId;
-        const isCurrent = currentModel && currentModel.filename === m.filename;
-        const div = document.createElement('div');
-        div.className = `p-3 rounded-xl border ${isCurrent ? 'border-emerald-500 bg-emerald-950/20' : (isRec ? 'border-sky-500/80 bg-sky-950/20' : 'border-gray-800 bg-gray-950')} flex items-center justify-between text-xs`;
-        
-        div.innerHTML = `
-          <div>
+        const isActive = activeModel && (activeModel.filename === m.filename);
+        const isDownloaded = m.downloaded;
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-xl border ${isActive ? 'border-emerald-500 bg-emerald-950/20' : (isDownloaded ? 'border-gray-700 bg-gray-900' : 'border-gray-800 bg-gray-950')} flex items-center justify-between text-xs`;
+
+        let actionBtn = '';
+        if (isActive) {
+          actionBtn = '<span class="px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-700 font-bold text-[11px]">EN USO</span>';
+        } else if (isDownloaded) {
+          actionBtn = `<button onclick="switchModel('${m.filename}')" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition-all shadow-sm">Activar</button>`;
+        } else {
+          actionBtn = `<button onclick="startDownload('${m.id}')" class="px-3.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-sky-400 border border-gray-700 font-semibold transition-all">⬇️ Descargar (${m.size_mb} MB)</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="space-y-1">
             <div class="flex items-center space-x-2">
               <span class="font-bold text-white text-sm">${m.name}</span>
-              ${isRec ? '<span class="bg-sky-500 text-gray-950 px-1.5 py-0.2 font-bold rounded text-[10px]">RECOMENDADO</span>' : ''}
-              ${isCurrent ? '<span class="bg-emerald-500 text-gray-950 px-1.5 py-0.2 font-bold rounded text-[10px]">ACTIVO EN DISCO</span>' : ''}
+              ${isActive ? '<span class="bg-emerald-500 text-gray-950 px-1.5 py-0.2 font-bold rounded text-[10px]">ACTIVO</span>' : ''}
+              ${isDownloaded && !isActive ? '<span class="bg-gray-700 text-gray-300 px-1.5 py-0.2 rounded text-[10px]">EN DISCO</span>' : ''}
             </div>
-            <p class="text-gray-400 mt-1">${m.description}</p>
-            <span class="text-gray-500 font-mono mt-1 block">Tamaño: ~${m.size_mb} MB • ${m.recommended_for}</span>
+            <p class="text-gray-400">${m.description}</p>
+            <div class="flex items-center space-x-3 font-mono text-[11px] text-gray-500">
+              <span>RAM Estimada: <strong class="text-gray-300">${m.ram_required_gb} GB</strong></span>
+              <span>•</span>
+              <span>${m.recommended_for}</span>
+            </div>
           </div>
-          <div class="shrink-0 ml-3">
-            <a href="${m.url}" target="_blank" class="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-sky-400 border border-gray-700 block text-center">
-              ${isCurrent ? 'Listo' : 'Descargar'}
-            </a>
+          <div class="shrink-0 ml-4">
+            ${actionBtn}
           </div>
         `;
-        list.appendChild(div);
+        list.appendChild(card);
       });
+    }
+
+    async function switchModel(filename) {
+      if (window.pywebview && window.pywebview.api) {
+        const res = await window.pywebview.api.switch_model(filename);
+        if (res.status === 'success') {
+          updateTelemetry();
+        }
+      }
+    }
+
+    async function startDownload(modelId) {
+      if (window.pywebview && window.pywebview.api) {
+        const res = await window.pywebview.api.start_download_model(modelId);
+        if (res.status === 'started') {
+          document.getElementById('download-progress-container').classList.remove('hidden');
+          if (downloadInterval) clearInterval(downloadInterval);
+          downloadInterval = setInterval(checkDownloadProgress, 1000);
+        } else {
+          alert(res.message);
+        }
+      }
+    }
+
+    async function checkDownloadProgress() {
+      if (window.pywebview && window.pywebview.api) {
+        const p = await window.pywebview.api.get_download_progress();
+        const bar = document.getElementById('download-progress-bar');
+        const metrics = document.getElementById('download-metrics');
+
+        bar.style.width = `${p.progress_percent}%`;
+        metrics.textContent = `${p.progress_percent}% (${p.downloaded_mb || 0} MB / ${p.total_mb || 0} MB)`;
+
+        if (!p.is_downloading) {
+          clearInterval(downloadInterval);
+          downloadInterval = null;
+          if (p.error) {
+            alert('Error en descarga: ' + p.error);
+          } else {
+            document.getElementById('download-progress-container').classList.add('hidden');
+            updateTelemetry();
+          }
+        }
+      }
     }
 
     function appendMessage(role, content, tools = []) {
@@ -274,9 +361,7 @@
           typingDiv.remove();
           const toolsUsed = res.steps ? res.steps.map(s => s.tool) : [];
           appendMessage('assistant', res.text || 'Listo.', toolsUsed);
-          if (res.ram_mb) {
-            document.getElementById('ram-indicator').textContent = `RAM: ~${res.ram_mb} MB`;
-          }
+          updateTelemetry();
         } else {
           setTimeout(() => {
             typingDiv.remove();
@@ -293,8 +378,10 @@
       }
     }
 
-    // Initialize on load
-    window.addEventListener('pywebviewready', initSystem);
+    window.addEventListener('pywebviewready', () => {
+      updateTelemetry();
+      setInterval(updateTelemetry, 4000); // Poll telemetry every 4s
+    });
   </script>
 </body>
 </html>
