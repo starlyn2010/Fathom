@@ -1,15 +1,16 @@
 """
 Nova Modern Native Web-GUI Launcher (Zero-Electron / Ultralight WebView)
-Complete Bridge with real functional methods for all UI elements:
-- Workspaces / Project directory explorer
-- Real files / artifacts lister and viewer
-- Active memory inspection from dynamic memory engine
-- Real model downloader and switcher with RAM tracking
+Features:
+- Stop Generation (Instant Token Abort)
+- Persistent Chat Sessions & History saving to disk
+- Real Project & Workspace explorer
+- Modular Settings (RAG On/Off, Sub-Agents On/Off, Context Tokens)
+- Dark / Light Mode Toggle
+- RAM & CPU Optimizer
 """
 
 import os
 import sys
-import json
 import logging
 import webview
 import psutil
@@ -22,6 +23,7 @@ sys.path.append(ROOT_DIR)
 
 from orchestrator import Orchestrator
 from core.llm.hardware_auditor import HardwareAuditor, ModelManager
+from core.memory.session_manager import SessionManager
 
 MODELS_DIR = os.path.join(ROOT_DIR, "models")
 
@@ -49,6 +51,17 @@ class NovaWebBridge:
             res = {"text": f"Error interno: {e}", "status": "error"}
         res.update(self.get_system_telemetry())
         return res
+
+    def abort_response(self) -> Dict[str, Any]:
+        """Detiene inmediatamente la generación de texto del LLM (Stop Button)."""
+        logger.info("User requested generation abort.")
+        try:
+            engine = self.orchestrator.integrator.embedded_engine
+            engine.abort_generation()
+            return {"status": "aborted"}
+        except Exception as e:
+            logger.error(f"Error aborting: {e}")
+            return {"status": "error", "message": str(e)}
 
     def get_hardware_audit(self) -> Dict[str, Any]:
         """Auditoría de hardware y lista de modelos."""
@@ -86,9 +99,10 @@ class NovaWebBridge:
             path = os.path.join(MODELS_DIR, self.active_model_file)
             size_mb = round(os.path.getsize(path) / (1024 * 1024), 1) if os.path.exists(path) else 0
             display_name = (
+                "Qwen 2.5 (0.5B) - 650MB RAM" if "0.5b" in self.active_model_file.lower() else
                 "Liquid LFM 2.5 (2.6B)" if "LFM" in self.active_model_file else
                 "Qwen 2.5 Coder (1.5B)" if "qwen" in self.active_model_file.lower() else
-                "Llama 3.2 (3B)" if "llama" in self.active_model_file.lower() else
+                "SmolLM2 (1.7B)" if "smol" in self.active_model_file.lower() else
                 self.active_model_file
             )
             return {
@@ -136,10 +150,35 @@ class NovaWebBridge:
         return ModelManager.get_download_progress()
 
     # =========================================================================
-    # REAL FUNCTIONAL UTILITIES FOR UI PANELS
+    # REAL PERSISTENCE & SESSION MANAGEMENT
+    # =========================================================================
+    def get_saved_sessions(self) -> List[Dict[str, Any]]:
+        return SessionManager.list_sessions()
+
+    def load_session_history(self, session_id: str) -> Dict[str, Any]:
+        return SessionManager.load_session(session_id)
+
+    def save_current_session(self, session_data: Dict[str, Any]) -> Dict[str, Any]:
+        success = SessionManager.save_session(session_data)
+        return {"status": "success" if success else "error"}
+
+    def get_user_settings(self) -> Dict[str, Any]:
+        return SessionManager.get_user_settings()
+
+    def update_user_settings(self, settings: Dict[str, Any]) -> Dict[str, Any]:
+        SessionManager.save_user_settings(settings)
+        # Apply to orchestrator
+        if "context_window" in settings:
+            try:
+                self.orchestrator.integrator.embedded_engine.n_ctx = int(settings["context_window"])
+            except Exception:
+                pass
+        return {"status": "success"}
+
+    # =========================================================================
+    # WORKSPACE & ARTIFACTS EXPLORER
     # =========================================================================
     def get_workspace_files(self) -> List[Dict[str, Any]]:
-        """Lista archivos reales del proyecto para el panel derecho de Artifacts."""
         files = []
         try:
             for entry in os.listdir(ROOT_DIR):
@@ -155,10 +194,9 @@ class NovaWebBridge:
                     })
         except Exception as e:
             logger.error(f"Error reading workspace: {e}")
-        return files[:8]
+        return files[:10]
 
     def read_file_content(self, filename: str) -> Dict[str, Any]:
-        """Lee el contenido de un archivo real del proyecto al hacer clic en Artifacts."""
         target = os.path.join(ROOT_DIR, os.path.basename(filename))
         if not os.path.exists(target):
             return {"status": "error", "message": "Archivo no encontrado"}
@@ -170,7 +208,6 @@ class NovaWebBridge:
             return {"status": "error", "message": str(e)}
 
     def get_recent_memories(self) -> List[str]:
-        """Obtiene las memorias reales almacenadas en el motor de memoria."""
         try:
             mem_engine = self.orchestrator.memory
             if hasattr(mem_engine, "storage") and hasattr(mem_engine.storage, "memories"):
@@ -185,15 +222,24 @@ def launch_gui():
     html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
     bridge = NovaWebBridge()
 
+    def on_closing():
+        logger.info("Window closing: aborting active generation & cleaning up.")
+        try:
+            bridge.abort_response()
+        except Exception:
+            pass
+        os._exit(0)
+
     window = webview.create_window(
-        title="Nova AI",
+        title="Nova AI — Autonomous Desktop Agent",
         url=html_path,
         js_api=bridge,
-        width=1140,
-        height=800,
-        min_size=(900, 640),
+        width=1160,
+        height=820,
+        min_size=(920, 640),
         background_color="#ffffff"
     )
+    window.events.closing += on_closing
     webview.start(debug=False)
 
 

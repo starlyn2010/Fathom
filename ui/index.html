@@ -22,8 +22,27 @@
       --accent-green: #12b76a;
       --accent-blue: #2563eb;
       --btn-dark: #0f172a;
+      --card-bg: #ffffff;
+      --input-bg: #ffffff;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    body.dark {
+      --bg-top: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-center: #0f172a;
+      --bg-right: #1e293b;
+      --border: #334155;
+      --border-dark: #475569;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-tertiary: #64748b;
+      --accent-green: #34d399;
+      --accent-blue: #38bdf8;
+      --btn-dark: #38bdf8;
+      --card-bg: #1e293b;
+      --input-bg: #1e293b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -32,13 +51,14 @@
 
     body {
       font-family: var(--font-sans);
-      background: #ffffff;
+      background: var(--bg-center);
       color: var(--text-primary);
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
     }
 
     /* TOP MENUBAR */
@@ -86,8 +106,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #e9ecef;
-      color: #343a40;
+      background: rgba(0,0,0,0.05);
+      color: var(--text-primary);
       font-size: 12px;
       font-weight: 600;
       padding: 4px 10px;
@@ -96,6 +116,7 @@
       margin-bottom: 8px;
       cursor: pointer;
     }
+    body.dark .pill-mode-indicator { background: rgba(255,255,255,0.1); }
 
     .sidebar-btn {
       display: flex;
@@ -114,6 +135,7 @@
       transition: background 0.1s;
     }
     .sidebar-btn:hover { background: rgba(0,0,0,0.04); color: var(--text-primary); }
+    body.dark .sidebar-btn:hover { background: rgba(255,255,255,0.05); }
 
     .sidebar-section-title {
       font-size: 11px;
@@ -123,6 +145,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+    }
+
+    #tasks-history {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 240px;
+      overflow-y: auto;
     }
 
     .task-item {
@@ -137,11 +167,13 @@
       transition: all 0.1s;
     }
     .task-item:hover { background: rgba(0,0,0,0.04); color: var(--text-primary); }
+    body.dark .task-item:hover { background: rgba(255,255,255,0.05); }
     .task-item.active {
-      background: #e5e7eb;
+      background: rgba(0,0,0,0.08);
       color: var(--text-primary);
       font-weight: 600;
     }
+    body.dark .task-item.active { background: rgba(255,255,255,0.12); }
 
     .profile-pill {
       display: flex;
@@ -176,7 +208,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(0,0,0,0.04);
+      border-bottom: 1px solid var(--border);
       font-size: 13px;
     }
     .project-name-btn {
@@ -212,7 +244,7 @@
     .home-hero-card {
       max-width: 680px;
       width: 100%;
-      background: #ffffff;
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 32px 28px;
@@ -240,7 +272,7 @@
       margin-top: 10px;
     }
     .action-starter-card {
-      background: #f8fafc;
+      background: rgba(0,0,0,0.02);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
@@ -248,9 +280,9 @@
       cursor: pointer;
       transition: all 0.15s;
     }
+    body.dark .action-starter-card { background: rgba(255,255,255,0.03); }
     .action-starter-card:hover {
-      border-color: #cbd5e1;
-      background: #f1f5f9;
+      border-color: var(--border-dark);
       transform: translateY(-1px);
     }
     .action-starter-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
@@ -270,7 +302,7 @@
     }
     .user-row { display: flex; justify-content: flex-end; width: 100%; }
     .user-pill {
-      background: #f2f4f7;
+      background: rgba(0,0,0,0.05);
       color: var(--text-primary);
       border-radius: 14px;
       padding: 8px 16px;
@@ -279,35 +311,38 @@
       max-width: 80%;
       white-space: pre-wrap;
     }
+    body.dark .user-pill { background: rgba(255,255,255,0.1); }
     .nova-row { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 
     /* Thought Accordion */
     .thought-disclosure {
       margin: 2px 0 8px 0;
-      border-left: 2px solid #cbd5e1;
+      border-left: 2px solid var(--border);
       padding-left: 10px;
     }
     .thought-trigger {
       background: none; border: none; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 600; color: #64748b;
+      font-size: 12px; font-weight: 600; color: var(--text-tertiary);
       padding: 2px 0;
     }
     .thought-sheet {
       display: none; margin-top: 6px; padding: 8px 12px;
-      background: #f8fafc; border-radius: 6px;
-      font-size: 11.5px; color: #475569; font-family: var(--font-mono);
+      background: rgba(0,0,0,0.02); border-radius: 6px;
+      font-size: 11.5px; color: var(--text-secondary); font-family: var(--font-mono);
       line-height: 1.55; max-height: 260px; overflow-y: auto;
       white-space: pre-wrap;
     }
+    body.dark .thought-sheet { background: rgba(255,255,255,0.04); }
 
-    .markdown-body { font-size: 14px; line-height: 1.7; color: #1d2939; }
+    .markdown-body { font-size: 14px; line-height: 1.7; color: var(--text-primary); }
     .markdown-body p { margin: 6px 0; }
     .markdown-body ul, .markdown-body ol { padding-left: 20px; margin: 6px 0; }
     .markdown-body code {
-      background: #f2f4f7; padding: 2px 5px; border-radius: 4px;
-      font-family: var(--font-mono); font-size: 12.5px; color: #026aa2;
+      background: rgba(0,0,0,0.05); padding: 2px 5px; border-radius: 4px;
+      font-family: var(--font-mono); font-size: 12.5px; color: var(--accent-blue);
     }
+    body.dark .markdown-body code { background: rgba(255,255,255,0.1); }
 
     /* INPUT DOCK */
     #input-dock {
@@ -320,7 +355,7 @@
       margin: 0 auto;
       border: 1px solid var(--border);
       border-radius: 14px;
-      background: #ffffff;
+      background: var(--input-bg);
       padding: 12px 14px 10px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.03);
       display: flex;
@@ -328,7 +363,7 @@
       gap: 10px;
       transition: border-color 0.15s;
     }
-    .dock-shell:focus-within { border-color: #98a2b3; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .dock-shell:focus-within { border-color: var(--border-dark); box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
     #user-input {
       width: 100%; border: none; outline: none; background: transparent;
       resize: none; font-size: 13.5px; line-height: 1.5; color: var(--text-primary);
@@ -336,16 +371,16 @@
     }
     .dock-bottom-row {
       display: flex; align-items: center; justify-content: space-between;
-      border-top: 1px solid #f2f4f7; padding-top: 8px;
+      border-top: 1px solid var(--border); padding-top: 8px;
     }
     .dock-left-actions { display: flex; align-items: center; gap: 8px; }
     .tool-btn {
       width: 24px; height: 24px; border-radius: 6px;
-      background: none; border: none; color: #667085;
+      background: none; border: none; color: var(--text-tertiary);
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       font-size: 14px;
     }
-    .tool-btn:hover { background: #f2f4f7; color: var(--text-primary); }
+    .tool-btn:hover { background: rgba(0,0,0,0.05); color: var(--text-primary); }
 
     .permission-pill {
       font-size: 11px; color: #b54708; background: #fffaeb;
@@ -353,28 +388,42 @@
       font-weight: 500; display: flex; align-items: center; gap: 4px;
       cursor: pointer;
     }
+    body.dark .permission-pill { background: rgba(245, 158, 11, 0.15); border-color: #f59e0b; color: #fbbf24; }
 
     .dock-right-actions { display: flex; align-items: center; gap: 8px; }
     .model-badge {
       display: flex; align-items: center; gap: 6px;
-      background: #f8fafc; border: 1px solid var(--border);
-      color: #344054; font-size: 11.5px; font-weight: 600;
+      background: rgba(0,0,0,0.03); border: 1px solid var(--border);
+      color: var(--text-secondary); font-size: 11.5px; font-weight: 600;
       padding: 4px 10px; border-radius: 6px; cursor: pointer;
     }
+    body.dark .model-badge { background: rgba(255,255,255,0.05); }
+
+    /* Action Buttons (Send and Stop) */
     .btn-send-round {
       width: 28px; height: 28px; border-radius: 50%;
-      background: var(--btn-dark); border: none; color: white;
+      background: #0f172a; border: none; color: white;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       font-size: 13px; font-weight: 700;
     }
-    .btn-send-round:disabled { background: #eaecf0; color: #98a2b3; cursor: not-allowed; }
+    body.dark .btn-send-round { background: #38bdf8; color: #0f172a; }
+    .btn-send-round:disabled { background: var(--border); color: var(--text-tertiary); cursor: not-allowed; }
+
+    .btn-stop-round {
+      display: none;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #ef4444; border: none; color: white;
+      cursor: pointer; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+    .btn-stop-round:hover { background: #dc2626; }
 
     .dock-subtext {
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 11px; color: #98a2b3; max-width: 780px; margin: 4px auto 0; padding: 0 4px;
+      font-size: 11px; color: var(--text-tertiary); max-width: 780px; margin: 4px auto 0; padding: 0 4px;
     }
 
-    /* RIGHT INSPECTOR (Interactive Real Artifacts & Memory) */
+    /* RIGHT INSPECTOR */
     #right-pane {
       width: 250px;
       min-width: 250px;
@@ -386,7 +435,6 @@
       overflow-y: auto;
       gap: 16px;
     }
-
     .right-section-title {
       font-size: 10.5px;
       font-weight: 700;
@@ -398,41 +446,40 @@
       justify-content: space-between;
       align-items: center;
     }
-
     .artifact-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 6px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      color: #344054;
-      cursor: pointer;
-      transition: background 0.1s;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 6px; border-radius: 6px; font-size: 11.5px;
+      color: var(--text-secondary); cursor: pointer; transition: background 0.1s;
     }
-    .artifact-row:hover { background: #f2f4f7; }
-    .artifact-size { font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono); }
+    .artifact-row:hover { background: rgba(0,0,0,0.04); }
+    body.dark .artifact-row:hover { background: rgba(255,255,255,0.05); }
 
-    /* Modals & Viewer */
+    /* Modals */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 50;
-      background: rgba(16, 24, 40, 0.4);
+      background: rgba(16, 24, 40, 0.45);
       backdrop-filter: blur(4px);
       align-items: center; justify-content: center; padding: 20px;
     }
     .modal-overlay.open { display: flex; }
     .modal-card {
-      background: #ffffff; border-radius: 12px;
+      background: var(--card-bg); border-radius: 12px;
       border: 1px solid var(--border); width: 100%; max-width: 540px;
-      padding: 20px 22px; max-height: 80vh; overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      padding: 20px 22px; max-height: 84vh; overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      color: var(--text-primary);
     }
     .model-item {
       border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
       margin-bottom: 8px; cursor: pointer; transition: all 0.1s;
     }
-    .model-item:hover { border-color: #98a2b3; background: #f9fafb; }
-    .model-item.active { border-color: #2563eb; background: #eff6ff; }
+    .model-item:hover { border-color: var(--border-dark); }
+    .model-item.active { border-color: var(--accent-blue); background: rgba(37,99,235,0.08); }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -445,26 +492,28 @@
         <button onclick="startNewChat()" title="Nueva sesión">→</button>
       </div>
       <div class="nav-menu">
-        <span onclick="goHome()">Proyecto</span>
-        <span onclick="openSettings()">Modelos</span>
+        <span onclick="goHome()">Inicio</span>
+        <span onclick="openSettingsModal('models')">Modelos</span>
+        <span onclick="openSettingsModal('options')">Opciones</span>
         <span onclick="loadWorkspaceFiles()">Archivos</span>
-        <span onclick="alert('Nova AI v2.8.0 - Agente local-first autónomo\n0 telemetría, 100% privacidad')">Acerca de</span>
       </div>
     </div>
 
     <div style="display:flex; align-items:center; gap:12px;">
+      <!-- Dark/Light Theme Toggle -->
+      <button onclick="toggleDarkMode()" title="Cambiar tema claro/oscuro" style="background:none; border:none; cursor:pointer; font-size:14px;" id="theme-btn">🌙</button>
       <span id="quick-status-dot" style="font-size:11px; color:#12b76a; font-weight:600;">● CPU Listo</span>
-      <button onclick="openSettings()" title="Ajustes de modelo" style="background:none; border:none; cursor:pointer; color:#667085;">⚙</button>
+      <button onclick="openSettingsModal('options')" title="Configuración de Nova" style="background:none; border:none; cursor:pointer; color:var(--text-tertiary);">⚙</button>
     </div>
   </header>
 
   <!-- APP BODY -->
   <div id="app-body">
 
-    <!-- 1. LEFT SIDEBAR -->
+    <!-- 1. LEFT SIDEBAR (Projects & Histories) -->
     <aside id="sidebar">
       <div class="sidebar-top-section">
-        <div class="pill-mode-indicator" onclick="openSettings()" title="Modo actual del agente">
+        <div class="pill-mode-indicator" onclick="openSettingsModal('options')" title="Modo actual del agente">
           <span>⚡</span>
           <span>Coding Agent</span>
         </div>
@@ -480,12 +529,8 @@
         </button>
 
         <div class="sidebar-section-title">
-          <span>Workspaces</span>
-          <span style="cursor:pointer;" onclick="loadWorkspaceFiles()" title="Refrescar archivos">⟳</span>
-        </div>
-
-        <div class="sidebar-section-title">
-          <span>Recent tasks</span>
+          <span>Conversaciones Guardadas</span>
+          <span style="cursor:pointer;" onclick="loadSessionsList()" title="Actualizar">⟳</span>
         </div>
         <div id="tasks-history">
           <div class="task-item active" onclick="goHome()">Seleccionar proyecto destacado</div>
@@ -493,14 +538,14 @@
       </div>
 
       <div class="sidebar-bottom-section">
-        <button class="sidebar-btn" onclick="quickPrompt('Muestra las herramientas activas en ReAct')" style="font-size:12px;">
-          <span>⚡</span> Herramientas activas
+        <button class="sidebar-btn" onclick="openSettingsModal('options')" style="font-size:12px;">
+          <span>⚙</span> Ajustes (RAG / Subagentes)
         </button>
-        <button class="sidebar-btn" onclick="openSettings()" style="font-size:12px;">
-          <span>🧩</span> Gestor de Modelos
+        <button class="sidebar-btn" onclick="openSettingsModal('models')" style="font-size:12px;">
+          <span>🧩</span> Gestor de Modelos GGUF
         </button>
 
-        <div class="profile-pill" onclick="openSettings()">
+        <div class="profile-pill" onclick="openSettingsModal('options')">
           <div class="profile-avatar">S</div>
           <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Starlyn · Local First</div>
           <span style="color:var(--text-tertiary); font-size:11px;">⚙</span>
@@ -512,7 +557,7 @@
     <main id="center-column">
       <div class="center-top-bar">
         <button class="project-name-btn" onclick="goHome()" title="Volver a la pantalla principal">
-          <span>Seleccionar proyecto destacado</span>
+          <span id="active-task-title">Seleccionar proyecto destacado</span>
           <span style="font-size:10px; color:var(--text-tertiary);">⋯</span>
         </button>
         <div style="font-size:11px; color:#12b76a; font-weight:600;" id="status-chip">
@@ -558,7 +603,7 @@
         <div id="conversation-stream"></div>
       </div>
 
-      <!-- QODER PROMPT DOCK -->
+      <!-- QODER PROMPT DOCK WITH STOP BUTTON -->
       <footer id="input-dock">
         <div class="dock-shell">
           <textarea id="user-input"
@@ -569,19 +614,22 @@
 
           <div class="dock-bottom-row">
             <div class="dock-left-actions">
-              <button class="tool-btn" onclick="attachFilePrompt()" title="Adjuntar archivo del proyecto">+</button>
-              <button class="tool-btn" onclick="insertMention('@')" title="Mencionar herramienta o archivo">@</button>
-              <div class="permission-pill" onclick="alert('Permiso: Modo autónomo local con acceso completo a archivos y comandos PowerShell en tu máquina.')" title="Modo de ejecución del agente">
+              <button class="tool-btn" onclick="attachFilePrompt()" title="Adjuntar archivo">+</button>
+              <button class="tool-btn" onclick="insertMention('@')" title="Mención">@</button>
+              <div class="permission-pill" onclick="openSettingsModal('options')" title="Configurar opciones">
                 <span>⚠</span> Full access
               </div>
             </div>
 
             <div class="dock-right-actions">
-              <div class="model-badge" onclick="openSettings()" title="Clic para cambiar de modelo GGUF">
-                <span id="dock-model-name">Liquid LFM 2.5 (2.6B)</span>
-                <span style="font-size:9px; color:#98a2b3;">▾</span>
+              <div class="model-badge" onclick="openSettingsModal('models')" title="Cambiar modelo">
+                <span id="dock-model-name">Cargando...</span>
+                <span style="font-size:9px; color:var(--text-tertiary);">▾</span>
               </div>
-              <button class="btn-send-round" id="send-btn" onclick="sendMessage()" title="Enviar instrucción">↑</button>
+              <!-- Send Button -->
+              <button class="btn-send-round" id="send-btn" onclick="sendMessage()" title="Enviar">↑</button>
+              <!-- Stop Generation Button -->
+              <button class="btn-stop-round" id="stop-btn" onclick="abortResponse()" title="Detener respuesta">■</button>
             </div>
           </div>
         </div>
@@ -593,56 +641,106 @@
       </footer>
     </main>
 
-    <!-- 3. RIGHT INSPECTOR (Functional Real Artifacts & Memory) -->
+    <!-- 3. RIGHT INSPECTOR -->
     <aside id="right-pane">
       <div style="display:flex; align-items:center; justify-content:space-between;">
         <span style="font-size:11px; font-weight:700; color:#12b76a;">🌱 Memoria Sincronizada</span>
-        <button onclick="loadWorkspaceFiles()" style="background:none; border:none; cursor:pointer; color:#98a2b3; font-size:11px;" title="Refrescar">⟳</button>
+        <button onclick="loadWorkspaceFiles()" style="background:none; border:none; cursor:pointer; color:var(--text-tertiary); font-size:11px;" title="Refrescar">⟳</button>
       </div>
 
-      <div style="font-size:11.5px; color:#475467; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px 12px; line-height:1.5;" id="inspector-summary">
-        Nova opera directamente sobre tu CPU. Ejecuta comandos de PowerShell y edita código con diffs quirúrgicos.
+      <div style="font-size:11px; color:var(--text-secondary); background:rgba(0,0,0,0.02); border:1px solid var(--border); border-radius:8px; padding:10px 12px; line-height:1.5;">
+        Nova opera en tu CPU. Historial de proyectos persistido automáticamente en disco.
       </div>
 
       <div class="right-section-title">
         <span>Archivos del Proyecto</span>
-        <span style="font-size:10px; color:#98a2b3;" id="files-count">...</span>
+        <span style="font-size:10px; color:var(--text-tertiary);" id="files-count">...</span>
       </div>
-      <div id="real-artifacts-list" style="display:flex; flex-direction:column; gap:2px;">
-        <div style="font-size:11px; color:#98a2b3;">Cargando archivos...</div>
-      </div>
+      <div id="real-artifacts-list" style="display:flex; flex-direction:column; gap:2px;"></div>
 
       <div class="right-section-title" style="margin-top:8px;">
-        <span>Memorias Recientes</span>
+        <span>Memorias Vectoriales</span>
       </div>
-      <div id="real-memories-list" style="font-size:11px; color:#475467; display:flex; flex-direction:column; gap:6px;">
-        <div>● Sistema ReAct inicializado.</div>
-      </div>
+      <div id="real-memories-list" style="font-size:11px; color:var(--text-secondary); display:flex; flex-direction:column; gap:6px;"></div>
     </aside>
 
   </div>
 
-  <!-- MODAL DE MODELOS -->
-  <div class="modal-overlay no-select" id="settings-modal" onclick="modalBgClick(event)">
+  <!-- MODAL: MODELOS -->
+  <div class="modal-overlay no-select" id="models-modal" onclick="closeModals()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:15px; font-weight:700;">Modelos de Inferencia Local</h3>
-        <button onclick="closeSettings()" style="background:none; border:none; cursor:pointer; color:#667085;">✕</button>
+        <h3 style="font-size:15px; font-weight:700;">Modelos de Inferencia Local (GGUF)</h3>
+        <button onclick="closeModals()" style="background:none; border:none; cursor:pointer; color:var(--text-tertiary);">✕</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-tertiary); margin-bottom:12px;">
+        Recomendados para tu Core i5 dual-core (2 cores / 4 threads):
       </div>
       <div id="model-list"></div>
     </div>
   </div>
 
-  <!-- FILE VIEWER MODAL (When clicking any file in Artifacts) -->
-  <div class="modal-overlay no-select" id="file-modal" onclick="closeFileModal()">
+  <!-- MODAL: OPCIONES (RAG, SUBAGENTES, MODO OSCURO, CONTEXTO) -->
+  <div class="modal-overlay no-select" id="options-modal" onclick="closeModals()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:15px; font-weight:700;">Ajustes de Nova & Optimización</h3>
+        <button onclick="closeModals()" style="background:none; border:none; cursor:pointer; color:var(--text-tertiary);">✕</button>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:600; font-size:13px;">Modo Oscuro (Dark Mode)</div>
+          <div style="font-size:11px; color:var(--text-tertiary);">Cambia la interfaz a tema oscuro</div>
+        </div>
+        <input type="checkbox" id="opt-dark" onchange="toggleDarkMode(this.checked)" style="cursor:pointer; width:16px; height:16px;">
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:600; font-size:13px;">RAG Híbrido en Memoria</div>
+          <div style="font-size:11px; color:var(--text-tertiary);">Indexa archivos y contexto en memoria vectorial local</div>
+        </div>
+        <input type="checkbox" id="opt-rag" checked onchange="saveOptions()" style="cursor:pointer; width:16px; height:16px;">
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:600; font-size:13px;">Modo Sub-Agentes Autónomos</div>
+          <div style="font-size:11px; color:var(--text-tertiary);">Permite a Nova invocar agentes hijos para tareas complejas</div>
+        </div>
+        <input type="checkbox" id="opt-subagents" onchange="saveOptions()" style="cursor:pointer; width:16px; height:16px;">
+      </div>
+
+      <div class="switch-row" style="border-bottom:none;">
+        <div>
+          <div style="font-weight:600; font-size:13px;">Ventana de Contexto (Tokens)</div>
+          <div style="font-size:11px; color:var(--text-tertiary);">Menos tokens = menos consumo de RAM (Ideal 1024-1536)</div>
+        </div>
+        <select id="opt-ctx" onchange="saveOptions()" style="background:var(--card-bg); border:1px solid var(--border); padding:4px 8px; border-radius:6px; font-size:12px; color:var(--text-primary);">
+          <option value="1024">1024 tokens (~600MB RAM)</option>
+          <option value="1536" selected>1536 tokens (~1GB RAM)</option>
+          <option value="2048">2048 tokens (~1.8GB RAM)</option>
+          <option value="4096">4096 tokens (~3.2GB RAM)</option>
+        </select>
+      </div>
+
+      <div style="margin-top:14px; text-align:right;">
+        <button onclick="closeModals()" style="background:#0f172a; color:#fff; padding:6px 14px; border-radius:6px; font-size:12px;">Cerrar y Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILE VIEWER MODAL -->
+  <div class="modal-overlay no-select" id="file-modal" onclick="closeModals()">
     <div class="modal-card" onclick="event.stopPropagation()" style="max-width:640px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 id="file-modal-title" style="font-size:14px; font-weight:700; color:#0f172a;">Archivo</h3>
-        <button onclick="closeFileModal()" style="background:none; border:none; cursor:pointer; color:#667085;">✕</button>
+        <h3 id="file-modal-title" style="font-size:14px; font-weight:700;">Archivo</h3>
+        <button onclick="closeModals()" style="background:none; border:none; cursor:pointer; color:var(--text-tertiary);">✕</button>
       </div>
-      <pre id="file-modal-content" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; font-size:12px; font-family:var(--font-mono); color:#1e293b; max-height:360px; overflow-y:auto; white-space:pre-wrap;"></pre>
+      <pre id="file-modal-content" style="background:rgba(0,0,0,0.03); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:12px; font-family:var(--font-mono); color:var(--text-primary); max-height:360px; overflow-y:auto; white-space:pre-wrap;"></pre>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-        <button onclick="askNovaAboutFile()" class="sidebar-btn" style="width:auto; background:#0f172a; color:#fff; padding:6px 14px; font-size:12px;">Preguntar a Nova sobre este archivo</button>
+        <button onclick="askNovaAboutFile()" style="background:#0f172a; color:#fff; padding:6px 14px; border-radius:6px; font-size:12px;">Preguntar a Nova sobre este archivo</button>
       </div>
     </div>
   </div>
@@ -650,6 +748,8 @@
   <script>
     let isThinking = false;
     let isHome = true;
+    let currentSessionId = 'sess_' + Date.now();
+    let currentSessionMessages = [];
     let selectedFileForPrompt = '';
 
     marked.setOptions({ breaks: true, gfm: true });
@@ -658,35 +758,105 @@
       autoResize(document.getElementById('user-input'));
       await pollTelemetry();
       await loadWorkspaceFiles();
+      await loadSessionsList();
+      await loadSettings();
       setInterval(pollTelemetry, 3500);
 
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeSettings();
-          closeFileModal();
-        }
+        if (e.key === 'Escape') closeModals();
       });
     });
+
+    // Dark Mode Toggle
+    function toggleDarkMode(forcedVal) {
+      const isDark = forcedVal !== undefined ? forcedVal : !document.body.classList.contains('dark');
+      document.body.classList.toggle('dark', isDark);
+      document.getElementById('theme-btn').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('opt-dark').checked = isDark;
+      saveOptions();
+    }
+
+    async function loadSettings() {
+      try {
+        const s = await window.pywebview.api.get_user_settings();
+        if (s.dark_mode) toggleDarkMode(true);
+        if (s.enable_rag !== undefined) document.getElementById('opt-rag').checked = s.enable_rag;
+        if (s.enable_subagents !== undefined) document.getElementById('opt-subagents').checked = s.enable_subagents;
+        if (s.context_window) document.getElementById('opt-ctx').value = String(s.context_window);
+      } catch(e) {}
+    }
+
+    async function saveOptions() {
+      const settings = {
+        dark_mode: document.body.classList.contains('dark'),
+        enable_rag: document.getElementById('opt-rag').checked,
+        enable_subagents: document.getElementById('opt-subagents').checked,
+        context_window: parseInt(document.getElementById('opt-ctx').value)
+      };
+      try {
+        await window.pywebview.api.update_user_settings(settings);
+      } catch(e) {}
+    }
+
+    // Sessions & Projects
+    async function loadSessionsList() {
+      try {
+        const sessions = await window.pywebview.api.get_saved_sessions();
+        const list = document.getElementById('tasks-history');
+        if (!sessions || sessions.length === 0) {
+          list.innerHTML = `<div class="task-item active" onclick="goHome()">Seleccionar proyecto destacado</div>`;
+          return;
+        }
+        list.innerHTML = sessions.map(s => `
+          <div class="task-item ${s.id === currentSessionId ? 'active' : ''}" onclick="switchSession('${s.id}')">
+            ${esc(s.title || 'Conversación')}
+          </div>`).join('');
+      } catch(e) {}
+    }
+
+    async function switchSession(sid) {
+      try {
+        const data = await window.pywebview.api.load_session_history(sid);
+        currentSessionId = sid;
+        currentSessionMessages = data.messages || [];
+        document.getElementById('active-task-title').textContent = data.title || 'Tarea';
+
+        isHome = false;
+        document.getElementById('home-screen').style.display = 'none';
+        const stream = document.getElementById('conversation-stream');
+        stream.style.display = 'flex';
+        stream.innerHTML = '';
+
+        currentSessionMessages.forEach(m => {
+          if (m.role === 'user') appendUserMsg(m.content, false);
+          else appendNovaMsg(m.content, m.thinking, m.duration, false);
+        });
+        await loadSessionsList();
+      } catch(e) {}
+    }
 
     function goHome() {
       isHome = true;
       document.getElementById('home-screen').style.display = 'flex';
       document.getElementById('conversation-stream').style.display = 'none';
+      document.getElementById('active-task-title').textContent = 'Seleccionar proyecto destacado';
     }
 
     function startNewChat() {
+      currentSessionId = 'sess_' + Date.now();
+      currentSessionMessages = [];
       isHome = false;
       document.getElementById('home-screen').style.display = 'none';
       const stream = document.getElementById('conversation-stream');
       stream.style.display = 'flex';
       stream.innerHTML = '';
-      appendNovaMsg('¿En qué tarea o archivo deseas que trabajemos ahora?');
+      document.getElementById('active-task-title').textContent = 'Nueva tarea';
+      appendNovaMsg('¿En qué proyecto o tarea de código deseas trabajar hoy?');
+      saveSessionToDisk('Nueva tarea');
     }
 
     function quickPrompt(prompt) {
-      isHome = false;
-      document.getElementById('home-screen').style.display = 'none';
-      document.getElementById('conversation-stream').style.display = 'flex';
+      startNewChat();
       document.getElementById('user-input').value = prompt;
       sendMessage();
     }
@@ -699,7 +869,7 @@
 
     function attachFilePrompt() {
       loadWorkspaceFiles();
-      alert('Selecciona cualquier archivo del panel derecho "Archivos del Proyecto" para inspeccionarlo o consultarlo con Nova.');
+      alert('Selecciona un archivo del panel derecho para inspeccionarlo o consultarlo con Nova.');
     }
 
     function insertMention(char) {
@@ -734,15 +904,19 @@
       inp.value = '';
       autoResize(inp);
       isThinking = true;
-      document.getElementById('send-btn').disabled = true;
+
+      // Show Stop button, hide Send button
+      document.getElementById('send-btn').style.display = 'none';
+      document.getElementById('stop-btn').style.display = 'flex';
 
       appendUserMsg(text);
+      currentSessionMessages.push({ role: 'user', content: text });
 
       const tid = 'live-think-' + Date.now();
       document.getElementById('conversation-stream').insertAdjacentHTML('beforeend', `
         <div class="msg-block" id="${tid}">
           <div class="nova-row">
-            <div style="font-size:12px; color:#64748b; display:flex; align-items:center; gap:6px;">
+            <div style="font-size:12px; color:var(--text-tertiary); display:flex; align-items:center; gap:6px;">
               <span>⚡</span> <span>Ejecutando inferencia en CPU…</span>
             </div>
           </div>
@@ -757,19 +931,43 @@
         const duration = res.duration || 0;
 
         appendNovaMsg(reply, thinking, duration);
+        currentSessionMessages.push({ role: 'nova', content: reply, thinking, duration });
         if (res.nova_ram_mb) updateRam(res);
-        await loadWorkspaceFiles();
+        saveSessionToDisk(text.slice(0, 24));
       } catch(err) {
         document.getElementById(tid)?.remove();
         appendNovaMsg(`⚠ Error: ${err.message}`);
       }
 
       isThinking = false;
-      document.getElementById('send-btn').disabled = false;
+      document.getElementById('send-btn').style.display = 'flex';
+      document.getElementById('stop-btn').style.display = 'none';
       inp.focus();
     }
 
-    function appendUserMsg(content) {
+    // Stop Button: Interrupt token generation immediately
+    async function abortResponse() {
+      try {
+        await window.pywebview.api.abort_response();
+        document.getElementById('send-btn').style.display = 'flex';
+        document.getElementById('stop-btn').style.display = 'none';
+        isThinking = false;
+      } catch(e) {}
+    }
+
+    async function saveSessionToDisk(titleHint) {
+      try {
+        const title = currentSessionMessages[0]?.content?.slice(0, 26) || titleHint || 'Conversación';
+        await window.pywebview.api.save_current_session({
+          id: currentSessionId,
+          title: title,
+          messages: currentSessionMessages
+        });
+        await loadSessionsList();
+      } catch(e) {}
+    }
+
+    function appendUserMsg(content, scroll = true) {
       const stream = document.getElementById('conversation-stream');
       const wrap = document.createElement('div');
       wrap.className = 'msg-block';
@@ -778,10 +976,10 @@
           <div class="user-pill">${esc(content)}</div>
         </div>`;
       stream.appendChild(wrap);
-      scrollBottom();
+      if (scroll) scrollBottom();
     }
 
-    function appendNovaMsg(content, thinking = '', duration = 0) {
+    function appendNovaMsg(content, thinking = '', duration = 0, scroll = true) {
       const stream = document.getElementById('conversation-stream');
       const id = 'nova-' + Date.now() + Math.random().toString(36).slice(2, 6);
       const parsedMarkdown = marked.parse(content);
@@ -805,12 +1003,12 @@
         <div class="nova-row" id="${id}">
           ${thoughtHtml}
           <div class="markdown-body">${parsedMarkdown}</div>
-          <div style="display:flex; align-items:center; gap:8px; margin-top:4px; font-size:11.5px; color:#98a2b3;">
-            <button onclick="copyMsg('${id}')" style="background:none; border:none; color:#98a2b3; cursor:pointer;">📋 Copiar</button>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:4px; font-size:11.5px; color:var(--text-tertiary);">
+            <button onclick="copyMsg('${id}')" style="background:none; border:none; color:var(--text-tertiary); cursor:pointer;">📋 Copiar</button>
           </div>
         </div>`;
       stream.appendChild(wrap);
-      scrollBottom();
+      if (scroll) scrollBottom();
     }
 
     function toggleThought(btn) {
@@ -835,30 +1033,25 @@
       return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    // REAL WORKSPACE FILES & ARTIFACTS
+    // Workspace & Files
     async function loadWorkspaceFiles() {
       try {
         const files = await window.pywebview.api.get_workspace_files();
         const list = document.getElementById('real-artifacts-list');
         document.getElementById('files-count').textContent = `${files.length} archivos`;
 
-        if (!files || files.length === 0) {
-          list.innerHTML = '<div style="font-size:11px; color:#98a2b3;">No hay archivos detectados.</div>';
-          return;
-        }
-
         list.innerHTML = files.map(f => `
-          <div class="artifact-row" onclick="viewFile('${f.name}')" title="Clic para ver contenido">
+          <div class="artifact-row" onclick="viewFile('${f.name}')" title="Ver contenido">
             <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
               <span>${getFileIcon(f.ext)}</span>
               <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(f.name)}</span>
             </div>
-            <span class="artifact-size">${f.size_kb} KB</span>
+            <span style="font-size:10px; color:var(--text-tertiary);">${f.size_kb} KB</span>
           </div>`).join('');
 
         const mems = await window.pywebview.api.get_recent_memories();
         const memList = document.getElementById('real-memories-list');
-        memList.innerHTML = mems.map(m => `<div>● ${esc(m.slice(0, 70))}${m.length > 70 ? '…' : ''}</div>`).join('');
+        memList.innerHTML = mems.map(m => `<div>● ${esc(m.slice(0, 65))}${m.length > 65 ? '…' : ''}</div>`).join('');
       } catch(e) {}
     }
 
@@ -866,7 +1059,6 @@
       if (['py'].includes(ext)) return '🐍';
       if (['md'].includes(ext)) return '📝';
       if (['json', 'yaml', 'yml'].includes(ext)) return '⚙';
-      if (['txt', 'log'].includes(ext)) return '📄';
       if (['bat', 'ps1'].includes(ext)) return '⚡';
       return '📄';
     }
@@ -879,20 +1071,12 @@
           document.getElementById('file-modal-title').textContent = res.filename;
           document.getElementById('file-modal-content').textContent = res.content;
           document.getElementById('file-modal').classList.add('open');
-        } else {
-          alert('Error: ' + res.message);
         }
-      } catch(e) {
-        alert('Error al leer archivo: ' + e);
-      }
-    }
-
-    function closeFileModal() {
-      document.getElementById('file-modal').classList.remove('open');
+      } catch(e) {}
     }
 
     function askNovaAboutFile() {
-      closeFileModal();
+      closeModals();
       if (selectedFileForPrompt) {
         quickPrompt(`Lee y analiza el archivo ${selectedFileForPrompt} y explica su propósito.`);
       }
@@ -914,15 +1098,20 @@
       }
     }
 
-    function openSettings() {
-      document.getElementById('settings-modal').classList.add('open');
-      loadHW();
+    function openSettingsModal(type) {
+      closeModals();
+      if (type === 'models') {
+        document.getElementById('models-modal').classList.add('open');
+        loadHW();
+      } else {
+        document.getElementById('options-modal').classList.add('open');
+      }
     }
-    function closeSettings() {
-      document.getElementById('settings-modal').classList.remove('open');
-    }
-    function modalBgClick(e) {
-      if (e.target === document.getElementById('settings-modal')) closeSettings();
+
+    function closeModals() {
+      document.getElementById('models-modal').classList.remove('open');
+      document.getElementById('options-modal').classList.remove('open');
+      document.getElementById('file-modal').classList.remove('open');
     }
 
     async function loadHW() {
@@ -932,8 +1121,11 @@
         const el = document.getElementById('model-list');
         el.innerHTML = models.map(m => `
           <div class="model-item ${m.is_active ? 'active' : ''}" onclick="selectModel('${m.filename}')">
-            <div style="font-weight:600; font-size:13px; color:#101828;">${esc(m.name)}</div>
-            <div style="font-size:11px; color:#667085; margin-top:2px;">${esc(m.description || '')} · ${m.size_mb || 0} MB</div>
+            <div style="font-weight:600; font-size:13px; color:var(--text-primary); display:flex; justify-content:space-between;">
+              <span>${esc(m.name)}</span>
+              ${m.is_active ? '<span style="color:#2563eb; font-size:11px;">● Activo</span>' : ''}
+            </div>
+            <div style="font-size:11px; color:var(--text-tertiary); margin-top:2px;">${esc(m.description || '')} · ${m.size_mb || 0} MB</div>
           </div>`).join('');
       } catch(e) {}
     }
