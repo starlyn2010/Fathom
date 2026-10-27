@@ -73,21 +73,22 @@ class EmbeddedInferenceEngine:
             logger.error(f"Error loading GGUF in memory: {e}")
             return False
 
-    def generate(self, prompt: str, system: Optional[str] = None, max_tokens: int = 512) -> str:
-        """Direct generation without HTTP round-trip."""
+    def generate(self, system: str, user_message: str, max_tokens: int = 512) -> str:
+        """Direct chat generation using proper message format (no hallucinations)."""
         if not self.llm:
             if not self.load_model():
                 return ""
-
-        full_prompt = f"System: {system}\n\n{prompt}\nNova:" if system else prompt
         try:
-            output = self.llm(
-                prompt=full_prompt,
+            result = self.llm.create_chat_completion(
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user_message}
+                ],
                 max_tokens=max_tokens,
                 temperature=0.3,
-                stop=["Usuario:", "User:", "\n\n\n"]
+                stop=["<|im_end|>", "</s>", "<|eot_id|>"]
             )
-            return output["choices"][0]["text"].strip()
+            return result["choices"][0]["message"]["content"].strip()
         except Exception as e:
-            logger.error(f"Generation error in embedded engine: {e}")
-            return f"Error generando respuesta local: {e}"
+            logger.error(f"Chat completion error: {e}")
+            return f"Error en motor embebido: {e}"

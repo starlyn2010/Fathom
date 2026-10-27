@@ -1,405 +1,671 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nova AI — Autonomous Agent</title>
+  <title>Nova AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: '#38bdf8',
-            surface: '#111827',
-            panel: '#1f2937',
-            bordercol: '#374151'
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    /* Habilitar seleccion de texto y copiado libre */
-    * { user-select: text !important; -webkit-user-select: text !important; }
+    * { user-select: text !important; -webkit-user-select: text !important; box-sizing: border-box; }
     button, .no-select { user-select: none !important; -webkit-user-select: none !important; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1a1a2e; color: #e2e8f0; height: 100vh; display: flex; overflow: hidden; }
 
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #111827; }
-    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
-    pre code { border-radius: 0.5rem; }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #3a3a5c; border-radius: 2px; }
+
+    /* Sidebar */
+    #sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: #12122a;
+      border-right: 1px solid #2a2a4a;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      gap: 4px;
+    }
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 16px;
+      border-bottom: 1px solid #2a2a4a;
+      margin-bottom: 8px;
+    }
+    .sidebar-logo .icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: bold; color: white;
+      flex-shrink: 0;
+    }
+    .sidebar-logo .name { font-weight: 700; font-size: 15px; color: #e2e8f0; }
+    .sidebar-logo .version { font-size: 10px; color: #6366f1; font-family: monospace; }
+
+    .btn-new-chat {
+      display: flex; align-items: center; gap: 8px;
+      background: #6366f1; color: white;
+      border: none; border-radius: 10px;
+      padding: 9px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background 0.2s; width: 100%;
+      margin-bottom: 8px;
+    }
+    .btn-new-chat:hover { background: #5558e8; }
+
+    .sidebar-section-label {
+      font-size: 10px; font-weight: 600; color: #4a4a7a;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 8px 8px 4px;
+    }
+
+    .history-empty {
+      font-size: 12px; color: #4a4a7a;
+      padding: 8px 8px; font-style: italic;
+    }
+
+    .history-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 8px;
+      font-size: 13px; color: #9ca3af; cursor: pointer;
+      transition: background 0.15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .history-item:hover { background: #2a2a4a; color: #e2e8f0; }
+    .history-item.active { background: #2a2a4a; color: #e2e8f0; }
+
+    .sidebar-spacer { flex: 1; }
+
+    .sidebar-bottom {
+      border-top: 1px solid #2a2a4a;
+      padding-top: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .ram-display {
+      font-size: 10px; font-family: monospace; color: #4a5568;
+      padding: 4px 8px; line-height: 1.6;
+    }
+    .ram-display span { color: #6366f1; }
+    .settings-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 8px;
+      font-size: 13px; color: #6b7280; cursor: pointer;
+      transition: background 0.15s; border: none; background: none; width: 100%; text-align: left;
+    }
+    .settings-btn:hover { background: #2a2a4a; color: #e2e8f0; }
+
+    /* Main chat area */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #1a1a2e;
+    }
+
+    /* Chat messages */
+    #chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Empty state / welcome */
+    #welcome-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 40px;
+    }
+    .welcome-avatar {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 8px 32px rgba(99,102,241,0.3);
+    }
+    .welcome-title { font-size: 26px; font-weight: 700; color: #e2e8f0; text-align: center; }
+    .welcome-subtitle { font-size: 14px; color: #6b7280; text-align: center; max-width: 380px; line-height: 1.6; }
+    .welcome-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+    .chip {
+      background: #2a2a4a; border: 1px solid #3a3a6a;
+      color: #9ca3af; font-size: 12px;
+      padding: 7px 14px; border-radius: 20px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .chip:hover { background: #3a3a6a; color: #e2e8f0; border-color: #6366f1; }
+
+    /* Chat bubbles */
+    .msg-row { display: flex; gap: 12px; max-width: 760px; width: 100%; margin: 0 auto; }
+    .msg-row.user { flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0; margin-top: 2px;
+    }
+    .msg-row.user .msg-avatar { background: #374151; color: #9ca3af; }
+    .msg-row.nova .msg-avatar { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+    .msg-bubble {
+      max-width: calc(100% - 50px);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.65;
+      position: relative;
+    }
+    .msg-row.user .msg-bubble { background: #2d2d5a; color: #e2e8f0; border-bottom-right-radius: 4px; }
+    .msg-row.nova .msg-bubble { background: #242440; color: #d1d5db; border-bottom-left-radius: 4px; }
+    .msg-bubble .copy-btn {
+      position: absolute; top: 6px; right: 8px;
+      font-size: 11px; color: #6b7280;
+      background: #2a2a4a; border: 1px solid #3a3a6a;
+      border-radius: 5px; padding: 2px 7px;
+      cursor: pointer; opacity: 0; transition: opacity 0.15s;
+      user-select: none !important;
+    }
+    .msg-bubble:hover .copy-btn { opacity: 1; }
+    .msg-bubble code { background: #1a1a3a; border-radius: 4px; padding: 1px 5px; font-size: 12.5px; color: #a78bfa; }
+    .msg-bubble pre { background: #0f0f2a; border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0; }
+    .msg-bubble pre code { background: none; padding: 0; color: inherit; }
+    .msg-bubble p { margin: 4px 0; }
+    .msg-bubble ul, .msg-bubble ol { padding-left: 20px; margin: 4px 0; }
+
+    /* Thinking indicator */
+    .thinking-dots { display: flex; gap: 5px; align-items: center; padding: 8px 0; }
+    .thinking-dots span {
+      width: 7px; height: 7px; background: #6366f1;
+      border-radius: 50%; animation: pulse-dot 1.2s ease-in-out infinite;
+    }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulse-dot { 0%,80%,100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+    /* Input area */
+    #input-area {
+      padding: 16px 24px 20px;
+      background: #1a1a2e;
+      border-top: 1px solid #2a2a4a;
+    }
+    .input-wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #242440;
+      border: 1px solid #3a3a6a;
+      border-radius: 16px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 12px;
+      transition: border-color 0.2s;
+    }
+    .input-wrapper:focus-within { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.15); }
+    .input-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid #3a3a6a;
+      color: #6b7280; cursor: pointer; flex-shrink: 0;
+      transition: all 0.2s; font-size: 16px;
+    }
+    .input-btn:hover { background: #3a3a6a; color: #e2e8f0; }
+    #user-input {
+      flex: 1; background: none; border: none; outline: none;
+      color: #e2e8f0; font-size: 14px; line-height: 1.6;
+      resize: none; min-height: 34px; max-height: 160px;
+      padding: 6px 0; font-family: inherit;
+    }
+    #user-input::placeholder { color: #4a5568; }
+    .model-pill {
+      display: flex; align-items: center; gap: 5px;
+      background: #2a2a4a; border: 1px solid #3a3a6a;
+      color: #8b8bb8; font-size: 11px; font-weight: 600;
+      padding: 5px 10px; border-radius: 20px; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+      transition: all 0.2s; user-select: none !important;
+    }
+    .model-pill:hover { background: #3a3a6a; color: #e2e8f0; }
+    .model-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; animation: pulse-dot 2s infinite; }
+    .send-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: #6366f1; border: none; color: white;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: background 0.2s; font-size: 15px;
+    }
+    .send-btn:hover { background: #5558e8; }
+    .send-btn:disabled { background: #2a2a4a; color: #4a4a7a; cursor: not-allowed; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #1e1e3a; border: 1px solid #3a3a6a;
+      border-radius: 16px; max-width: 580px; width: 100%;
+      padding: 24px; max-height: 80vh; overflow-y: auto;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; color: #e2e8f0; margin-bottom: 4px; }
+    .modal-sub { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
+    .model-card {
+      background: #242448; border: 1px solid #3a3a6a;
+      border-radius: 12px; padding: 14px 16px;
+      margin-bottom: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .model-card:hover { border-color: #6366f1; background: #2a2a5a; }
+    .model-card.active { border-color: #6366f1; background: #2a2a5a; }
+    .model-card .model-name { font-weight: 600; font-size: 14px; color: #e2e8f0; }
+    .model-card .model-desc { font-size: 12px; color: #6b7280; margin-top: 3px; }
+    .model-card .model-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .tag { background: #1a1a3a; border: 1px solid #3a3a6a; color: #8b8bb8; font-size: 10px; padding: 2px 8px; border-radius: 10px; }
+    .tag.green { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.3); color: #4ade80; }
+    .tag.purple { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.3); color: #a78bfa; }
+    .progress-bar { height: 6px; background: #2a2a4a; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 3px; transition: width 0.3s; }
+    .hw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .hw-card { background: #242448; border: 1px solid #3a3a6a; border-radius: 10px; padding: 12px 14px; }
+    .hw-label { font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+    .hw-value { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-top: 3px; }
+    .btn-close { float: right; background: #2a2a4a; border: 1px solid #3a3a6a; color: #9ca3af; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 13px; }
+    .btn-close:hover { background: #3a3a6a; color: #fff; }
+    .btn-primary { background: #6366f1; color: white; border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-size: 13px; font-weight: 600; transition: background 0.2s; }
+    .btn-primary:hover { background: #5558e8; }
+    .btn-primary:disabled { background: #2a2a4a; color: #4a4a7a; cursor: not-allowed; }
   </style>
 </head>
-<body class="bg-gray-950 text-gray-100 flex flex-col h-screen overflow-hidden font-sans">
+<body class="no-select">
 
-  <!-- Header with Telemetry & Model Switcher -->
-  <header class="h-16 border-b border-gray-800 bg-gray-900/90 backdrop-blur flex items-center justify-between px-6 shrink-0 no-select">
-    <div class="flex items-center space-x-3">
-      <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-lg border border-sky-500/30 shadow-inner">
-        🛰️
-      </div>
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="sidebar-logo">
+      <div class="icon">N</div>
       <div>
-        <div class="flex items-center space-x-2">
-          <span class="font-bold text-gray-100 tracking-wide text-base">Nova AI</span>
-          <span class="text-[10px] font-mono bg-sky-950 text-sky-400 border border-sky-800/60 px-2 py-0.5 rounded-full">v2.8.0 SOTA</span>
-        </div>
-        <p class="text-[11px] text-gray-400">0 Telemetría • 100% Local</p>
+        <div class="name">Nova AI</div>
+        <div class="version">v2.8.0 · Local-First</div>
       </div>
     </div>
 
-    <!-- Live Performance & RAM Tracker -->
-    <div class="flex items-center space-x-3 text-xs">
-      <button onclick="showOnboarding()" class="flex items-center space-x-1.5 bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-700/80 px-3 py-1.5 rounded-lg transition-all text-emerald-300 font-mono shadow-sm">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="active-model-name">Liquid LFM 2.5 (2.6B)</span>
-        <span class="text-emerald-500 text-[10px]">▼</span>
+    <button class="btn-new-chat no-select" onclick="newConversation()">
+      ＋ Nueva conversación
+    </button>
+
+    <div class="sidebar-section-label">Historial</div>
+    <div id="history-list">
+      <div class="history-empty">Sin conversaciones previas</div>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-bottom">
+      <div class="ram-display" id="ram-display">
+        <span>App:</span> ... MB &nbsp;|&nbsp; <span>PC:</span> .../... GB
+      </div>
+      <button class="settings-btn no-select" onclick="openSettings()">
+        ⚙ Configuración y modelos
       </button>
+    </div>
+  </div>
 
-      <!-- Nova RAM Tracker -->
-      <div class="bg-gray-800/80 border border-gray-700 px-3 py-1.5 rounded-lg font-mono text-gray-300 flex items-center space-x-1.5">
-        <span class="text-sky-400">App RAM:</span>
-        <span id="app-ram" class="font-bold text-white">... MB</span>
-      </div>
-
-      <!-- System RAM Tracker -->
-      <div class="bg-gray-800/80 border border-gray-700 px-3 py-1.5 rounded-lg font-mono text-gray-300 flex items-center space-x-1.5">
-        <span class="text-purple-400">PC RAM:</span>
-        <span id="sys-ram" class="font-bold text-white">...</span>
+  <!-- Main -->
+  <div id="main">
+    <!-- Chat messages -->
+    <div id="chat-container">
+      <!-- Welcome state -->
+      <div id="welcome-screen">
+        <div class="welcome-avatar">✦</div>
+        <div class="welcome-title">¿En qué puedo ayudarte, Starlyn?</div>
+        <div class="welcome-subtitle">Soy Nova, tu asistente IA local-first. Proceso todo en tu equipo, sin internet y sin telemetría.</div>
+        <div class="welcome-chips">
+          <div class="chip no-select" onclick="useChip('Calcula 256 * 48 + 1024')">🧮 Calcula 256 × 48</div>
+          <div class="chip no-select" onclick="useChip('Lista los archivos en el escritorio')">📂 Lista mis archivos</div>
+          <div class="chip no-select" onclick="useChip('Busca en la web: últimas novedades de IA local')">🌐 Busca en la web</div>
+          <div class="chip no-select" onclick="useChip('Explícame qué es RAG en IA')">💡 ¿Qué es RAG?</div>
+        </div>
       </div>
     </div>
-  </header>
 
-  <!-- Hardware, Model Selector & Downloader Modal -->
-  <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-select">
-    <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
-      <div class="flex items-start justify-between">
-        <div>
-          <h3 class="text-lg font-bold text-white flex items-center space-x-2">
-            <span>📊 Comparador de Modelos y Rastreador de Consumo</span>
-          </h3>
-          <p class="text-xs text-gray-400 mt-1">Cambia entre modelos descargados o descarga Qwen 1.5B para comparar el gasto de RAM y velocidad de CPU.</p>
+    <!-- Input area -->
+    <div id="input-area">
+      <div class="input-wrapper">
+        <button class="input-btn no-select" title="Adjuntar archivo" onclick="attachFile()">＋</button>
+        <textarea id="user-input" placeholder="Escribe un mensaje a Nova..." rows="1"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <div class="model-pill no-select" onclick="openSettings()">
+          <div class="dot"></div>
+          <span id="model-pill-name">Cargando...</span>
+          <span style="font-size:10px;opacity:0.6">▾</span>
         </div>
-        <button onclick="closeOnboarding()" class="text-gray-400 hover:text-white text-base">✕</button>
-      </div>
-
-      <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 grid grid-cols-3 gap-3 text-center text-xs">
-        <div>
-          <span class="text-gray-500 block">RAM Total PC</span>
-          <span id="modal-spec-ram" class="font-bold text-sky-400 text-sm">...</span>
-        </div>
-        <div>
-          <span class="text-gray-500 block">Núcleos de CPU</span>
-          <span id="modal-spec-cpu" class="font-bold text-sky-400 text-sm">...</span>
-        </div>
-        <div>
-          <span class="text-gray-500 block">Gasto de App Nova</span>
-          <span id="modal-app-ram" class="font-bold text-emerald-400 text-sm">...</span>
-        </div>
-      </div>
-
-      <!-- Download Progress Bar -->
-      <div id="download-progress-container" class="hidden bg-gray-950 p-3.5 rounded-xl border border-sky-800/80 space-y-2">
-        <div class="flex justify-between text-xs font-mono">
-          <span id="download-title" class="text-sky-400 font-bold">Descargando Qwen 2.5 Coder 1.5B...</span>
-          <span id="download-metrics" class="text-gray-400">0%</span>
-        </div>
-        <div class="w-full bg-gray-800 rounded-full h-2.5 overflow-hidden">
-          <div id="download-progress-bar" class="bg-sky-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Models List with Action Buttons -->
-      <div id="models-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
-
-      <div class="flex justify-between items-center pt-2 border-t border-gray-800 text-xs text-gray-400">
-        <span>💡 El modelo Qwen 1.5B es el más ligero en RAM (apenas ~1.4GB)</span>
-        <button onclick="closeOnboarding()" class="px-5 py-2 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-gray-950 transition-all shadow-md">
-          Cerrar
-        </button>
+        <button class="send-btn no-select" id="send-btn" onclick="sendMessage()">➤</button>
       </div>
     </div>
   </div>
 
-  <!-- Main Chat Flow -->
-  <main id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl mx-auto w-full">
-    
-    <!-- Welcome Card -->
-    <div class="p-6 rounded-2xl bg-gray-900 border border-gray-800 shadow-sm text-center my-6 no-select">
-      <h2 class="text-xl font-bold text-white mb-2">Asistente Autónomo Nova (Local-First)</h2>
-      <p class="text-sm text-gray-400 max-w-lg mx-auto">
-        Bucle ReAct con edición quirúrgica, ejecución de PowerShell auto-correctiva y privacidad absoluta en tu equipo.
-      </p>
-      <div class="mt-4 flex items-center justify-center space-x-3">
-        <button onclick="showOnboarding()" class="text-xs bg-gray-800 hover:bg-gray-700 text-sky-400 px-3.5 py-1.5 rounded-lg border border-gray-700 transition-all flex items-center space-x-1.5">
-          <span>⚙️ Cambiar Modelo / Descargar Qwen</span>
-        </button>
+  <!-- Settings / Model Modal -->
+  <div class="modal-overlay no-select" id="settings-modal">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <div class="modal-title">Modelos & Hardware</div>
+          <div class="modal-sub">Selecciona o descarga un modelo para Nova</div>
+        </div>
+        <button class="btn-close no-select" onclick="closeSettings()">✕ Cerrar</button>
+      </div>
+
+      <!-- Hardware info -->
+      <div class="hw-grid" id="hw-grid">
+        <div class="hw-card"><div class="hw-label">CPU</div><div class="hw-value" id="hw-cpu">—</div></div>
+        <div class="hw-card"><div class="hw-label">RAM Total</div><div class="hw-value" id="hw-ram">—</div></div>
+        <div class="hw-card"><div class="hw-label">Modelo activo</div><div class="hw-value" id="hw-model">—</div></div>
+        <div class="hw-card"><div class="hw-label">Tamaño modelo</div><div class="hw-value" id="hw-model-size">—</div></div>
+      </div>
+
+      <!-- Model catalog -->
+      <div class="sidebar-section-label" style="margin-bottom:10px;">Modelos disponibles</div>
+      <div id="model-list"></div>
+
+      <!-- Download progress -->
+      <div id="download-section" style="display:none;margin-top:16px;">
+        <div style="font-size:13px;color:#9ca3af;margin-bottom:6px;" id="download-label">Descargando...</div>
+        <div class="progress-bar"><div class="progress-fill" id="download-bar" style="width:0%"></div></div>
+        <div style="font-size:11px;color:#6b7280;margin-top:4px;" id="download-info">0 MB / 0 MB</div>
       </div>
     </div>
-
-  </main>
-
-  <!-- Input Bar -->
-  <footer class="p-4 bg-gray-900/90 border-t border-gray-800 shrink-0 no-select">
-    <div class="max-w-4xl mx-auto flex items-end space-x-3">
-      <div class="flex-1 relative bg-gray-950 rounded-xl border border-gray-700 focus-within:border-sky-500 transition-colors shadow-inner">
-        <textarea 
-          id="user-input" 
-          rows="1" 
-          placeholder="Escribe una instrucción (ej: 'calcula 25 * 4', 'lee config.yaml', 'busca en la web...')"
-          class="w-full bg-transparent text-gray-100 placeholder-gray-500 px-4 py-3 text-sm focus:outline-none resize-none max-h-32"
-          onkeydown="handleKey(event)"
-          oninput="autoResize(this)"
-        ></textarea>
-      </div>
-      <button 
-        id="send-btn"
-        onclick="sendMessage()"
-        class="h-11 px-5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-gray-950 font-semibold text-sm transition-all flex items-center justify-center space-x-2 shrink-0 shadow-lg shadow-sky-500/20"
-      >
-        <span>Enviar</span>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-      </button>
-    </div>
-  </footer>
+  </div>
 
   <script>
-    const chatContainer = document.getElementById('chat-container');
-    const userInput = document.getElementById('user-input');
-    const sendBtn = document.getElementById('send-btn');
-    const onboardingModal = document.getElementById('onboarding-modal');
-
+    // === State ===
+    let isThinking = false;
+    let conversations = [];
+    let activeConvId = null;
     let downloadInterval = null;
+    let telemetryInterval = null;
 
-    function autoResize(textarea) {
-      textarea.style.height = 'auto';
-      textarea.style.height = (textarea.scrollHeight) + 'px';
+    // === Marked setup ===
+    marked.setOptions({ breaks: true, gfm: true });
+
+    // === Init ===
+    window.addEventListener('load', async () => {
+      autoResize(document.getElementById('user-input'));
+      await loadTelemetry();
+      telemetryInterval = setInterval(loadTelemetry, 5000);
+      newConversation();
+    });
+
+    // === Conversations ===
+    function newConversation() {
+      const id = Date.now();
+      conversations.push({ id, title: 'Nueva conversación', messages: [] });
+      activeConvId = id;
+      renderHistory();
+      clearChat();
+    }
+
+    function clearChat() {
+      const container = document.getElementById('chat-container');
+      container.innerHTML = `
+        <div id="welcome-screen">
+          <div class="welcome-avatar">✦</div>
+          <div class="welcome-title">¿En qué puedo ayudarte, Starlyn?</div>
+          <div class="welcome-subtitle">Soy Nova, tu asistente IA local-first. Proceso todo en tu equipo, sin internet y sin telemetría.</div>
+          <div class="welcome-chips">
+            <div class="chip no-select" onclick="useChip('Calcula 256 * 48 + 1024')">🧮 Calcula 256 × 48</div>
+            <div class="chip no-select" onclick="useChip('Lista los archivos en el escritorio')">📂 Lista mis archivos</div>
+            <div class="chip no-select" onclick="useChip('Busca en la web: últimas novedades de IA local')">🌐 Busca en la web</div>
+            <div class="chip no-select" onclick="useChip('Explícame qué es RAG en IA')">💡 ¿Qué es RAG?</div>
+          </div>
+        </div>`;
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      if (conversations.length === 0) {
+        list.innerHTML = '<div class="history-empty">Sin conversaciones previas</div>';
+        return;
+      }
+      list.innerHTML = conversations.slice().reverse().map(c => `
+        <div class="history-item ${c.id === activeConvId ? 'active' : ''} no-select" onclick="switchConversation(${c.id})">
+          💬 ${escHtml(c.title)}
+        </div>`).join('');
+    }
+
+    function switchConversation(id) {
+      activeConvId = id;
+      renderHistory();
+      const conv = conversations.find(c => c.id === id);
+      if (!conv) return;
+      const container = document.getElementById('chat-container');
+      if (conv.messages.length === 0) { clearChat(); return; }
+      container.innerHTML = '';
+      conv.messages.forEach(m => renderMessage(m.role, m.content, false));
+    }
+
+    // === Chat ===
+    function useChip(text) {
+      document.getElementById('user-input').value = text;
+      sendMessage();
     }
 
     function handleKey(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('user-input');
+      const text = input.value.trim();
+      if (!text || isThinking) return;
+
+      // Hide welcome
+      const welcome = document.getElementById('welcome-screen');
+      if (welcome) welcome.remove();
+
+      // Update conversation title
+      const conv = conversations.find(c => c.id === activeConvId);
+      if (conv && conv.title === 'Nueva conversación') {
+        conv.title = text.substring(0, 30) + (text.length > 30 ? '…' : '');
+        renderHistory();
       }
-    }
 
-    function showOnboarding() {
-      onboardingModal.classList.remove('hidden');
-      updateTelemetry();
-    }
+      input.value = '';
+      autoResize(input);
+      isThinking = true;
+      document.getElementById('send-btn').disabled = true;
 
-    function closeOnboarding() {
-      onboardingModal.classList.add('hidden');
-    }
+      renderMessage('user', text);
+      if (conv) conv.messages.push({ role: 'user', content: text });
 
-    async function updateTelemetry() {
-      if (window.pywebview && window.pywebview.api) {
-        const t = await window.pywebview.api.get_system_telemetry();
-        document.getElementById('app-ram').textContent = `${t.nova_ram_mb} MB`;
-        document.getElementById('modal-app-ram').textContent = `${t.nova_ram_mb} MB`;
-        document.getElementById('sys-ram').textContent = `${t.system_ram_used_gb} / ${t.system_ram_total_gb} GB (${t.system_ram_percent}%)`;
-        
-        if (t.active_model && t.active_model.loaded) {
-          document.getElementById('active-model-name').textContent = t.active_model.name;
-        }
+      // Thinking indicator
+      const thinkId = 'think-' + Date.now();
+      const thinkHtml = `<div class="msg-row nova" id="${thinkId}">
+        <div class="msg-avatar">N</div>
+        <div class="msg-bubble"><div class="thinking-dots"><span></span><span></span><span></span></div></div>
+      </div>`;
+      document.getElementById('chat-container').insertAdjacentHTML('beforeend', thinkHtml);
+      scrollBottom();
 
-        const audit = await window.pywebview.api.get_hardware_audit();
-        document.getElementById('modal-spec-ram').textContent = `${audit.total_ram_gb} GB (${audit.avail_ram_gb} GB libre)`;
-        document.getElementById('modal-spec-cpu').textContent = `${audit.cpu_cores} Cores`;
-
-        renderModelsList(audit.catalog, t.active_model);
+      try {
+        const result = await window.pywebview.api.send_prompt(text);
+        document.getElementById(thinkId)?.remove();
+        const reply = result.text || 'Sin respuesta.';
+        renderMessage('nova', reply);
+        if (conv) conv.messages.push({ role: 'nova', content: reply });
+        if (result.nova_ram_mb) updateTelemetryValues(result);
+      } catch(err) {
+        document.getElementById(thinkId)?.remove();
+        renderMessage('nova', `⚠ Error de conexión: ${err.message}`);
       }
+
+      isThinking = false;
+      document.getElementById('send-btn').disabled = false;
+      input.focus();
     }
 
-    function renderModelsList(catalog, activeModel) {
-      const list = document.getElementById('models-list');
-      list.innerHTML = '';
+    function renderMessage(role, content, scroll=true) {
+      const container = document.getElementById('chat-container');
+      const avatar = role === 'user' ? '👤' : 'N';
+      const id = 'msg-' + Date.now() + Math.random().toString(36).slice(2);
+      const html = (role === 'nova') ? marked.parse(content) : escHtml(content).replace(/\n/g,'<br>');
+      const row = document.createElement('div');
+      row.className = `msg-row ${role}`;
+      row.innerHTML = `
+        <div class="msg-avatar">${avatar}</div>
+        <div class="msg-bubble" id="${id}">
+          <button class="copy-btn no-select" onclick="copyMsg('${id}')">Copiar</button>
+          <div class="msg-content">${html}</div>
+        </div>`;
+      container.appendChild(row);
+      // Highlight code
+      row.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+      if (scroll) scrollBottom();
+    }
 
-      catalog.forEach(m => {
-        const isActive = activeModel && (activeModel.filename === m.filename);
-        const isDownloaded = m.downloaded;
-
-        const card = document.createElement('div');
-        card.className = `p-4 rounded-xl border ${isActive ? 'border-emerald-500 bg-emerald-950/20' : (isDownloaded ? 'border-gray-700 bg-gray-900' : 'border-gray-800 bg-gray-950')} flex items-center justify-between text-xs`;
-
-        let actionBtn = '';
-        if (isActive) {
-          actionBtn = '<span class="px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-700 font-bold text-[11px]">EN USO</span>';
-        } else if (isDownloaded) {
-          actionBtn = `<button onclick="switchModel('${m.filename}')" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition-all shadow-sm">Activar</button>`;
-        } else {
-          actionBtn = `<button onclick="startDownload('${m.id}')" class="px-3.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-sky-400 border border-gray-700 font-semibold transition-all">⬇️ Descargar (${m.size_mb} MB)</button>`;
-        }
-
-        card.innerHTML = `
-          <div class="space-y-1">
-            <div class="flex items-center space-x-2">
-              <span class="font-bold text-white text-sm">${m.name}</span>
-              ${isActive ? '<span class="bg-emerald-500 text-gray-950 px-1.5 py-0.2 font-bold rounded text-[10px]">ACTIVO</span>' : ''}
-              ${isDownloaded && !isActive ? '<span class="bg-gray-700 text-gray-300 px-1.5 py-0.2 rounded text-[10px]">EN DISCO</span>' : ''}
-            </div>
-            <p class="text-gray-400">${m.description}</p>
-            <div class="flex items-center space-x-3 font-mono text-[11px] text-gray-500">
-              <span>RAM Estimada: <strong class="text-gray-300">${m.ram_required_gb} GB</strong></span>
-              <span>•</span>
-              <span>${m.recommended_for}</span>
-            </div>
-          </div>
-          <div class="shrink-0 ml-4">
-            ${actionBtn}
-          </div>
-        `;
-        list.appendChild(card);
+    function copyMsg(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const text = el.querySelector('.msg-content')?.innerText || '';
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = el.querySelector('.copy-btn');
+        if (btn) { btn.textContent = '✓ Copiado'; setTimeout(() => btn.textContent = 'Copiar', 1500); }
       });
     }
 
-    async function switchModel(filename) {
-      if (window.pywebview && window.pywebview.api) {
-        const res = await window.pywebview.api.switch_model(filename);
-        if (res.status === 'success') {
-          updateTelemetry();
+    function scrollBottom() {
+      const c = document.getElementById('chat-container');
+      c.scrollTop = c.scrollHeight;
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function attachFile() {
+      alert('Función de adjuntar archivos próximamente.');
+    }
+
+    // === Telemetry ===
+    async function loadTelemetry() {
+      try {
+        const t = await window.pywebview.api.get_system_telemetry();
+        updateTelemetryValues(t);
+      } catch(e) {}
+    }
+
+    function updateTelemetryValues(t) {
+      const ram = document.getElementById('ram-display');
+      if (ram) {
+        ram.innerHTML = `<span>App:</span> ${t.nova_ram_mb || '?'} MB &nbsp;|&nbsp; <span>PC:</span> ${t.system_ram_used_gb || '?'}/${t.system_ram_total_gb || '?'} GB`;
+      }
+      if (t.active_model) {
+        const name = t.active_model.name || 'Sin modelo';
+        document.getElementById('model-pill-name').textContent = name.length > 18 ? name.slice(0,18)+'…' : name;
+      }
+    }
+
+    // === Settings / Model Modal ===
+    function openSettings() {
+      document.getElementById('settings-modal').classList.add('open');
+      loadHardwareInfo();
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.remove('open');
+    }
+
+    async function loadHardwareInfo() {
+      try {
+        const audit = await window.pywebview.api.get_hardware_audit();
+        document.getElementById('hw-cpu').textContent = audit.cpu_name || '—';
+        document.getElementById('hw-ram').textContent = `${audit.ram_total_gb || '?'} GB`;
+        const model = audit.active_model || {};
+        document.getElementById('hw-model').textContent = model.name || 'Ninguno';
+        document.getElementById('hw-model-size').textContent = model.size_mb ? `${model.size_mb} MB` : '—';
+
+        const modelList = document.getElementById('model-list');
+        const models = audit.available_models || [];
+        if (models.length === 0) {
+          modelList.innerHTML = '<div class="history-empty">No se encontraron modelos disponibles.</div>';
+          return;
         }
+        modelList.innerHTML = models.map(m => `
+          <div class="model-card ${m.is_active ? 'active' : ''}" onclick="selectModel('${m.filename}', '${m.model_id || ''}', ${m.is_downloaded})">
+            <div class="model-name">${escHtml(m.name)}</div>
+            <div class="model-desc">${escHtml(m.description || '')}</div>
+            <div class="model-tags">
+              <span class="tag">${m.size_mb ? m.size_mb + ' MB' : '—'}</span>
+              ${m.is_downloaded ? '<span class="tag green">✓ Instalado</span>' : '<span class="tag">⬇ Descargar</span>'}
+              ${m.is_active ? '<span class="tag purple">Activo</span>' : ''}
+            </div>
+          </div>`).join('');
+      } catch(e) {
+        console.error('Error loading hardware info:', e);
+      }
+    }
+
+    async function selectModel(filename, modelId, isDownloaded) {
+      if (isDownloaded && filename) {
+        try {
+          await window.pywebview.api.switch_model(filename);
+          await loadHardwareInfo();
+          await loadTelemetry();
+        } catch(e) {}
+      } else if (modelId) {
+        await startDownload(modelId);
       }
     }
 
     async function startDownload(modelId) {
-      if (window.pywebview && window.pywebview.api) {
-        const res = await window.pywebview.api.start_download_model(modelId);
-        if (res.status === 'started') {
-          document.getElementById('download-progress-container').classList.remove('hidden');
-          if (downloadInterval) clearInterval(downloadInterval);
-          downloadInterval = setInterval(checkDownloadProgress, 1000);
-        } else {
-          alert(res.message);
-        }
-      }
+      const section = document.getElementById('download-section');
+      section.style.display = 'block';
+      document.getElementById('download-label').textContent = `Descargando ${modelId}...`;
+      try {
+        await window.pywebview.api.start_download_model(modelId);
+        if (downloadInterval) clearInterval(downloadInterval);
+        downloadInterval = setInterval(checkDownloadProgress, 1500);
+      } catch(e) {}
     }
 
     async function checkDownloadProgress() {
-      if (window.pywebview && window.pywebview.api) {
+      try {
         const p = await window.pywebview.api.get_download_progress();
-        const bar = document.getElementById('download-progress-bar');
-        const metrics = document.getElementById('download-metrics');
-
-        bar.style.width = `${p.progress_percent}%`;
-        metrics.textContent = `${p.progress_percent}% (${p.downloaded_mb || 0} MB / ${p.total_mb || 0} MB)`;
-
-        if (!p.is_downloading) {
-          clearInterval(downloadInterval);
-          downloadInterval = null;
-          if (p.error) {
-            alert('Error en descarga: ' + p.error);
-          } else {
-            document.getElementById('download-progress-container').classList.add('hidden');
-            updateTelemetry();
+        const bar = document.getElementById('download-bar');
+        const info = document.getElementById('download-info');
+        if (p && p.total_mb > 0) {
+          const pct = Math.round((p.downloaded_mb / p.total_mb) * 100);
+          bar.style.width = pct + '%';
+          info.textContent = `${p.downloaded_mb.toFixed(1)} MB / ${p.total_mb.toFixed(1)} MB (${pct}%)`;
+          if (p.status === 'done') {
+            clearInterval(downloadInterval);
+            document.getElementById('download-label').textContent = '✓ Descarga completada';
+            await loadHardwareInfo();
           }
         }
-      }
+      } catch(e) {}
     }
 
-    function copyToClipboard(text, btnElement) {
-      navigator.clipboard.writeText(text).then(() => {
-        const originalText = btnElement.textContent;
-        btnElement.textContent = 'Copiado!';
-        btnElement.classList.add('text-emerald-400');
-        setTimeout(() => {
-          btnElement.textContent = originalText;
-          btnElement.classList.remove('text-emerald-400');
-        }, 1500);
-      });
+    function openSettings() {
+      document.getElementById('settings-modal').classList.add('open');
+      loadHardwareInfo();
     }
 
-    function appendMessage(role, content, tools = []) {
-      const msgDiv = document.createElement('div');
-      msgDiv.className = `flex flex-col ${role === 'user' ? 'items-end' : 'items-start'} space-y-1.5 relative group`;
-
-      const headerLine = document.createElement('div');
-      headerLine.className = 'flex items-center space-x-2 text-[11px] font-mono text-gray-500 px-1';
-      headerLine.innerHTML = `<span>${role === 'user' ? 'Tú' : 'Nova'}</span>`;
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'opacity-0 group-hover:opacity-100 transition-opacity text-[10px] bg-gray-800 hover:bg-gray-700 px-2 py-0.5 rounded border border-gray-700 text-gray-300 no-select';
-      copyBtn.textContent = 'Copiar';
-      copyBtn.onclick = () => copyToClipboard(content, copyBtn);
-      headerLine.appendChild(copyBtn);
-
-      const bubble = document.createElement('div');
-      bubble.className = role === 'user' 
-        ? 'bg-sky-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-2xl text-sm leading-relaxed shadow-sm'
-        : 'bg-gray-800/90 text-gray-200 border border-gray-700/70 px-5 py-4 rounded-2xl rounded-tl-sm max-w-2xl text-sm leading-relaxed prose prose-invert shadow-sm';
-
-      if (role === 'user') {
-        bubble.textContent = content;
-      } else {
-        if (tools && tools.length > 0) {
-          const toolBanner = document.createElement('div');
-          toolBanner.className = 'mb-3 pb-2 border-b border-gray-700/60 flex items-center space-x-2 text-xs text-sky-400 font-mono no-select';
-          toolBanner.innerHTML = `<span>⚡ Herramienta ejecutada:</span> <span class="bg-sky-950/80 px-2 py-0.5 rounded border border-sky-800/80">${tools.join(', ')}</span>`;
-          bubble.appendChild(toolBanner);
-        }
-        const textContainer = document.createElement('div');
-        textContainer.innerHTML = marked.parse(content);
-        bubble.appendChild(textContainer);
-      }
-
-      msgDiv.appendChild(headerLine);
-      msgDiv.appendChild(bubble);
-      chatContainer.appendChild(msgDiv);
-      chatContainer.scrollTop = chatContainer.scrollHeight;
-
-      document.querySelectorAll('pre code').forEach((el) => {
-        hljs.highlightElement(el);
-      });
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.remove('open');
+      if (downloadInterval) { clearInterval(downloadInterval); downloadInterval = null; }
     }
-
-    async function sendMessage() {
-      const text = userInput.value.trim();
-      if (!text) return;
-
-      appendMessage('user', text);
-      userInput.value = '';
-      userInput.style.height = 'auto';
-      userInput.disabled = true;
-      sendBtn.disabled = true;
-
-      const typingDiv = document.createElement('div');
-      typingDiv.id = 'typing-indicator';
-      typingDiv.className = 'text-xs text-gray-500 font-mono italic animate-pulse flex items-center space-x-2 no-select';
-      typingDiv.innerHTML = '<span class="w-1.5 h-1.5 bg-sky-400 rounded-full animate-bounce"></span><span>Nova razonando y ejecutando...</span>';
-      chatContainer.appendChild(typingDiv);
-      chatContainer.scrollTop = chatContainer.scrollHeight;
-
-      try {
-        if (window.pywebview && window.pywebview.api) {
-          const res = await window.pywebview.api.send_prompt(text);
-          typingDiv.remove();
-          const toolsUsed = res.steps ? res.steps.map(s => s.tool) : [];
-          appendMessage('assistant', res.text || 'Listo.', toolsUsed);
-          updateTelemetry();
-        } else {
-          setTimeout(() => {
-            typingDiv.remove();
-            appendMessage('assistant', 'Simulación: Solicitud completada exitosamente.');
-          }, 600);
-        }
-      } catch (err) {
-        typingDiv.remove();
-        appendMessage('assistant', 'Error en procesamiento: ' + err);
-      } finally {
-        userInput.disabled = false;
-        sendBtn.disabled = false;
-        userInput.focus();
-      }
-    }
-
-    window.addEventListener('pywebviewready', () => {
-      updateTelemetry();
-      setInterval(updateTelemetry, 4000);
-    });
   </script>
 </body>
 </html>
