@@ -4,11 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nova AI — Autonomous Agent</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Marked.js for fast markdown rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <!-- Highlight.js for code syntax highlighting -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script>
@@ -27,7 +24,6 @@
     }
   </script>
   <style>
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #111827; }
     ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
@@ -38,7 +34,7 @@
 <body class="bg-gray-950 text-gray-100 flex flex-col h-screen overflow-hidden select-none font-sans">
 
   <!-- Header -->
-  <header class="h-14 border-b border-gray-800 bg-gray-900/70 backdrop-blur flex items-center justify-between px-6 shrink-0">
+  <header class="h-14 border-b border-gray-800 bg-gray-900/80 backdrop-blur flex items-center justify-between px-6 shrink-0">
     <div class="flex items-center space-x-3">
       <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-lg border border-sky-500/30">
         🛰️
@@ -49,6 +45,9 @@
       </div>
     </div>
     <div class="flex items-center space-x-4 text-xs">
+      <div id="model-badge" class="bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 px-2.5 py-1 rounded-md font-mono">
+        Modelo: Detectando...
+      </div>
       <div class="flex items-center space-x-1.5 bg-gray-800/80 px-3 py-1.5 rounded-md border border-gray-700">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span id="ram-indicator" class="text-gray-300 font-mono">RAM: ~160 MB</span>
@@ -57,15 +56,62 @@
     </div>
   </header>
 
-  <!-- Main Chat Flow (Full screen, no annoying sidebars) -->
+  <!-- Hardware / Model Onboarding Modal (Appears if no model or requested) -->
+  <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+            <span>⚙️ Configuración Inicial de Hardware y Modelos</span>
+          </h3>
+          <p class="text-xs text-gray-400 mt-1">Auditamos tu hardware para sugerir el modelo más veloz que no congele tu PC.</p>
+        </div>
+        <button onclick="closeOnboarding()" class="text-gray-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <!-- Specs Card -->
+      <div id="specs-summary" class="bg-gray-950 p-4 rounded-xl border border-gray-800 grid grid-cols-3 gap-3 text-center text-xs">
+        <div>
+          <span class="text-gray-500 block">RAM Total</span>
+          <span id="spec-ram" class="font-bold text-sky-400 text-sm">...</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Núcleos CPU</span>
+          <span id="spec-cpu" class="font-bold text-sky-400 text-sm">...</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Perfil Recomendado</span>
+          <span id="spec-tier" class="font-bold text-emerald-400 text-sm">...</span>
+        </div>
+      </div>
+
+      <!-- Models List -->
+      <div id="models-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeOnboarding()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-gray-950 transition-all">
+          Continuar a Nova
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Chat Flow -->
   <main id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl mx-auto w-full">
     
     <!-- Welcome Card -->
-    <div class="p-6 rounded-xl bg-gray-900 border border-gray-800 shadow-sm text-center my-8">
-      <h2 class="text-xl font-bold text-white mb-2">Asistente Autónomo Nova (Local-First)</h2>
+    <div class="p-6 rounded-xl bg-gray-900 border border-gray-800 shadow-sm text-center my-6">
+      <h2 class="text-xl font-bold text-white mb-2">Nova AI (Asistente Local Autónomo)</h2>
       <p class="text-sm text-gray-400 max-w-lg mx-auto">
         Bucle ReAct activado con edición quirúrgica, ejecución de PowerShell auto-correctiva y privacidad absoluta en tu equipo.
       </p>
+      <div class="mt-4 flex items-center justify-center space-x-3">
+        <button onclick="showOnboarding()" class="text-xs bg-gray-800 hover:bg-gray-700 text-sky-400 px-3 py-1.5 rounded-lg border border-gray-700 transition-all">
+          ⚙️ Ajustar Modelo y Hardware
+        </button>
+      </div>
     </div>
 
   </main>
@@ -98,6 +144,7 @@
     const chatContainer = document.getElementById('chat-container');
     const userInput = document.getElementById('user-input');
     const sendBtn = document.getElementById('send-btn');
+    const onboardingModal = document.getElementById('onboarding-modal');
 
     function autoResize(textarea) {
       textarea.style.height = 'auto';
@@ -109,6 +156,62 @@
         e.preventDefault();
         sendMessage();
       }
+    }
+
+    function showOnboarding() {
+      onboardingModal.classList.remove('hidden');
+    }
+
+    function closeOnboarding() {
+      onboardingModal.classList.add('hidden');
+    }
+
+    async function initSystem() {
+      if (window.pywebview && window.pywebview.api) {
+        const audit = await window.pywebview.api.get_hardware_audit();
+        document.getElementById('spec-ram').textContent = `${audit.total_ram_gb} GB (${audit.avail_ram_gb} GB libre)`;
+        document.getElementById('spec-cpu').textContent = `${audit.cpu_cores} Cores`;
+        document.getElementById('spec-tier').textContent = audit.tier;
+
+        const currentModel = await window.pywebview.api.get_active_model();
+        if (currentModel && currentModel.loaded) {
+          document.getElementById('model-badge').textContent = `⚡ Modelo: ${currentModel.name}`;
+        } else {
+          document.getElementById('model-badge').textContent = `⚠️ Sin modelo local`;
+          showOnboarding();
+        }
+
+        renderModelsList(audit.catalog, audit.recommended_model_id, currentModel);
+      }
+    }
+
+    function renderModelsList(catalog, recId, currentModel) {
+      const list = document.getElementById('models-list');
+      list.innerHTML = '';
+      catalog.forEach(m => {
+        const isRec = m.id === recId;
+        const isCurrent = currentModel && currentModel.filename === m.filename;
+        const div = document.createElement('div');
+        div.className = `p-3 rounded-xl border ${isCurrent ? 'border-emerald-500 bg-emerald-950/20' : (isRec ? 'border-sky-500/80 bg-sky-950/20' : 'border-gray-800 bg-gray-950')} flex items-center justify-between text-xs`;
+        
+        div.innerHTML = `
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-bold text-white text-sm">${m.name}</span>
+              ${isRec ? '<span class="bg-sky-500 text-gray-950 px-1.5 py-0.2 font-bold rounded text-[10px]">RECOMENDADO</span>' : ''}
+              ${isCurrent ? '<span class="bg-emerald-500 text-gray-950 px-1.5 py-0.2 font-bold rounded text-[10px]">ACTIVO EN DISCO</span>' : ''}
+            </div>
+            <p class="text-gray-400 mt-1">${m.description}</p>
+            <span class="text-gray-500 font-mono mt-1 block">Tamaño: ~${m.size_mb} MB • ${m.recommended_for}</span>
+          </div>
+          <div class="shrink-0 ml-3">
+            <a href="${m.url}" target="_blank" class="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-sky-400 border border-gray-700 block text-center">
+              ${isCurrent ? 'Listo' : 'Descargar'}
+            </a>
+          </div>
+        `;
+        list.appendChild(div);
+      });
     }
 
     function appendMessage(role, content, tools = []) {
@@ -127,7 +230,6 @@
       if (role === 'user') {
         bubble.textContent = content;
       } else {
-        // Render tools if any were used
         if (tools && tools.length > 0) {
           const toolBanner = document.createElement('div');
           toolBanner.className = 'mb-3 pb-2 border-b border-gray-700/60 flex items-center space-x-2 text-xs text-sky-400 font-mono';
@@ -144,7 +246,6 @@
       chatContainer.appendChild(msgDiv);
       chatContainer.scrollTop = chatContainer.scrollHeight;
 
-      // Apply syntax highlighting
       document.querySelectorAll('pre code').forEach((el) => {
         hljs.highlightElement(el);
       });
@@ -160,7 +261,6 @@
       userInput.disabled = true;
       sendBtn.disabled = true;
 
-      // Typing indicator
       const typingDiv = document.createElement('div');
       typingDiv.id = 'typing-indicator';
       typingDiv.className = 'text-xs text-gray-500 font-mono italic animate-pulse flex items-center space-x-2';
@@ -178,10 +278,9 @@
             document.getElementById('ram-indicator').textContent = `RAM: ~${res.ram_mb} MB`;
           }
         } else {
-          // Browser test mode
           setTimeout(() => {
             typingDiv.remove();
-            appendMessage('assistant', 'Simulación: Nova procesó la solicitud con éxito.');
+            appendMessage('assistant', 'Simulación: Solicitud completada exitosamente.');
           }, 600);
         }
       } catch (err) {
@@ -193,6 +292,9 @@
         userInput.focus();
       }
     }
+
+    // Initialize on load
+    window.addEventListener('pywebviewready', initSystem);
   </script>
 </body>
 </html>
