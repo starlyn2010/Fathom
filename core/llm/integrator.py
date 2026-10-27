@@ -54,9 +54,14 @@ class NovaIntegrator:
             "10. Si no sabes algo, dilo directamente en español en una sola oración."
         )
 
-    def _finalize_response(self, text: str, meta: dict = None) -> dict:
+    def _finalize_response(self, text: str, meta: dict = None, thinking: str = "", duration: float = 0) -> dict:
         self.dynamic_memory.add_turn("assistant", text)
-        res = {"text": text, "context": []}
+        res = {
+            "text": text,
+            "thinking": thinking,
+            "duration": duration,
+            "context": []
+        }
         if meta:
             res["meta"] = meta
         return res
@@ -89,9 +94,23 @@ class NovaIntegrator:
             if engine_outputs.get("context"):
                 system += f"\n\nContexto relevante de memoria:\n{engine_outputs.get('context')}"
 
-            text = self.embedded_engine.generate(system=system, user_message=user_msg)
+            gen_result = self.embedded_engine.generate(system=system, user_message=user_msg)
+            if isinstance(gen_result, dict):
+                text = gen_result.get("text", "")
+                thinking = gen_result.get("thinking", "")
+                duration = gen_result.get("duration", 0)
+            else:
+                text = str(gen_result)
+                thinking = ""
+                duration = 0
+
             if text:
-                return self._finalize_response(text, meta={"backend": "embedded_gguf"})
+                return self._finalize_response(
+                    text=text,
+                    meta={"backend": "embedded_gguf"},
+                    thinking=thinking,
+                    duration=duration
+                )
 
         # 3. Fallback a Ollama si el modelo embebido no está o falló
         system = self.system_prompt

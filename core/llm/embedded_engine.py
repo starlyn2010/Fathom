@@ -6,8 +6,9 @@ Eliminates HTTP/REST latency and external daemons.
 
 import os
 import re
+import time
 import logging
-from typing import Optional
+from typing import Dict, Any, Optional
 
 logger = logging.getLogger("EmbeddedInferenceEngine")
 
@@ -16,7 +17,7 @@ class EmbeddedInferenceEngine:
     """
     Direct in-memory GGUF runtime.
     Operates without Ollama or background network ports.
-    Includes chain-of-thought stripping for reasoning models (LFM, DeepSeek, etc.).
+    Captures thinking/reasoning into collapsible metadata for modern UI inspection.
     """
     _instance = None
 
@@ -73,14 +74,16 @@ class EmbeddedInferenceEngine:
             logger.error(f"Error loading GGUF: {e}")
             return False
 
-    def generate(self, system: str, user_message: str, max_tokens: int = 512) -> str:
+    def generate(self, system: str, user_message: str, max_tokens: int = 512) -> Dict[str, Any]:
         """
-        Chat generation with automatic chain-of-thought stripping.
-        Handles reasoning models (LFM, DeepSeek-R1, etc.) that leak internal monologue.
+        Chat generation that captures thinking/reasoning and final response separately.
+        Allows users to inspect model thoughts on demand (like ChatGPT / Antigravity).
         """
         if not self.llm:
             if not self.load_model():
-                return ""
+                return {"text": "", "thinking": "", "duration": 0}
+
+        start_time = time.time()
         try:
             result = self.llm.create_chat_completion(
                 messages=[
@@ -92,63 +95,62 @@ class EmbeddedInferenceEngine:
                 stop=["<|im_end|>", "</s>", "<|eot_id|>", "\nUser:", "\nUsuario:", "\nHuman:"]
             )
             raw = result["choices"][0]["message"]["content"].strip()
-            return self._strip_thinking(raw)
+            duration = round(time.time() - start_time, 1)
+            thought, answer = self.separate_thinking_and_answer(raw)
+            return {
+                "text": answer,
+                "thinking": thought,
+                "duration": duration
+            }
         except Exception as e:
             logger.error(f"Chat completion error: {e}")
-            return f"Error en motor embebido: {e}"
+            return {"text": f"Error en motor embebido: {e}", "thinking": "", "duration": 0}
 
-    def _strip_thinking(self, text: str) -> str:
+    @staticmethod
+    def separate_thinking_and_answer(raw: str) -> (str, str):
         """
-        Elimina razonamiento interno visible que modelos como LFM generan antes
-        de la respuesta real. Filtra <think> tags y patrones de monólogo interno en inglés.
+        Separa limpiamente el proceso de razonamiento del modelo y su respuesta final.
+        Soporta tags XML (<think>, <reasoning>) y modelos con monólogo en inglés como Liquid LFM.
         """
-        # 1. Eliminar bloques XML de pensamiento (<think>, [think], etc.)
-        text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL | re.IGNORECASE)
-        text = re.sub(r'\[think\].*?\[/think\]', '', text, flags=re.DOTALL | re.IGNORECASE)
-        text = re.sub(r'<reasoning>.*?</reasoning>', '', text, flags=re.DOTALL | re.IGNORECASE)
+        raw = (raw or "").strip()
+        if not raw:
+            return "", ""
 
-        # 2. Detectar si el texto empieza con razonamiento en inglés (monólogo del LFM)
-        #    Buscamos el primer párrafo en español o la primera oración que NO sea razonamiento
-        lines = text.strip().split('\n')
-        filtered = []
-        skip_mode = True
+        # 1. Tags explícitos XML (<think>...</think>, <reasoning>...</reasoning>)
+        xml_match = re.search(r'<(?:think|reasoning|thought)>(.*?)</(?:think|reasoning|thought)>(.*)', raw, re.DOTALL | re.IGNORECASE)
+        if xml_match:
+            thought = xml_match.group(1).strip()
+            answer = xml_match.group(2).strip()
+            thought = re.sub(r'</?(?:think|reasoning|thought)>', '', thought, flags=re.IGNORECASE).strip()
+            answer = re.sub(r'</?(?:think|reasoning|thought)>', '', answer, flags=re.IGNORECASE).strip()
+            return thought, answer if answer else raw
 
-        # Palabras que indican razonamiento interno en inglés
-        english_reasoning_starts = [
-            'the user', 'i need to', 'i should', 'i will', 'let me',
-            'looking at', 'according to', 'since the', 'the context',
-            'this is a', 'this seems', 'i must', 'my instructions',
-            'however,', 'actually,', 'but i', 'wait,', 'now i',
-            'i\'m going to', 'based on', 'given that', 'note that',
-            'the current', 'i can see', 'it seems', 'i need'
-        ]
+        # 2. Marcador con exclamación invertida (¡) o interrogación invertida (¿)
+        inv_match = re.search(r'^(.*?)(¡.*)', raw, re.DOTALL)
+        if inv_match and len(inv_match.group(1).strip()) > 10:
+            thought = inv_match.group(1).strip()
+            answer = inv_match.group(2).strip()
+            thought = re.sub(r'</?(?:think|reasoning|thought)>', '', thought, flags=re.IGNORECASE).strip()
+            answer = re.sub(r'</?(?:think|reasoning|thought)>', '', answer, flags=re.IGNORECASE).strip()
+            return thought, answer
 
-        for line in lines:
-            stripped = line.strip()
-            if not stripped:
-                # Línea vacía: si ya salimos del modo skip, la conservamos
-                if not skip_mode:
-                    filtered.append(line)
-                continue
+        # 3. Transición de monólogo en inglés hacia saludo/respuesta en español
+        spanish_starts = (
+            r'(?:Hola\b|Soy Nova\b|Entendido\b|Claro\b|Por supuesto\b|Aquí\b|'
+            r'El resultado\b|Para \b|Con gusto\b|De acuerdo\b|En qué puedo\b|'
+            r'Saludos\b|No puedo\b|Hecho\b|Como asistente\b)'
+        )
+        m = re.search(rf'^(.*?(?:\.|\n))\s*({spanish_starts}.*)', raw, re.DOTALL | re.IGNORECASE)
+        if m and len(m.group(1).strip()) > 15:
+            thought_cand = m.group(1).strip()
+            ans_cand = m.group(2).strip()
+            p1_lower = thought_cand.lower()
+            if any(w in p1_lower for w in [
+                'user', 'respond', 'spanish', 'english', 'instruction',
+                'greeting', 'think', 'rule', 'let me', 'should', 'must', 'always', 'never'
+            ]):
+                thought_cand = re.sub(r'</?(?:think|reasoning|thought)>', '', thought_cand, flags=re.IGNORECASE).strip()
+                ans_cand = re.sub(r'</?(?:think|reasoning|thought)>', '', ans_cand, flags=re.IGNORECASE).strip()
+                return thought_cand, ans_cand
 
-            lower = stripped.lower()
-            is_reasoning = any(lower.startswith(m) for m in english_reasoning_starts)
-
-            if skip_mode:
-                if not is_reasoning:
-                    # Encontramos la primera línea real — salimos del modo skip
-                    skip_mode = False
-                    filtered.append(line)
-                # Si sigue siendo razonamiento, la descartamos
-            else:
-                filtered.append(line)
-
-        result = '\n'.join(filtered).strip()
-
-        # 3. Si después del filtrado quedó vacío, devolver el texto original sin tags
-        if not result:
-            # Intentar extrar texto entre comillas o después de puntos y aparte
-            fallback = re.sub(r'^[^\n]+\n\n', '', text, count=1).strip()
-            return fallback if fallback else text.strip()
-
-        return result
+        return "", raw

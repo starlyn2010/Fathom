@@ -6,7 +6,7 @@
   <title>Nova AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,27 +14,29 @@
     button, .no-select { user-select: none !important; -webkit-user-select: none !important; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: #f7f7f8;
       color: #111827;
       height: 100vh;
       display: flex;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* ===================== SIDEBAR ===================== */
     #sidebar {
-      width: 240px;
-      min-width: 240px;
+      width: 250px;
+      min-width: 250px;
       background: #ffffff;
       border-right: 1px solid #e5e7eb;
       display: flex;
       flex-direction: column;
       padding: 0;
+      z-index: 10;
     }
 
     .sidebar-header {
-      padding: 18px 16px 14px;
+      padding: 16px 16px 12px;
       border-bottom: 1px solid #f3f4f6;
       display: flex;
       align-items: center;
@@ -42,17 +44,17 @@
     }
 
     .nova-logo {
-      width: 34px; height: 34px;
+      width: 32px; height: 32px;
       background: linear-gradient(135deg, #7c3aed, #a855f7);
-      border-radius: 9px;
+      border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
-      color: white; font-weight: 800; font-size: 16px;
+      color: white; font-weight: 700; font-size: 15px;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(124,58,237,0.25);
+      box-shadow: 0 2px 6px rgba(124,58,237,0.2);
     }
 
-    .nova-title { font-size: 15px; font-weight: 700; color: #111827; }
-    .nova-sub { font-size: 10px; color: #9ca3af; font-family: monospace; }
+    .nova-title { font-size: 15px; font-weight: 700; color: #111827; line-height: 1.2; }
+    .nova-sub { font-size: 10.5px; color: #9ca3af; font-family: ui-monospace, monospace; }
 
     .sidebar-body {
       padding: 12px 10px;
@@ -70,34 +72,34 @@
       border-radius: 9px; color: #374151; font-size: 13px; font-weight: 600;
       cursor: pointer; transition: all 0.15s; margin-bottom: 6px;
     }
-    .btn-new-chat:hover { background: #e9f0ff; border-color: #c7d2fe; color: #4f46e5; }
+    .btn-new-chat:hover { background: #ede9fe; border-color: #c4b5fd; color: #6d28d9; }
 
     .section-label {
       font-size: 10px; font-weight: 600; color: #9ca3af;
-      text-transform: uppercase; letter-spacing: 0.07em;
-      padding: 8px 4px 4px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 10px 6px 4px;
     }
 
     .history-item {
-      display: flex; align-items: center; gap: 7px;
-      padding: 7px 10px; border-radius: 8px;
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 8px;
       font-size: 13px; color: #6b7280; cursor: pointer;
       transition: background 0.12s;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .history-item:hover { background: #f3f4f6; color: #111827; }
-    .history-item.active { background: #ede9fe; color: #6d28d9; }
+    .history-item.active { background: #f3f4f6; color: #111827; font-weight: 600; }
     .history-empty { font-size: 12px; color: #d1d5db; padding: 6px 10px; font-style: italic; }
 
     .sidebar-footer {
-      padding: 10px 10px 14px;
+      padding: 12px 10px 14px;
       border-top: 1px solid #f3f4f6;
-      display: flex; flex-direction: column; gap: 4px;
+      display: flex; flex-direction: column; gap: 6px;
     }
 
     .ram-bar {
-      font-size: 10px; font-family: 'SF Mono', monospace; color: #9ca3af;
-      padding: 4px 8px; background: #f9fafb; border-radius: 6px;
+      font-size: 10.5px; font-family: ui-monospace, monospace; color: #9ca3af;
+      padding: 5px 9px; background: #f9fafb; border-radius: 7px;
       border: 1px solid #f3f4f6;
     }
     .ram-bar b { color: #6d28d9; }
@@ -108,170 +110,303 @@
       font-size: 13px; color: #6b7280; cursor: pointer;
       transition: background 0.12s; border: none; background: none; width: 100%; text-align: left;
     }
-    .sidebar-action:hover { background: #f3f4f6; color: #374151; }
+    .sidebar-action:hover { background: #f3f4f6; color: #111827; }
 
-    /* ===================== MAIN ===================== */
+    /* ===================== MAIN CHAT AREA ===================== */
     #main {
       flex: 1;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       background: #f7f7f8;
+      position: relative;
     }
 
     #chat-container {
       flex: 1;
       overflow-y: auto;
-      padding: 32px 24px 16px;
+      padding: 32px 20px 24px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 28px;
     }
 
-    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
 
-    /* Welcome */
+    /* Welcome / Empty State */
     #welcome-screen {
       flex: 1; display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      gap: 18px; padding: 60px 24px;
+      gap: 20px; padding: 40px 20px;
       text-align: center;
     }
     .welcome-icon {
-      width: 64px; height: 64px;
+      width: 58px; height: 58px;
       background: linear-gradient(135deg, #7c3aed, #a855f7);
-      border-radius: 18px;
+      border-radius: 16px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 30px; color: white;
-      box-shadow: 0 8px 24px rgba(124,58,237,0.2);
+      font-size: 28px; color: white;
+      box-shadow: 0 8px 20px rgba(124,58,237,0.18);
     }
-    .welcome-title { font-size: 24px; font-weight: 700; color: #111827; }
-    .welcome-sub { font-size: 14px; color: #6b7280; max-width: 360px; line-height: 1.6; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+    .welcome-title { font-size: 23px; font-weight: 700; color: #111827; }
+    .welcome-sub { font-size: 14px; color: #6b7280; max-width: 420px; line-height: 1.6; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
     .chip {
       background: white; border: 1px solid #e5e7eb;
       color: #374151; font-size: 13px;
       padding: 8px 16px; border-radius: 999px;
       cursor: pointer; transition: all 0.15s;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
     .chip:hover { border-color: #7c3aed; color: #7c3aed; background: #faf5ff; }
 
-    /* Messages */
-    .msg-wrapper { display: flex; flex-direction: column; max-width: 720px; width: 100%; margin: 0 auto; }
+    /* ===================== MESSAGES (NO BOXES, FREE FLOWING TEXT) ===================== */
+    .msg-wrapper {
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
 
-    .msg-row { display: flex; gap: 10px; align-items: flex-start; }
-    .msg-row.user { flex-direction: row-reverse; }
+    /* User Message: soft clean pill on the right */
+    .user-container {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+    .user-pill {
+      background: #e9eaee;
+      color: #111827;
+      border-radius: 20px;
+      padding: 10px 18px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      max-width: 82%;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
 
-    .msg-avatar {
-      width: 30px; height: 30px; border-radius: 8px;
+    /* Nova Message: NO BUBBLE, NO BOX, completely free-flowing on canvas */
+    .nova-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .nova-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .nova-avatar {
+      width: 24px; height: 24px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      border-radius: 6px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 13px; flex-shrink: 0; margin-top: 2px;
+      color: white; font-weight: 700; font-size: 11px;
+    }
+    .nova-author {
+      font-size: 13.5px;
       font-weight: 700;
+      color: #111827;
     }
-    .msg-row.user .msg-avatar { background: #e5e7eb; color: #6b7280; }
-    .msg-row.nova .msg-avatar { background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; }
-
-    .msg-bubble {
-      max-width: calc(100% - 44px);
-      padding: 11px 15px;
-      border-radius: 14px;
-      font-size: 14px; line-height: 1.65;
-      position: relative;
-    }
-    .msg-row.user .msg-bubble {
-      background: #7c3aed; color: white;
-      border-bottom-right-radius: 4px;
-    }
-    .msg-row.nova .msg-bubble {
-      background: white; color: #1f2937;
-      border-bottom-left-radius: 4px;
-      border: 1px solid #f3f4f6;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    .nova-tag {
+      font-size: 11px;
+      color: #9ca3af;
+      font-family: ui-monospace, monospace;
     }
 
-    .msg-bubble .copy-btn {
-      position: absolute; top: 7px; right: 9px;
-      font-size: 11px; color: #9ca3af;
-      background: #f9fafb; border: 1px solid #e5e7eb;
-      border-radius: 5px; padding: 2px 8px;
-      cursor: pointer; opacity: 0; transition: opacity 0.15s;
-      user-select: none !important;
+    /* ===================== COLLAPSIBLE THOUGHT BLOCK (ChatGPT / Antigravity Style) ===================== */
+    .thought-card {
+      margin: 4px 0 10px 0;
+      border-left: 2px solid #d1d5db;
+      padding-left: 12px;
     }
-    .msg-bubble:hover .copy-btn { opacity: 1; }
-    .msg-row.user .msg-bubble .copy-btn { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.8); }
+    .thought-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: #6b7280;
+      font-weight: 500;
+      padding: 3px 0;
+      transition: color 0.15s;
+    }
+    .thought-toggle:hover {
+      color: #111827;
+    }
+    .thought-arrow {
+      font-size: 9px;
+      color: #9ca3af;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+    .thought-toggle.open .thought-arrow {
+      transform: rotate(90deg);
+    }
+    .thought-body {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: #f1f2f4;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #4b5563;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.6;
+      max-height: 320px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
 
-    /* Markdown inside nova bubbles */
-    .msg-bubble p { margin: 3px 0; }
-    .msg-bubble ul, .msg-bubble ol { padding-left: 18px; margin: 4px 0; }
-    .msg-bubble li { margin: 2px 0; }
-    .msg-bubble code { background: #f3f4f6; border-radius: 4px; padding: 1px 5px; font-size: 12.5px; color: #7c3aed; font-family: 'SF Mono', monospace; }
-    .msg-row.user .msg-bubble code { background: rgba(255,255,255,0.2); color: white; }
-    .msg-bubble pre { background: #1e1e2e; border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0; }
-    .msg-bubble pre code { background: none; color: inherit; padding: 0; font-size: 13px; }
-    .msg-bubble h1, .msg-bubble h2, .msg-bubble h3 { font-weight: 700; margin: 8px 0 4px; }
-    .msg-bubble strong { font-weight: 600; }
-    .msg-bubble blockquote { border-left: 3px solid #e5e7eb; padding-left: 10px; color: #6b7280; margin: 6px 0; }
+    /* Markdown Body: clean open typography, NO background, NO border */
+    .nova-body {
+      font-size: 15px;
+      line-height: 1.75;
+      color: #1f2937;
+      word-break: break-word;
+    }
+    .nova-body p { margin: 6px 0; }
+    .nova-body p:first-child { margin-top: 0; }
+    .nova-body p:last-child { margin-bottom: 0; }
+    .nova-body ul, .nova-body ol { padding-left: 22px; margin: 8px 0; }
+    .nova-body li { margin: 3px 0; }
+    .nova-body h1, .nova-body h2, .nova-body h3 {
+      font-weight: 700; color: #111827; margin: 16px 0 6px;
+    }
+    .nova-body h1 { font-size: 20px; }
+    .nova-body h2 { font-size: 17px; }
+    .nova-body h3 { font-size: 15px; }
+    .nova-body strong { font-weight: 600; color: #111827; }
+    .nova-body code {
+      background: #ebecef;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 13px;
+      color: #6d28d9;
+      font-family: ui-monospace, monospace;
+    }
+    .nova-body pre {
+      background: #181825;
+      color: #cdd6f4;
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .nova-body pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: 13px;
+    }
+    .nova-body blockquote {
+      border-left: 3px solid #cbd5e1;
+      padding-left: 12px;
+      color: #64748b;
+      margin: 8px 0;
+      font-style: italic;
+    }
 
-    /* Thinking indicator */
-    .thinking { display: flex; gap: 5px; align-items: center; padding: 6px 2px; }
-    .thinking span {
-      width: 7px; height: 7px; background: #7c3aed;
+    /* Action bar below Nova response */
+    .nova-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 4px;
+    }
+    .action-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      transition: all 0.12s;
+    }
+    .action-btn:hover {
+      color: #111827;
+      background: #e5e7eb;
+    }
+
+    /* Thinking dots while generating */
+    .live-thinking {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+      color: #6b7280;
+      font-size: 13px;
+    }
+    .live-dots { display: flex; gap: 4px; }
+    .live-dots span {
+      width: 6px; height: 6px; background: #7c3aed;
       border-radius: 50%; animation: blink 1.2s ease-in-out infinite;
-      opacity: 0.4;
+      opacity: 0.3;
     }
-    .thinking span:nth-child(2) { animation-delay: 0.2s; }
-    .thinking span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes blink { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+    .live-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .live-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,100%{opacity:0.25;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
 
-    /* ===================== INPUT ===================== */
+    /* ===================== INPUT BAR ===================== */
     #input-area {
-      padding: 12px 24px 20px;
+      padding: 12px 20px 22px;
+      background: linear-gradient(180deg, rgba(247,247,248,0) 0%, #f7f7f8 40%);
     }
 
     .input-shell {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       background: white;
       border: 1.5px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 10px 12px;
+      border-radius: 18px;
+      padding: 10px 14px;
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
     .input-shell:focus-within {
       border-color: #7c3aed;
-      box-shadow: 0 0 0 3px rgba(124,58,237,0.1), 0 2px 8px rgba(0,0,0,0.06);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.1), 0 2px 10px rgba(0,0,0,0.05);
     }
 
     .attach-btn {
       width: 32px; height: 32px; border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
-      background: none; border: 1.5px solid #e5e7eb;
+      background: none; border: 1px solid #e5e7eb;
       color: #9ca3af; cursor: pointer; flex-shrink: 0;
-      font-size: 18px; line-height: 1; transition: all 0.15s;
+      font-size: 18px; line-height: 1; transition: all 0.12s;
     }
     .attach-btn:hover { border-color: #7c3aed; color: #7c3aed; background: #faf5ff; }
 
     #user-input {
       flex: 1; background: none; border: none; outline: none;
-      color: #111827; font-size: 14px; line-height: 1.6;
+      color: #111827; font-size: 14.5px; line-height: 1.6;
       resize: none; min-height: 32px; max-height: 160px;
       padding: 4px 0; font-family: inherit;
     }
     #user-input::placeholder { color: #9ca3af; }
 
     .model-pill {
-      display: flex; align-items: center; gap: 5px;
-      background: #f9fafb; border: 1.5px solid #e5e7eb;
-      color: #6b7280; font-size: 11px; font-weight: 600;
-      padding: 5px 10px; border-radius: 999px;
+      display: flex; align-items: center; gap: 6px;
+      background: #f9fafb; border: 1px solid #e5e7eb;
+      color: #6b7280; font-size: 11.5px; font-weight: 500;
+      padding: 5px 11px; border-radius: 999px;
       cursor: pointer; white-space: nowrap; flex-shrink: 0;
       transition: all 0.15s; user-select: none !important;
     }
@@ -279,7 +414,7 @@
     .model-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
 
     .send-btn {
-      width: 32px; height: 32px; border-radius: 9px;
+      width: 32px; height: 32px; border-radius: 8px;
       background: #7c3aed; border: none; color: white;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0; transition: background 0.15s;
@@ -288,26 +423,26 @@
     .send-btn:hover { background: #6d28d9; }
     .send-btn:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
 
-    /* ===================== MODAL ===================== */
+    /* ===================== SETTINGS MODAL ===================== */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 50;
-      background: rgba(0,0,0,0.35); backdrop-filter: blur(4px);
+      background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
       align-items: center; justify-content: center; padding: 20px;
     }
     .modal-overlay.open { display: flex; }
 
     .modal-box {
       background: white; border: 1px solid #e5e7eb;
-      border-radius: 18px; max-width: 560px; width: 100%;
-      padding: 24px; max-height: 82vh; overflow-y: auto;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      border-radius: 18px; max-width: 580px; width: 100%;
+      padding: 24px; max-height: 84vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
     }
     .modal-title { font-size: 18px; font-weight: 700; color: #111827; }
     .modal-sub { font-size: 13px; color: #6b7280; margin-top: 3px; }
 
     .hw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
     .hw-card { background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 10px; padding: 12px 14px; }
-    .hw-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em; }
+    .hw-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
     .hw-value { font-size: 14px; font-weight: 600; color: #111827; margin-top: 2px; }
 
     .model-card {
@@ -320,9 +455,9 @@
     .model-name { font-weight: 600; font-size: 14px; color: #111827; }
     .model-desc { font-size: 12px; color: #6b7280; margin-top: 3px; line-height: 1.5; }
     .model-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .tag { background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 10px; padding: 2px 8px; border-radius: 999px; }
-    .tag.green { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
-    .tag.purple { background: #faf5ff; border-color: #e9d5ff; color: #7c3aed; }
+    .tag { background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; }
+    .tag.green { background: #ecfdf5; border-color: #a7f3d0; color: #059669; font-weight: 600; }
+    .tag.purple { background: #faf5ff; border-color: #e9d5ff; color: #7c3aed; font-weight: 600; }
 
     .progress-bar { height: 5px; background: #f3f4f6; border-radius: 3px; overflow: hidden; margin-top: 8px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #a855f7); border-radius: 3px; transition: width 0.3s; }
@@ -353,7 +488,7 @@
         <span>＋</span> Nueva conversación
       </button>
 
-      <div class="section-label">Reciente</div>
+      <div class="section-label">Historial</div>
       <div id="history-list">
         <div class="history-empty">Sin historial aún</div>
       </div>
@@ -369,56 +504,57 @@
     </div>
   </div>
 
-  <!-- ===== MAIN ===== -->
+  <!-- ===== MAIN CHAT ===== -->
   <div id="main">
     <div id="chat-container">
       <div id="welcome-screen">
         <div class="welcome-icon">✦</div>
         <div class="welcome-title">¿En qué puedo ayudarte, Starlyn?</div>
-        <div class="welcome-sub">Soy Nova — proceso todo localmente en tu equipo. Sin internet, sin telemetría, sin límites.</div>
+        <div class="welcome-sub">Soy Nova — proceso todo localmente en tu equipo con 0 telemetría y sin dependencias externas.</div>
         <div class="chips">
-          <div class="chip no-select" onclick="useChip('Calcula 256 × 48 + 1024')">🧮 Calcula algo</div>
+          <div class="chip no-select" onclick="useChip('Calcula 256 × 48 + 1024')">🧮 Calcula 256 × 48</div>
           <div class="chip no-select" onclick="useChip('Lista los archivos del escritorio')">📂 Mis archivos</div>
-          <div class="chip no-select" onclick="useChip('Busca en la web: noticias IA local 2025')">🌐 Buscar en web</div>
+          <div class="chip no-select" onclick="useChip('Busca en la web: noticias de IA local 2025')">🌐 Buscar en web</div>
           <div class="chip no-select" onclick="useChip('¿Cuánta RAM estoy usando ahora mismo?')">💾 Uso de RAM</div>
         </div>
       </div>
     </div>
 
+    <!-- Input Shell -->
     <div id="input-area">
       <div class="input-shell">
-        <button class="attach-btn no-select" onclick="alert('Próximamente')" title="Adjuntar archivo">+</button>
+        <button class="attach-btn no-select" onclick="alert('Función de adjuntar archivos próximamente.')" title="Adjuntar archivo">+</button>
         <textarea id="user-input"
-          placeholder="Escribe un mensaje…"
+          placeholder="Escribe un mensaje a Nova…"
           rows="1"
           onkeydown="handleKey(event)"
           oninput="autoResize(this)"></textarea>
         <div class="model-pill no-select" onclick="openSettings()">
           <div class="dot"></div>
           <span id="model-pill-name">Cargando…</span>
-          <span style="font-size:10px;opacity:0.5">▾</span>
+          <span style="font-size:9px;opacity:0.5">▾</span>
         </div>
         <button class="send-btn no-select" id="send-btn" onclick="sendMessage()">➤</button>
       </div>
     </div>
   </div>
 
-  <!-- ===== MODAL SETTINGS ===== -->
+  <!-- ===== SETTINGS MODAL ===== -->
   <div class="modal-overlay no-select" id="settings-modal" onclick="modalBgClick(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px">
         <div>
-          <div class="modal-title">Modelos y hardware</div>
-          <div class="modal-sub">Selecciona, compara o descarga modelos</div>
+          <div class="modal-title">Modelos & Hardware</div>
+          <div class="modal-sub">Selecciona un modelo instalado o descarga uno nuevo</div>
         </div>
         <button class="btn-close no-select" onclick="closeSettings()">✕ Cerrar</button>
       </div>
 
-      <div class="hw-grid" id="hw-grid">
+      <div class="hw-grid">
         <div class="hw-card"><div class="hw-label">CPU</div><div class="hw-value" id="hw-cpu">…</div></div>
         <div class="hw-card"><div class="hw-label">RAM total</div><div class="hw-value" id="hw-ram">…</div></div>
         <div class="hw-card"><div class="hw-label">Modelo activo</div><div class="hw-value" id="hw-model">…</div></div>
-        <div class="hw-card"><div class="hw-label">Tamaño en disco</div><div class="hw-value" id="hw-model-size">…</div></div>
+        <div class="hw-card"><div class="hw-label">Tamaño en RAM</div><div class="hw-value" id="hw-model-size">…</div></div>
       </div>
 
       <div class="divider"></div>
@@ -440,7 +576,7 @@
     let activeConvId = null;
     let downloadInterval = null;
 
-    // ===== MARKED =====
+    // ===== MARKED CONFIG =====
     marked.setOptions({ breaks: true, gfm: true });
 
     // ===== INIT =====
@@ -448,7 +584,7 @@
       autoResize(document.getElementById('user-input'));
       newConversation();
       await pollTelemetry();
-      setInterval(pollTelemetry, 5000);
+      setInterval(pollTelemetry, 4000);
     });
 
     // ===== CONVERSATIONS =====
@@ -465,11 +601,11 @@
         <div id="welcome-screen">
           <div class="welcome-icon">✦</div>
           <div class="welcome-title">¿En qué puedo ayudarte, Starlyn?</div>
-          <div class="welcome-sub">Soy Nova — proceso todo localmente en tu equipo. Sin internet, sin telemetría, sin límites.</div>
+          <div class="welcome-sub">Soy Nova — proceso todo localmente en tu equipo con 0 telemetría y sin dependencias externas.</div>
           <div class="chips">
-            <div class="chip no-select" onclick="useChip('Calcula 256 × 48 + 1024')">🧮 Calcula algo</div>
+            <div class="chip no-select" onclick="useChip('Calcula 256 × 48 + 1024')">🧮 Calcula 256 × 48</div>
             <div class="chip no-select" onclick="useChip('Lista los archivos del escritorio')">📂 Mis archivos</div>
-            <div class="chip no-select" onclick="useChip('Busca en la web: noticias IA local 2025')">🌐 Buscar en web</div>
+            <div class="chip no-select" onclick="useChip('Busca en la web: noticias de IA local 2025')">🌐 Buscar en web</div>
             <div class="chip no-select" onclick="useChip('¿Cuánta RAM estoy usando ahora mismo?')">💾 Uso de RAM</div>
           </div>
         </div>`;
@@ -484,7 +620,7 @@
       el.innerHTML = conversations.map(c => `
         <div class="history-item ${c.id === activeConvId ? 'active' : ''} no-select"
           onclick="switchConv(${c.id})">
-          <span style="opacity:0.5">💬</span>
+          <span style="opacity:0.4">💬</span>
           <span style="overflow:hidden;text-overflow:ellipsis">${esc(c.title)}</span>
         </div>`).join('');
     }
@@ -495,10 +631,16 @@
       const conv = conversations.find(c => c.id === id);
       if (!conv || conv.messages.length === 0) { clearChat(); return; }
       document.getElementById('chat-container').innerHTML = '';
-      conv.messages.forEach(m => appendMsg(m.role, m.content, false));
+      conv.messages.forEach(m => {
+        if (m.role === 'user') {
+          appendUserMsg(m.content, false);
+        } else {
+          appendNovaMsg(m.content, m.thinking, m.duration, false);
+        }
+      });
     }
 
-    // ===== CHAT =====
+    // ===== CHAT ACTIONS =====
     function useChip(text) {
       const inp = document.getElementById('user-input');
       inp.value = text;
@@ -523,7 +665,7 @@
       // Hide welcome
       document.getElementById('welcome-screen')?.remove();
 
-      // Update conv title
+      // Update conversation title
       const conv = conversations.find(c => c.id === activeConvId);
       if (conv && conv.title === 'Nueva conversación') {
         conv.title = text.slice(0, 32) + (text.length > 32 ? '…' : '');
@@ -535,17 +677,22 @@
       isThinking = true;
       document.getElementById('send-btn').disabled = true;
 
-      appendMsg('user', text);
+      // Render user message (clean pill on the right)
+      appendUserMsg(text);
       conv?.messages.push({ role: 'user', content: text });
 
-      // Typing indicator
-      const tid = 'think-' + Date.now();
+      // Live thinking indicator
+      const tid = 'live-think-' + Date.now();
       document.getElementById('chat-container').insertAdjacentHTML('beforeend', `
         <div class="msg-wrapper" id="${tid}">
-          <div class="msg-row nova">
-            <div class="msg-avatar">N</div>
-            <div class="msg-bubble" style="min-width:60px">
-              <div class="thinking"><span></span><span></span><span></span></div>
+          <div class="nova-container">
+            <div class="nova-header">
+              <div class="nova-avatar">✦</div>
+              <span class="nova-author">Nova</span>
+            </div>
+            <div class="live-thinking">
+              <div class="live-dots"><span></span><span></span><span></span></div>
+              <span>Pensando…</span>
             </div>
           </div>
         </div>`);
@@ -555,12 +702,15 @@
         const res = await window.pywebview.api.send_prompt(text);
         document.getElementById(tid)?.remove();
         const reply = (res.text || '').trim() || 'Sin respuesta.';
-        appendMsg('nova', reply);
-        conv?.messages.push({ role: 'nova', content: reply });
+        const thinking = res.thinking || '';
+        const duration = res.duration || 0;
+
+        appendNovaMsg(reply, thinking, duration);
+        conv?.messages.push({ role: 'nova', content: reply, thinking, duration });
         if (res.nova_ram_mb) updateRam(res);
       } catch(err) {
         document.getElementById(tid)?.remove();
-        appendMsg('nova', `⚠ Error: ${err.message}`);
+        appendNovaMsg(`⚠ Error: ${err.message}`, '', 0);
       }
 
       isThinking = false;
@@ -568,35 +718,80 @@
       inp.focus();
     }
 
-    function appendMsg(role, content, scroll = true) {
+    // Render User Message (soft pill on right)
+    function appendUserMsg(content, scroll = true) {
       const container = document.getElementById('chat-container');
-      const id = 'msg-' + Date.now() + Math.random().toString(36).slice(2, 6);
-      const avatar = role === 'user' ? '👤' : 'N';
-      const body = role === 'nova'
-        ? marked.parse(content)
-        : esc(content).replace(/\n/g, '<br>');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'msg-wrapper';
+      wrapper.innerHTML = `
+        <div class="user-container">
+          <div class="user-pill">${esc(content)}</div>
+        </div>`;
+      container.appendChild(wrapper);
+      if (scroll) scrollBottom();
+    }
+
+    // Render Nova Message (free-flowing text, NO card bubble, collapsible thought)
+    function appendNovaMsg(content, thinking = '', duration = 0, scroll = true) {
+      const container = document.getElementById('chat-container');
+      const id = 'nova-' + Date.now() + Math.random().toString(36).slice(2, 6);
+      const parsedMarkdown = marked.parse(content);
+
+      // Collapsible thinking block (ChatGPT / Antigravity style)
+      let thoughtHtml = '';
+      if (thinking && thinking.trim().length > 0) {
+        const durLabel = duration > 0 ? ` (${duration}s)` : '';
+        thoughtHtml = `
+          <div class="thought-card">
+            <button class="thought-toggle no-select" onclick="toggleThought(this)">
+              <span class="thought-arrow">▶</span>
+              <span>Razonamiento${durLabel}</span>
+            </button>
+            <div class="thought-body">${esc(thinking.trim())}</div>
+          </div>`;
+      }
 
       const wrapper = document.createElement('div');
       wrapper.className = 'msg-wrapper';
       wrapper.innerHTML = `
-        <div class="msg-row ${role}">
-          <div class="msg-avatar">${avatar}</div>
-          <div class="msg-bubble" id="${id}">
-            <button class="copy-btn no-select" onclick="copyMsg('${id}')">Copiar</button>
-            <div class="msg-content">${body}</div>
+        <div class="nova-container" id="${id}">
+          <div class="nova-header">
+            <div class="nova-avatar">✦</div>
+            <span class="nova-author">Nova</span>
+            <span class="nova-tag">local</span>
+          </div>
+          ${thoughtHtml}
+          <div class="nova-body">${parsedMarkdown}</div>
+          <div class="nova-actions no-select">
+            <button class="action-btn" onclick="copyNovaMsg('${id}')">📋 Copiar</button>
           </div>
         </div>`;
       container.appendChild(wrapper);
+
+      // Highlight code blocks
       wrapper.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
       if (scroll) scrollBottom();
     }
 
-    function copyMsg(id) {
+    // Toggle thinking accordion
+    function toggleThought(btn) {
+      const body = btn.nextElementSibling;
+      const isHidden = (body.style.display === 'none' || !body.style.display);
+      body.style.display = isHidden ? 'block' : 'none';
+      btn.classList.toggle('open', isHidden);
+    }
+
+    function copyNovaMsg(id) {
       const el = document.getElementById(id);
-      const txt = el?.querySelector('.msg-content')?.innerText || '';
-      navigator.clipboard.writeText(txt).then(() => {
-        const btn = el.querySelector('.copy-btn');
-        if (btn) { btn.textContent = '✓'; setTimeout(() => btn.textContent = 'Copiar', 1500); }
+      const body = el?.querySelector('.nova-body');
+      const text = body ? body.innerText : '';
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = el?.querySelector('.action-btn');
+        if (btn) {
+          const original = btn.innerHTML;
+          btn.innerHTML = '✓ Copiado';
+          setTimeout(() => { btn.innerHTML = original; }, 1500);
+        }
       });
     }
 
@@ -606,7 +801,7 @@
     }
 
     function esc(s) {
-      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
     // ===== TELEMETRY =====
@@ -658,13 +853,13 @@
             <div class="model-desc">${esc(m.description || '')}</div>
             <div class="model-tags">
               <span class="tag">${m.size_mb ? m.size_mb + ' MB' : '—'}</span>
-              <span class="tag">${m.ram_required_gb ? m.ram_required_gb + ' GB RAM' : ''}</span>
+              ${m.ram_required_gb ? `<span class="tag">${m.ram_required_gb} GB RAM</span>` : ''}
               ${m.is_downloaded ? '<span class="tag green">✓ Instalado</span>' : '<span class="tag">⬇ Descargar</span>'}
               ${m.is_active ? '<span class="tag purple">● Activo</span>' : ''}
             </div>
           </div>`).join('');
       } catch(e) {
-        document.getElementById('model-list').innerHTML = `<div style="color:#ef4444;font-size:13px">Error al cargar: ${e.message}</div>`;
+        document.getElementById('model-list').innerHTML = `<div style="color:#ef4444;font-size:13px">Error: ${e.message}</div>`;
       }
     }
 

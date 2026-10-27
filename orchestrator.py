@@ -129,6 +129,8 @@ class Orchestrator:
 
         return {
             "text": final_text,
+            "thinking": response.get("thinking", ""),
+            "duration": response.get("duration", 0),
             "engine": self.current_intent,
             "status": "success",
             "steps": observations,
