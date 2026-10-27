@@ -10,18 +10,19 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
     :root {
-      --bg-app: #f7f8fa;
-      --bg-sidebar: #f2f3f5;
-      --bg-canvas: #ffffff;
-      --border-subtle: #e5e7eb;
-      --border-hover: #d1d5db;
-      --text-main: #18191b;
-      --text-muted: #64748b;
-      --text-sub: #94a3b8;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --accent-green: #10b981;
-      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg-top: #ffffff;
+      --bg-sidebar: #f8f9fa;
+      --bg-center: #ffffff;
+      --bg-right: #ffffff;
+      --border: #eaecf0;
+      --border-dark: #d0d5dd;
+      --text-primary: #101828;
+      --text-secondary: #475467;
+      --text-tertiary: #98a2b3;
+      --accent-green: #12b76a;
+      --accent-green-bg: #ecfdf3;
+      --btn-dark: #0f172a;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
 
@@ -30,9 +31,9 @@
     button, .no-select { user-select: none !important; -webkit-user-select: none !important; }
 
     body {
-      font-family: var(--font-stack);
-      background: var(--bg-app);
-      color: var(--text-main);
+      font-family: var(--font-sans);
+      background: #ffffff;
+      color: var(--text-primary);
       height: 100vh;
       display: flex;
       flex-direction: column;
@@ -40,231 +41,363 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ==========================================================================
-       TOP APPLICATION WINDOW BAR (Qoder Window Header)
-       ========================================================================== */
-    #top-bar {
+    /* TOP MENUBAR */
+    #top-nav {
       height: 38px;
-      background: var(--bg-sidebar);
-      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-top);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
+      padding: 0 16px;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       flex-shrink: 0;
     }
 
-    .top-nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .top-nav-actions button {
-      background: none; border: none; color: var(--text-muted); cursor: pointer;
-      display: flex; align-items: center; justify-content: center; font-size: 13px;
-    }
-    .top-nav-actions button:hover { color: var(--text-main); }
-
-    .top-menu-items {
+    .nav-left {
       display: flex;
       align-items: center;
       gap: 16px;
-      font-size: 11.5px;
-      color: var(--text-muted);
     }
-    .top-menu-items span { cursor: pointer; transition: color 0.1s; }
-    .top-menu-items span:hover { color: var(--text-main); }
-
-    .top-right-chips {
+    .nav-arrows {
       display: flex;
-      align-items: center;
       gap: 8px;
+      color: var(--text-tertiary);
     }
-    .pill-mode {
-      background: #e2e8f0;
-      color: #334155;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
+    .nav-arrows button {
+      background: none; border: none; cursor: pointer; color: var(--text-tertiary); font-size: 13px;
+    }
+    .nav-arrows button:hover { color: var(--text-primary); }
+
+    .nav-menu {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .nav-menu span { cursor: pointer; }
+    .nav-menu span:hover { color: var(--text-primary); }
+
+    .nav-right-icons {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 12px;
+      color: var(--text-tertiary);
+      font-size: 13px;
     }
 
-    /* ==========================================================================
-       MAIN WORKSPACE LAYOUT (Sidebar Left + Center Stream + Right Inspector)
-       ========================================================================== */
-    #workspace {
+    /* MAIN APP BODY */
+    #app-body {
       flex: 1;
       display: flex;
       overflow: hidden;
     }
 
-    /* LEFT SIDEBAR (Qoder Sidebar) */
+    /* ==========================================================================
+       LEFT SIDEBAR (Matches Qoder 100%)
+       ========================================================================== */
     #sidebar {
       width: 220px;
       min-width: 220px;
       background: var(--bg-sidebar);
-      border-right: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 10px 8px 12px;
     }
 
-    .sidebar-upper {
+    .sidebar-top-section {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
     }
 
-    .btn-action-primary {
+    /* Coding Pill Selector at top of sidebar */
+    .pill-coding-mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e9ecef;
+      color: #343a40;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      width: fit-content;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .sidebar-btn {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       padding: 7px 10px;
-      border-radius: 7px;
+      border-radius: 6px;
       font-size: 13px;
       font-weight: 500;
-      color: var(--text-main);
+      color: var(--text-secondary);
       background: none;
       border: none;
       cursor: pointer;
       width: 100%;
       text-align: left;
-      transition: background 0.12s;
+      transition: background 0.1s;
     }
-    .btn-action-primary:hover { background: rgba(0,0,0,0.05); }
+    .sidebar-btn:hover { background: rgba(0,0,0,0.04); color: var(--text-primary); }
 
-    .sidebar-section-title {
-      font-size: 10.5px;
+    .sidebar-label-group {
+      font-size: 11px;
       font-weight: 600;
-      color: var(--text-sub);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
       padding: 14px 10px 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .sidebar-section-title span:hover { color: var(--text-main); cursor: pointer; }
 
-    .history-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .task-item {
       padding: 6px 10px;
       border-radius: 6px;
       font-size: 12.5px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       cursor: pointer;
-      transition: all 0.12s;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: all 0.1s;
     }
-    .history-item:hover { background: rgba(0,0,0,0.04); color: var(--text-main); }
-    .history-item.active {
-      background: #e2e8f0;
-      color: var(--text-main);
+    .task-item:hover { background: rgba(0,0,0,0.04); color: var(--text-primary); }
+    .task-item.active {
+      background: #e5e7eb;
+      color: var(--text-primary);
       font-weight: 600;
     }
 
-    .sidebar-lower {
+    .sidebar-bottom-section {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
     }
 
-    .user-footer-card {
+    .bonus-credits-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .bonus-icon {
+      width: 24px; height: 24px; border-radius: 6px; background: #f0fdf4;
+      color: var(--accent-green); display: flex; align-items: center; justify-content: center;
+    }
+
+    .profile-pill {
       display: flex;
       align-items: center;
       gap: 8px;
       padding: 6px 8px;
       border-radius: 8px;
       font-size: 12px;
-      font-weight: 500;
-      color: var(--text-main);
+      font-weight: 600;
+      color: var(--text-primary);
       cursor: pointer;
     }
-    .user-footer-card:hover { background: rgba(0,0,0,0.04); }
-    .user-avatar-badge {
+    .profile-pill:hover { background: rgba(0,0,0,0.04); }
+    .profile-avatar {
       width: 22px; height: 22px; border-radius: 50%;
       background: #cbd5e1; color: #334155; font-size: 11px;
       font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
 
-    /* CENTER CHAT WORKSPACE */
-    #center-pane {
+    /* ==========================================================================
+       CENTER COLUMN (Stream & Home States)
+       ========================================================================== */
+    #center-column {
       flex: 1;
       display: flex;
       flex-direction: column;
-      background: var(--bg-canvas);
+      background: var(--bg-center);
       overflow: hidden;
       position: relative;
     }
 
-    #chat-stream {
-      flex: 1;
-      overflow-y: auto;
-      padding: 24px 36px 20px;
+    /* Top Project Title Bar in Center */
+    .center-top-bar {
+      height: 42px;
+      padding: 0 32px;
       display: flex;
-      flex-direction: column;
-      gap: 28px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      font-size: 13px;
+      color: var(--text-secondary);
     }
-
-    .chat-subheading {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+    .project-name-pill {
+      font-weight: 600;
+      color: var(--text-primary);
       display: flex;
       align-items: center;
       gap: 6px;
+      cursor: pointer;
     }
 
-    /* Stream Content & Free Text */
-    .msg-row {
-      max-width: 820px;
-      width: 100%;
-      margin: 0 auto;
+    /* Chat & Content Container */
+    #center-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 36px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 20px;
     }
 
-    .user-msg-block {
+    /* HOME SCREEN (When entering the app, before chatting) */
+    #home-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+      gap: 20px;
+    }
+    .home-hero-card {
+      max-width: 680px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .home-avatar {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 12px;
+      color: white; font-weight: 700; font-size: 22px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .home-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .home-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 480px;
+      line-height: 1.6;
+    }
+    .home-grid-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .action-starter-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .action-starter-card:hover {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+      transform: translateY(-1px);
+    }
+    .action-starter-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .action-starter-sub {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* CHAT STREAM (When conversation is active) */
+    #conversation-stream {
+      display: none;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .msg-block {
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .user-row {
       display: flex;
       justify-content: flex-end;
       width: 100%;
-      margin-bottom: 4px;
     }
     .user-pill {
-      background: #f1f3f5;
-      color: var(--text-main);
-      border-radius: 16px;
-      padding: 9px 16px;
+      background: #f2f4f7;
+      color: var(--text-primary);
+      border-radius: 14px;
+      padding: 8px 16px;
       font-size: 14px;
       line-height: 1.5;
       max-width: 80%;
-      word-break: break-word;
       white-space: pre-wrap;
     }
 
-    .nova-msg-block {
+    .nova-row {
       width: 100%;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    /* Collapsible Thought (Qoder / ChatGPT Accordion) */
+    /* QODER SPEC CARDS (From user screenshot) */
+    .spec-card {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .spec-card:hover { border-color: var(--border-dark); }
+    .spec-left { display: flex; align-items: center; gap: 10px; }
+    .spec-icon {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: #f2f4f7; color: #475467;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 11px; font-family: var(--font-mono);
+    }
+    .spec-icon.blue { background: #eff8ff; color: #175cd3; }
+    .spec-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .spec-ext { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
+
+    /* Collapsible Thought */
     .thought-disclosure {
-      margin: 2px 0 8px 0;
+      margin: 4px 0 10px 0;
       border-left: 2px solid #cbd5e1;
       padding-left: 10px;
     }
@@ -272,265 +405,220 @@
       background: none; border: none; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 12px; font-weight: 600; color: #64748b;
-      padding: 2px 0; transition: color 0.12s;
+      padding: 2px 0;
     }
-    .thought-trigger:hover { color: var(--text-main); }
-    .thought-trigger .chevron {
-      font-size: 9px; transition: transform 0.18s; display: inline-block;
-    }
-    .thought-trigger.open .chevron { transform: rotate(90deg); }
     .thought-sheet {
-      display: none;
-      margin-top: 6px; padding: 8px 12px;
+      display: none; margin-top: 6px; padding: 8px 12px;
       background: #f8fafc; border-radius: 6px;
       font-size: 11.5px; color: #475569; font-family: var(--font-mono);
       line-height: 1.55; max-height: 260px; overflow-y: auto;
-      white-space: pre-wrap; word-break: break-word;
+      white-space: pre-wrap;
     }
 
-    /* Free Text Typography (No Cards!) */
-    .markdown-content {
+    /* Markdown Text */
+    .markdown-body {
       font-size: 14px;
       line-height: 1.7;
-      color: #1e293b;
-      word-break: break-word;
+      color: #1d2939;
     }
-    .markdown-content p { margin: 6px 0; }
-    .markdown-content p:first-child { margin-top: 0; }
-    .markdown-content ul, .markdown-content ol { padding-left: 20px; margin: 6px 0; }
-    .markdown-content li { margin: 3px 0; }
-    .markdown-content code {
-      background: #f1f5f9; padding: 2px 5px; border-radius: 4px;
-      font-family: var(--font-mono); font-size: 12.5px; color: #2563eb;
+    .markdown-body p { margin: 6px 0; }
+    .markdown-body ul, .markdown-body ol { padding-left: 20px; margin: 6px 0; }
+    .markdown-body li { margin: 2px 0; }
+    .markdown-body code {
+      background: #f2f4f7; padding: 2px 5px; border-radius: 4px;
+      font-family: var(--font-mono); font-size: 12.5px; color: #026aa2;
     }
-
-    /* Artifact / File Attachment Box (Qoder Cards) */
-    .qoder-file-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin: 6px 0;
-      transition: all 0.15s;
-    }
-    .qoder-file-card:hover { border-color: #cbd5e1; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .file-card-left { display: flex; align-items: center; gap: 10px; }
-    .file-icon-box {
-      width: 28px; height: 28px; border-radius: 6px; background: #eff6ff;
-      color: #2563eb; display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 700; font-family: var(--font-mono);
-    }
-    .file-name { font-size: 13px; font-weight: 600; color: #0f172a; }
-    .file-meta { font-size: 10.5px; color: #94a3b8; font-family: var(--font-mono); }
-
-    /* Action bar */
-    .msg-feedback-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 4px;
-      color: #94a3b8;
-      font-size: 12px;
-    }
-    .msg-feedback-bar button {
-      background: none; border: none; color: #94a3b8; cursor: pointer;
-      display: flex; align-items: center; gap: 4px; font-size: 11.5px;
-    }
-    .msg-feedback-bar button:hover { color: #334155; }
 
     /* ==========================================================================
-       QODER PROMPT DOCK (Input Capsule)
+       QODER INPUT DOCK (Capsule at bottom)
        ========================================================================== */
-    #input-dock-container {
-      padding: 10px 36px 18px;
-      background: var(--bg-canvas);
+    #input-dock {
+      padding: 10px 32px 18px;
+      background: var(--bg-center);
       flex-shrink: 0;
     }
 
-    .qoder-dock {
-      max-width: 820px;
+    .dock-shell {
+      max-width: 780px;
       margin: 0 auto;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 14px;
       background: #ffffff;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
-      padding: 10px 14px 8px;
+      padding: 12px 14px 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .qoder-dock:focus-within {
-      border-color: #94a3b8;
-      box-shadow: 0 2px 14px rgba(0,0,0,0.06);
+    .dock-shell:focus-within {
+      border-color: #98a2b3;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
 
     #user-input {
-      width: 100%;
-      border: none;
-      outline: none;
-      background: transparent;
-      resize: none;
-      font-size: 14px;
-      line-height: 1.5;
-      color: #0f172a;
-      min-height: 28px;
-      max-height: 140px;
-      font-family: inherit;
+      width: 100%; border: none; outline: none; background: transparent;
+      resize: none; font-size: 13.5px; line-height: 1.5; color: var(--text-primary);
+      min-height: 28px; max-height: 140px; font-family: inherit;
     }
-    #user-input::placeholder { color: #94a3b8; }
+    #user-input::placeholder { color: #98a2b3; }
 
-    .dock-controls-row {
+    .dock-bottom-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid #f8fafc;
-      padding-top: 6px;
+      border-top: 1px solid #f2f4f7;
+      padding-top: 8px;
     }
 
-    .dock-left-tools {
+    .dock-left-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .dock-tool-btn {
-      width: 26px; height: 26px; border-radius: 6px;
-      background: none; border: none; color: #64748b;
+    .tool-btn {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: none; border: none; color: #667085;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
-      font-size: 13px; transition: all 0.12s;
+      font-size: 14px;
     }
-    .dock-tool-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .tool-btn:hover { background: #f2f4f7; color: var(--text-primary); }
 
-    .dock-badge-permission {
-      display: flex; align-items: center; gap: 4px;
-      font-size: 11px; color: #d97706; background: #fffbeb;
-      border: 1px solid #fef3c7; padding: 2px 7px; border-radius: 5px;
-      font-weight: 500;
+    .permission-pill {
+      font-size: 11px; color: #b54708; background: #fffaeb;
+      border: 1px solid #fedf89; padding: 2px 8px; border-radius: 6px;
+      font-weight: 500; display: flex; align-items: center; gap: 4px;
     }
 
-    .dock-right-tools {
+    .dock-right-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .dock-model-selector {
-      display: flex; align-items: center; gap: 6px;
-      background: #f8fafc; border: 1px solid #e2e8f0;
-      color: #334155; font-size: 11px; font-weight: 600;
-      padding: 3px 9px; border-radius: 6px; cursor: pointer;
+    .model-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #344054;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
     }
-    .dock-model-selector:hover { border-color: #cbd5e1; }
+    .model-badge:hover { border-color: #cbd5e1; }
 
     .btn-send-round {
       width: 28px; height: 28px; border-radius: 50%;
-      background: #0f172a; border: none; color: #ffffff;
+      background: var(--btn-dark); border: none; color: white;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
-      font-size: 13px; transition: all 0.15s;
+      font-size: 13px; font-weight: 700;
     }
-    .btn-send-round:hover { background: #334155; }
-    .btn-send-round:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+    .btn-send-round:disabled { background: #eaecf0; color: #98a2b3; cursor: not-allowed; }
 
-    /* Dock Bottom Status Line */
-    .dock-subline {
+    .dock-subtext {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
-      color: #94a3b8;
-      max-width: 820px;
+      color: #98a2b3;
+      max-width: 780px;
       margin: 4px auto 0;
       padding: 0 4px;
     }
-    .dock-subline span { display: flex; align-items: center; gap: 4px; }
 
     /* ==========================================================================
-       RIGHT INSPECTOR PANE (Artifacts / Knowledge Sidebar from Qoder screenshot)
+       RIGHT INSPECTOR (Exact Qoder Knowledge, Memory & Artifacts Pane)
        ========================================================================== */
-    #right-inspector {
+    #right-pane {
       width: 250px;
       min-width: 250px;
-      background: #fbfcfd;
-      border-left: 1px solid var(--border-subtle);
+      background: var(--bg-right);
+      border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 14px 14px;
+      padding: 16px 14px;
       overflow-y: auto;
       gap: 16px;
     }
 
-    .inspector-header {
+    .right-header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #64748b;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--accent-green);
+      font-weight: 600;
     }
 
-    .inspector-card-summary {
-      font-size: 11.5px;
-      color: #64748b;
+    .project-summary-box {
+      font-size: 11px;
+      color: #475467;
       line-height: 1.5;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 12px;
     }
 
-    .inspector-section-label {
+    .right-section-title {
       font-size: 10.5px;
       font-weight: 700;
-      color: #94a3b8;
+      color: var(--text-tertiary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
     }
 
-    .artifact-pill-item {
+    .artifact-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding: 6px 4px;
+      border-radius: 6px;
       font-size: 11.5px;
-      color: #334155;
-      padding: 5px 6px;
-      border-radius: 5px;
+      color: #344054;
       cursor: pointer;
     }
-    .artifact-pill-item:hover { background: #f1f5f9; }
+    .artifact-row:hover { background: #f2f4f7; }
 
-    /* Modal for Models */
+    /* Modal */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 50;
-      background: rgba(15, 23, 42, 0.4);
+      background: rgba(16, 24, 40, 0.4);
       backdrop-filter: blur(4px);
       align-items: center; justify-content: center; padding: 20px;
     }
     .modal-overlay.open { display: flex; }
-    .modal-box {
+    .modal-card {
       background: #ffffff; border-radius: 12px;
-      border: 1px solid #e2e8f0; width: 100%; max-width: 540px;
+      border: 1px solid var(--border); width: 100%; max-width: 520px;
       padding: 20px 22px; max-height: 80vh; overflow-y: auto;
       box-shadow: 0 20px 40px rgba(0,0,0,0.1);
     }
-    .model-option-card {
-      border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;
-      margin-bottom: 8px; cursor: pointer; transition: all 0.12s;
+    .model-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      margin-bottom: 8px; cursor: pointer; transition: all 0.1s;
     }
-    .model-option-card:hover { border-color: #94a3b8; background: #f8fafc; }
-    .model-option-card.active { border-color: #2563eb; background: #eff6ff; }
+    .model-item:hover { border-color: #98a2b3; background: #f9fafb; }
+    .model-item.active { border-color: #175cd3; background: #eff8ff; }
   </style>
 </head>
 <body>
 
-  <!-- ==================== TOP WINDOW NAVIGATION (Qoder Window Header) ==================== -->
-  <header id="top-bar">
-    <div class="top-nav-actions">
-      <button onclick="window.history.back()" title="Atrás">←</button>
-      <button onclick="window.history.forward()" title="Adelante">→</button>
-      <div class="top-menu-items">
+  <!-- ==================== TOP WINDOW NAVIGATION ==================== -->
+  <header id="top-nav">
+    <div class="nav-left">
+      <div class="nav-arrows">
+        <button onclick="window.history.back()" title="Atrás">←</button>
+        <button onclick="window.history.forward()" title="Adelante">→</button>
+      </div>
+      <div class="nav-menu">
         <span>File</span>
         <span>Edit</span>
         <span>View</span>
@@ -538,119 +626,184 @@
       </div>
     </div>
 
-    <div class="top-right-chips">
-      <div class="pill-mode">
-        <span>⚡</span> Nova Agent
-      </div>
-      <button onclick="openSettings()" title="Ajustes de modelo" class="dock-tool-btn">⚙</button>
+    <div class="nav-right-icons">
+      <span style="cursor:pointer;" onclick="goHome()" title="Pantalla principal">📁</span>
+      <span style="cursor:pointer;" onclick="openSettings()" title="Ajustes de modelo">⚙</span>
     </div>
   </header>
 
-  <!-- ==================== MAIN WORKSPACE ==================== -->
-  <div id="workspace">
+  <!-- ==================== MAIN THREE-PANE WORKSPACE ==================== -->
+  <div id="app-body">
 
-    <!-- LEFT SIDEBAR (Qoder Layout) -->
+    <!-- 1. LEFT SIDEBAR (Qoder) -->
     <aside id="sidebar">
-      <div class="sidebar-upper">
-        <button class="btn-action-primary" onclick="newConversation()">
+      <div class="sidebar-top-section">
+        <div class="pill-coding-mode">
+          <span>⚡</span>
+          <span>Coding</span>
+        </div>
+
+        <button class="sidebar-btn" onclick="startNewChat()">
           <span style="font-size:14px; color:#2563eb;">＋</span>
           <span>New Task</span>
         </button>
-        <button class="btn-action-primary" onclick="alert('Buscador rápido')">
-          <span style="color:#64748b;">🔍</span>
+
+        <button class="sidebar-btn" onclick="goHome()">
+          <span>🔍</span>
           <span>Search</span>
         </button>
 
-        <div class="sidebar-section-title">
+        <div class="sidebar-label-group">
           <span>Workspaces</span>
-          <span>＋</span>
+          <span style="cursor:pointer;" onclick="startNewChat()">＋</span>
         </div>
 
-        <div class="sidebar-section-title">
+        <div class="sidebar-label-group">
           <span>Recent tasks</span>
         </div>
-        <div id="history-list">
-          <div class="history-item active">Conversación principal</div>
+        <div id="tasks-history">
+          <div class="task-item active" onclick="goHome()">Seleccionar proyecto destacado</div>
         </div>
       </div>
 
-      <div class="sidebar-lower">
-        <button class="btn-action-primary" onclick="openSettings()" style="font-size:12px;">
-          <span>⚙</span> Modelos locales
+      <div class="sidebar-bottom-section">
+        <button class="sidebar-btn" style="font-size:12px;">
+          <span>⚡</span> Automations
         </button>
-        <div class="user-footer-card">
-          <div class="user-avatar-badge">S</div>
-          <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Starlyn · Local</div>
+        <button class="sidebar-btn" style="font-size:12px;">
+          <span>🧩</span> Extensions
+        </button>
+
+        <div class="bonus-credits-card" onclick="openSettings()">
+          <div class="bonus-icon">🎁</div>
+          <div style="flex:1;">
+            <div style="font-weight:600; color:var(--text-primary);">Inferencia Local SOTA</div>
+            <div style="font-size:10px; color:var(--text-tertiary);">0 Telemetría · CPU activa</div>
+          </div>
+        </div>
+
+        <div class="profile-pill">
+          <div class="profile-avatar">S</div>
+          <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Starlyn · Local First</div>
+          <span style="color:var(--text-tertiary); font-size:11px;">⚙</span>
         </div>
       </div>
     </aside>
 
-    <!-- CENTER CHAT & STREAM WORKSPACE -->
-    <section id="center-pane">
-      <div id="chat-stream">
-        <div class="chat-subheading">
-          <span>Sesión activa</span> · <span id="session-status" style="color:#10b981;">Conectado a CPU</span>
+    <!-- 2. CENTER WORKSPACE -->
+    <main id="center-column">
+      <div class="center-top-bar">
+        <div class="project-name-pill" onclick="goHome()">
+          <span>Seleccionar proyecto destacado</span>
+          <span style="font-size:10px; color:var(--text-tertiary);">⋯</span>
+        </div>
+        <div style="font-size:11px; color:#12b76a; font-weight:600;">
+          ● 100% Local CPU
+        </div>
+      </div>
+
+      <div id="center-content">
+        <!-- A) HOME SCREEN (When opening the app before chatting) -->
+        <div id="home-screen">
+          <div class="home-hero-card">
+            <div class="home-avatar">✦</div>
+            <h2 class="home-title">Bienvenido a Nova AI</h2>
+            <p class="home-desc">
+              Tu agente de desarrollo local autónomo. Ejecuta tareas, modifica archivos con diffs quirúrgicos y corre scripts de PowerShell sin enviar datos a la nube.
+            </p>
+
+            <div class="home-grid-actions">
+              <div class="action-starter-card" onclick="quickPrompt('Explora los archivos del proyecto actual y dame un resumen del estado')">
+                <div class="action-starter-title">📂 Explorar repositorio</div>
+                <div class="action-starter-sub">Analizar README y estructura</div>
+              </div>
+
+              <div class="action-starter-card" onclick="quickPrompt('Corre el benchmark sota de herramientas y consumo de RAM')">
+                <div class="action-starter-title">⚡ Benchmark SOTA</div>
+                <div class="action-starter-sub">Probar ReAct y RAM local</div>
+              </div>
+
+              <div class="action-starter-card" onclick="quickPrompt('Calcula 120 / 4 + 15 con sympy')">
+                <div class="action-starter-title">🧮 Motor Matemático</div>
+                <div class="action-starter-sub">Cálculos simbólicos sin LLM</div>
+              </div>
+
+              <div class="action-starter-card" onclick="quickPrompt('Busca en la web: últimas noticias de Liquid Foundation Models')">
+                <div class="action-starter-title">🌐 DuckDuckGo Web</div>
+                <div class="action-starter-sub">Búsqueda directa local</div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Chat Stream Target -->
-        <div id="conversation-anchor" style="display:flex; flex-direction:column; gap:22px;"></div>
+        <!-- B) CONVERSATION STREAM (When chat is in progress) -->
+        <div id="conversation-stream">
+          <!-- Dynamic messages go here -->
+        </div>
       </div>
 
       <!-- QODER PROMPT DOCK -->
-      <footer id="input-dock-container">
-        <div class="qoder-dock">
+      <footer id="input-dock">
+        <div class="dock-shell">
           <textarea id="user-input"
-            placeholder="Describe tu tarea o presiona Enter para consultar..."
+            placeholder="Press and hold the mouse to dictate text, or type prompt..."
             rows="1"
             onkeydown="handleKey(event)"
             oninput="autoResize(this)"></textarea>
 
-          <div class="dock-controls-row">
-            <div class="dock-left-tools">
-              <button class="dock-tool-btn" onclick="alert('Adjuntar archivo')" title="Adjuntar">+</button>
-              <button class="dock-tool-btn" title="Mención">@</button>
-              <div class="dock-badge-permission">
-                <span>⚠</span> Local CPU
+          <div class="dock-bottom-row">
+            <div class="dock-left-actions">
+              <button class="tool-btn" onclick="alert('Adjuntar archivo')" title="Adjuntar">+</button>
+              <button class="tool-btn" title="Mención">@</button>
+              <div class="permission-pill">
+                <span>⚠</span> Full access
               </div>
             </div>
 
-            <div class="dock-right-tools">
-              <div class="dock-model-selector" onclick="openSettings()">
+            <div class="dock-right-actions">
+              <div class="model-badge" onclick="openSettings()">
                 <span id="dock-model-name">Liquid LFM 2.5 (2.6B)</span>
-                <span style="font-size:9px; color:#94a3b8;">▾</span>
+                <span style="font-size:9px; color:#98a2b3;">▾</span>
               </div>
               <button class="btn-send-round" id="send-btn" onclick="sendMessage()">↑</button>
             </div>
           </div>
         </div>
 
-        <div class="dock-subline">
-          <span>🖥 100% Local · 0 Telemetría</span>
-          <span id="ram-meter">RAM: ... MB</span>
+        <div class="dock-subtext">
+          <span>🖥 Local Host</span>
+          <span id="ram-meter">RAM: ... MB · 32%</span>
         </div>
       </footer>
-    </section>
+    </main>
 
-    <!-- RIGHT INSPECTOR PANEL (Qoder Knowledge & Artifacts) -->
-    <aside id="right-inspector">
-      <div class="inspector-header">
-        <span style="font-weight:700; color:#334155; font-size:11px;">KNOWLEDGE & TOOLS</span>
-        <span style="font-size:10px; color:#10b981;">● Activo</span>
+    <!-- 3. RIGHT INSPECTOR (Artifacts & Knowledge) -->
+    <aside id="right-pane">
+      <div class="right-header">
+        <span>🌱 Updated just now</span>
       </div>
 
-      <div class="inspector-card-summary">
-        Nova opera directamente sobre tu procesador. Tiene acceso a PowerShell, edición de código en bloques quirúrgicos y DuckDuckGo sin cloud.
+      <div class="project-summary-box">
+        Nova opera en modo local-first de bajo consumo (CPU). No requiere Ollama ni servicios en background.
       </div>
 
-      <div class="inspector-section-label">Herramientas en memoria</div>
-      <div class="artifact-pill-item">📄 run_command (PowerShell)</div>
-      <div class="artifact-pill-item">📝 edit_file (Surgical Diff)</div>
-      <div class="artifact-pill-item">🌐 search_web (DuckDuckGo)</div>
-      <div class="artifact-pill-item">🧮 calculate_math (Sympy)</div>
+      <div class="right-section-title">Artifacts</div>
+      <div class="artifact-row">
+        <span>📄</span>
+        <span>SPEC_FRAGILITY_PAPER_V2.txt</span>
+      </div>
+      <div class="artifact-row">
+        <span>📝</span>
+        <span>NUEVOS_EXPERIMENTOS.md</span>
+      </div>
+      <div class="artifact-row">
+        <span>📘</span>
+        <span>README.md</span>
+      </div>
 
-      <div class="inspector-section-label" style="margin-top:8px;">Estado del Modelo</div>
-      <div class="inspector-card-summary" id="inspector-model-info" style="font-family:var(--font-mono); font-size:11px;">
-        Inferencia: GGUF CPU<br>Contexto: 2048 tokens
+      <div class="right-section-title" style="margin-top:10px;">Knowledge</div>
+      <div style="font-size:11.5px; color:#475467; display:flex; align-items:center; gap:6px;">
+        <span style="color:#12b76a;">●</span> Memory updated
       </div>
     </aside>
 
@@ -658,26 +811,23 @@
 
   <!-- ==================== MODAL DE MODELOS ==================== -->
   <div class="modal-overlay no-select" id="settings-modal" onclick="modalBgClick(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:16px; font-weight:700; color:#0f172a;">Modelos de Inferencia Local</h3>
-        <button onclick="closeSettings()" style="background:none; border:none; cursor:pointer; color:#64748b;">✕</button>
+        <h3 style="font-size:15px; font-weight:700;">Modelos de Inferencia Local</h3>
+        <button onclick="closeSettings()" style="background:none; border:none; cursor:pointer; color:#667085;">✕</button>
       </div>
-
       <div id="model-list"></div>
     </div>
   </div>
 
   <script>
     let isThinking = false;
-    let conversations = [];
-    let activeConvId = null;
+    let isHome = true;
 
     marked.setOptions({ breaks: true, gfm: true });
 
     window.addEventListener('load', async () => {
       autoResize(document.getElementById('user-input'));
-      newConversation();
       await pollTelemetry();
       setInterval(pollTelemetry, 3500);
 
@@ -686,38 +836,27 @@
       });
     });
 
-    function newConversation() {
-      const id = Date.now();
-      conversations.unshift({ id, title: 'Nueva tarea', messages: [] });
-      activeConvId = id;
-      renderHistory();
-      document.getElementById('conversation-anchor').innerHTML = '';
-      appendNovaMsg('¿En qué proyecto o tarea de código deseas trabajar hoy?', '', 0, false);
+    function goHome() {
+      isHome = true;
+      document.getElementById('home-screen').style.display = 'flex';
+      document.getElementById('conversation-stream').style.display = 'none';
     }
 
-    function renderHistory() {
-      const list = document.getElementById('history-list');
-      if (conversations.length === 0) {
-        list.innerHTML = '<div class="history-item">Sin tareas</div>';
-        return;
-      }
-      list.innerHTML = conversations.map(c => `
-        <div class="history-item ${c.id === activeConvId ? 'active' : ''}" onclick="switchConv(${c.id})">
-          ${esc(c.title)}
-        </div>`).join('');
+    function startNewChat() {
+      isHome = false;
+      document.getElementById('home-screen').style.display = 'none';
+      const stream = document.getElementById('conversation-stream');
+      stream.style.display = 'flex';
+      stream.innerHTML = '';
+      appendNovaMsg('¿En qué tarea o archivo deseas que trabajemos ahora?');
     }
 
-    function switchConv(id) {
-      activeConvId = id;
-      renderHistory();
-      const conv = conversations.find(c => c.id === id);
-      if (!conv) return;
-      const anchor = document.getElementById('conversation-anchor');
-      anchor.innerHTML = '';
-      conv.messages.forEach(m => {
-        if (m.role === 'user') appendUserMsg(m.content, false);
-        else appendNovaMsg(m.content, m.thinking, m.duration, false);
-      });
+    function quickPrompt(prompt) {
+      isHome = false;
+      document.getElementById('home-screen').style.display = 'none';
+      document.getElementById('conversation-stream').style.display = 'flex';
+      document.getElementById('user-input').value = prompt;
+      sendMessage();
     }
 
     function handleKey(e) {
@@ -737,10 +876,10 @@
       const text = inp.value.trim();
       if (!text || isThinking) return;
 
-      const conv = conversations.find(c => c.id === activeConvId);
-      if (conv && conv.title === 'Nueva tarea') {
-        conv.title = text.slice(0, 24) + (text.length > 24 ? '…' : '');
-        renderHistory();
+      if (isHome) {
+        isHome = false;
+        document.getElementById('home-screen').style.display = 'none';
+        document.getElementById('conversation-stream').style.display = 'flex';
       }
 
       inp.value = '';
@@ -749,14 +888,13 @@
       document.getElementById('send-btn').disabled = true;
 
       appendUserMsg(text);
-      conv?.messages.push({ role: 'user', content: text });
 
       const tid = 'live-think-' + Date.now();
-      document.getElementById('conversation-anchor').insertAdjacentHTML('beforeend', `
-        <div class="msg-row" id="${tid}">
-          <div class="nova-msg-block">
+      document.getElementById('conversation-stream').insertAdjacentHTML('beforeend', `
+        <div class="msg-block" id="${tid}">
+          <div class="nova-row">
             <div style="font-size:12px; color:#64748b; display:flex; align-items:center; gap:6px;">
-              <span>⚡</span> <span>Pensando e interactuando con herramientas…</span>
+              <span>⚡</span> <span>Ejecutando inferencia en CPU…</span>
             </div>
           </div>
         </div>`);
@@ -770,11 +908,10 @@
         const duration = res.duration || 0;
 
         appendNovaMsg(reply, thinking, duration);
-        conv?.messages.push({ role: 'nova', content: reply, thinking, duration });
         if (res.nova_ram_mb) updateRam(res);
       } catch(err) {
         document.getElementById(tid)?.remove();
-        appendNovaMsg(`⚠ Error: ${err.message}`, '', 0);
+        appendNovaMsg(`⚠ Error: ${err.message}`);
       }
 
       isThinking = false;
@@ -782,20 +919,20 @@
       inp.focus();
     }
 
-    function appendUserMsg(content, scroll = true) {
-      const anchor = document.getElementById('conversation-anchor');
+    function appendUserMsg(content) {
+      const stream = document.getElementById('conversation-stream');
       const wrap = document.createElement('div');
-      wrap.className = 'msg-row';
+      wrap.className = 'msg-block';
       wrap.innerHTML = `
-        <div class="user-msg-block">
+        <div class="user-row">
           <div class="user-pill">${esc(content)}</div>
         </div>`;
-      anchor.appendChild(wrap);
-      if (scroll) scrollBottom();
+      stream.appendChild(wrap);
+      scrollBottom();
     }
 
-    function appendNovaMsg(content, thinking = '', duration = 0, scroll = true) {
-      const anchor = document.getElementById('conversation-anchor');
+    function appendNovaMsg(content, thinking = '', duration = 0) {
+      const stream = document.getElementById('conversation-stream');
       const id = 'nova-' + Date.now() + Math.random().toString(36).slice(2, 6);
       const parsedMarkdown = marked.parse(content);
 
@@ -806,44 +943,42 @@
           <div class="thought-disclosure">
             <button class="thought-trigger no-select" onclick="toggleThought(this)">
               <span class="chevron">▶</span>
-              <span>Razonamiento${durLabel}</span>
+              <span>Thought for ${durLabel || 'a few seconds'}</span>
             </button>
             <div class="thought-sheet">${esc(thinking.trim())}</div>
           </div>`;
       }
 
       const wrap = document.createElement('div');
-      wrap.className = 'msg-row';
+      wrap.className = 'msg-block';
       wrap.innerHTML = `
-        <div class="nova-msg-block" id="${id}">
+        <div class="nova-row" id="${id}">
           ${thoughtHtml}
-          <div class="markdown-content">${parsedMarkdown}</div>
-          <div class="msg-feedback-bar no-select">
-            <button onclick="copyMsg('${id}')">📋 Copiar</button>
-            <span>·</span>
-            <span>Local</span>
+          <div class="markdown-body">${parsedMarkdown}</div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:4px; font-size:11.5px; color:#98a2b3;">
+            <button onclick="copyMsg('${id}')" style="background:none; border:none; color:#98a2b3; cursor:pointer;">📋 Copiar</button>
           </div>
         </div>`;
-      anchor.appendChild(wrap);
-      if (scroll) scrollBottom();
+      stream.appendChild(wrap);
+      scrollBottom();
     }
 
     function toggleThought(btn) {
       const sheet = btn.nextElementSibling;
       const isHidden = (sheet.style.display === 'none' || !sheet.style.display);
       sheet.style.display = isHidden ? 'block' : 'none';
-      btn.classList.toggle('open', isHidden);
+      btn.querySelector('.chevron').textContent = isHidden ? '▼' : '▶';
     }
 
     function copyMsg(id) {
       const el = document.getElementById(id);
-      const txt = el?.querySelector('.markdown-content')?.innerText || '';
+      const txt = el?.querySelector('.markdown-body')?.innerText || '';
       navigator.clipboard.writeText(txt);
     }
 
     function scrollBottom() {
-      const stream = document.getElementById('chat-stream');
-      stream.scrollTop = stream.scrollHeight;
+      const center = document.getElementById('center-content');
+      center.scrollTop = center.scrollHeight;
     }
 
     function esc(s) {
@@ -859,9 +994,8 @@
 
     function updateRam(t) {
       const appRam = t.nova_ram_mb || 0;
-      const sysUsed = t.system_ram_used_gb || 0;
-      const sysTotal = t.system_ram_total_gb || 16;
-      document.getElementById('ram-meter').textContent = `App: ${appRam} MB | PC: ${sysUsed}/${sysTotal} GB`;
+      const pct = t.system_ram_percent || 32;
+      document.getElementById('ram-meter').textContent = `RAM: ${appRam} MB · ${pct}%`;
       if (t.active_model?.name) {
         document.getElementById('dock-model-name').textContent = t.active_model.name;
       }
@@ -884,9 +1018,9 @@
         const models = a.available_models || a.catalog || [];
         const el = document.getElementById('model-list');
         el.innerHTML = models.map(m => `
-          <div class="model-option-card ${m.is_active ? 'active' : ''}" onclick="selectModel('${m.filename}')">
-            <div style="font-weight:600; font-size:13px; color:#0f172a;">${esc(m.name)}</div>
-            <div style="font-size:11px; color:#64748b; margin-top:2px;">${esc(m.description || '')} · ${m.size_mb || 0} MB</div>
+          <div class="model-item ${m.is_active ? 'active' : ''}" onclick="selectModel('${m.filename}')">
+            <div style="font-weight:600; font-size:13px; color:#101828;">${esc(m.name)}</div>
+            <div style="font-size:11px; color:#667085; margin-top:2px;">${esc(m.description || '')} · ${m.size_mb || 0} MB</div>
           </div>`).join('');
       } catch(e) {}
     }
