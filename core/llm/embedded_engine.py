@@ -17,16 +17,32 @@ class EmbeddedInferenceEngine:
     Direct in-memory GGUF runtime with GBNF / JSON Schema enforcement.
     Operates without Ollama or background network ports.
     """
+    _instance = None
+
+    def __new__(cls, *args, **kwargs):
+        if not cls._instance:
+            cls._instance = super(EmbeddedInferenceEngine, cls).__new__(cls)
+            cls._instance._initialized = False
+        return cls._instance
+
     def __init__(self, model_path: Optional[str] = None, n_ctx: int = 2048, n_threads: int = 4):
+        if getattr(self, "_initialized", False):
+            if model_path and model_path != self.model_path:
+                self.model_path = model_path
+                self.llm = None
+                self.load_model()
+            return
+
         self.project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         self.models_dir = os.path.join(self.project_root, "models")
         self.n_ctx = n_ctx
         self.n_threads = n_threads
         self.llm = None
         self.model_path = model_path or self._discover_local_model()
+        self._initialized = True
 
     def _discover_local_model(self) -> Optional[str]:
-        """Finds any local .gguf file (such as Liquid 2.6B, Qwen, or Llama) in models/"""
+        """Finds any local .gguf file in models/"""
         if not os.path.exists(self.models_dir):
             os.makedirs(self.models_dir, exist_ok=True)
             return None
@@ -35,7 +51,6 @@ class EmbeddedInferenceEngine:
         return candidates[0] if candidates else None
 
     def is_available(self) -> bool:
-        """Returns True if a local model file exists on disk."""
         return self.model_path is not None and os.path.exists(self.model_path)
 
     def load_model(self) -> bool:
@@ -54,41 +69,25 @@ class EmbeddedInferenceEngine:
                 verbose=False
             )
             return True
-        except ImportError:
-            logger.warning("llama-cpp-python not compiled for this architecture. Falling back to lightweight mock/fallback.")
-            return False
         except Exception as e:
             logger.error(f"Error loading GGUF in memory: {e}")
             return False
 
-    def generate(self, prompt: str, grammar_schema: Optional[Dict[str, Any]] = None, max_tokens: int = 512) -> str:
-        """
-        Direct generation without HTTP round-trip.
-        If grammar_schema is passed, enforces exact JSON conforming to Pydantic tool schemas.
-        """
+    def generate(self, prompt: str, system: Optional[str] = None, max_tokens: int = 512) -> str:
+        """Direct generation without HTTP round-trip."""
         if not self.llm:
             if not self.load_model():
                 return ""
 
+        full_prompt = f"System: {system}\n\n{prompt}\nNova:" if system else prompt
         try:
-            kwargs = {
-                "prompt": prompt,
-                "max_tokens": max_tokens,
-                "temperature": 0.2,
-                "stop": ["User:", "\n\n\n"]
-            }
-            # GBNF grammar enforcement for 100% structured tool calling
-            if grammar_schema:
-                try:
-                    from llama_cpp.llama_grammar import LlamaGrammar
-                    schema_str = json.dumps(grammar_schema)
-                    grammar = LlamaGrammar.from_json_schema(schema_str)
-                    kwargs["grammar"] = grammar
-                except Exception as ge:
-                    logger.warning(f"Could not apply GBNF grammar: {ge}")
-
-            output = self.llm(**kwargs)
+            output = self.llm(
+                prompt=full_prompt,
+                max_tokens=max_tokens,
+                temperature=0.3,
+                stop=["Usuario:", "User:", "\n\n\n"]
+            )
             return output["choices"][0]["text"].strip()
         except Exception as e:
             logger.error(f"Generation error in embedded engine: {e}")
-            return ""
+            return f"Error generando respuesta local: {e}"
