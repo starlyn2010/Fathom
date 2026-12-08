@@ -24,11 +24,11 @@ except ImportError:
     HAS_TKINTERWEB = False
 
 # ─────────────────────────────────────────────────────────────────
-#  Nova UI v2.8.0 — Production Interface
+#  Nova UI v3.2.0 — Production Interface
 # ─────────────────────────────────────────────────────────────────
 
 class NovaUI:
-    VERSION = "2.8.0"
+    VERSION = "3.2.0"
 
     def __init__(self, root):
         self.root = root
@@ -69,6 +69,7 @@ class NovaUI:
 
         # ── State ──────────────────────────────────────────────────
         self.orchestrator = None
+        self.session_id = "sess_" + str(int(datetime.datetime.now().timestamp()))
         self.current_code = ""
         self.is_recording = False
         self._mic_stream = None
@@ -258,13 +259,34 @@ class NovaUI:
     # ═══════════════════════════════════════════════════════════════
     def _init_nova(self):
         try:
-            self.orchestrator = Orchestrator()
-            self._update_status(f"Nova v{self.VERSION} Ready — Ollama Connected")
+            self.orchestrator = Orchestrator(approval_callback=self._request_approval)
+            self._update_status(f"Nova v{self.VERSION} lista — backend {self.orchestrator.gateway.backend}")
             self._append_system("Nova conectada y lista. Escribe tu mensaje o usa 🎙️ para hablar.")
             # Don't load old history on fresh start
         except Exception as e:
             self._update_status("Error fatal")
             self._append_system(f"Error: {e}")
+
+    def _request_approval(self, preview, tool, args):
+        """Blocking HITL prompt shown on the Tk main thread from the agent worker."""
+        _ = args
+        event = threading.Event()
+        answer = {"ok": False}
+
+        def ask():
+            try:
+                self._append_system(f"🔐 Aprobación requerida para {tool}")
+                answer["ok"] = messagebox.askyesno(
+                    "Nova — Aprobación requerida",
+                    f"Herramienta: {tool}\n\n{preview[:900]}\n\n¿Autorizar esta acción?",
+                    parent=self.root,
+                )
+            finally:
+                event.set()
+
+        self.root.after(0, ask)
+        event.wait(timeout=300)
+        return answer["ok"]
 
     # ═══════════════════════════════════════════════════════════════
     #  MICROPHONE (LIVE AUDIO INPUT)
@@ -307,7 +329,7 @@ class NovaUI:
                 stream.close()
                 pa.terminate()
             except Exception as e:
-                self.root.after(0, lambda: self._append_system(f"Error microfóno: {e}"))
+                self.root.after(0, lambda err=e: self._append_system(f"Error microfóno: {err}"))
                 self.is_recording = False
 
         threading.Thread(target=record, daemon=True).start()
@@ -351,7 +373,7 @@ class NovaUI:
                 if os.path.exists(tmp):
                     os.remove(tmp)
             except Exception as e:
-                self.root.after(0, lambda: self._append_system(f"Error transcripción: {e}"))
+                self.root.after(0, lambda err=e: self._append_system(f"Error transcripción: {err}"))
 
         threading.Thread(target=transcribe, daemon=True).start()
 
@@ -397,7 +419,13 @@ class NovaUI:
             
             threading.Thread(target=slow_notice, daemon=True).start()
             
-            response = self.orchestrator.process_request(text, is_voice=is_voice)
+            response = self.orchestrator.process_request(
+                text, is_voice=is_voice, session_id=self.session_id
+            )
+            if isinstance(response, dict) and response.get("status") == "needs_approval":
+                self._update_status("Esperando aprobación…")
+                self.root.after(0, lambda: self._append_nova_message(response))
+                return
             self._save_to_history("user", text)
             self._save_to_history("nova", response.get("text", "") if isinstance(response, dict) else str(response))
 
@@ -410,7 +438,7 @@ class NovaUI:
             if engine:
                 self.root.after(0, lambda: self.engine_label.config(text=f"Engine: {engine}"))
         except Exception as e:
-            self.root.after(0, lambda: self._append_system(f"Error: {e}"))
+            self.root.after(0, lambda err=e: self._append_system(f"Error: {err}"))
         finally:
             self.root.after(0, lambda: self.send_btn.config(state=tk.NORMAL))
 
@@ -553,7 +581,7 @@ class NovaUI:
                 else:
                     self.root.after(0, lambda: self._append_system(f"✅ {res.get('output', 'OK')}"))
             except Exception as e:
-                self.root.after(0, lambda: self._append_system(f"❌ {e}"))
+                self.root.after(0, lambda err=e: self._append_system(f"❌ {err}"))
 
         threading.Thread(target=task, daemon=True).start()
 

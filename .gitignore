@@ -23,3 +23,14 @@ tools/tesseract_installer.exe
 *.wav
 nova_web_test.html
 .gemini/
+
+# Harness local data (never commit)
+data/sessions/
+data/checkpoints/
+data/browser_sessions/
+data/whatsapp_session/
+data/user_settings.json
+data/*.json.lock
+logs/*.jsonl
+logs/*.jsonl.1
+evals/last_report.json

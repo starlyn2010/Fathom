@@ -7,9 +7,10 @@ on:
     branches: [main, master]
 
 jobs:
-  python:
+  harness:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: true
       matrix:
         python-version: ["3.10", "3.11"]
     steps:
@@ -19,27 +20,23 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - name: Install core dependencies
+      - name: Install dev dependencies
         run: |
           python -m pip install --upgrade pip
-          # requirements.txt was UTF-16 with BOM pointing to requirements-core.txt — install core directly
-          pip install -r requirements-core.txt || true
-          pip install python-dotenv jsonschema PyYAML requests scikit-learn numpy lxml psutil 2>&1 | tail -20
-          # optional: verify orchestrator compiles
-          python -m py_compile orchestrator.py || true
-          python -m py_compile core/router/intent_router.py || true
-      - name: Lint (compile check)
+          pip install -r requirements-dev.txt
+      - name: Lint (crash-class rules only)
+        run: python -m ruff check .
+      - name: Compile all harness modules
         run: |
-          python -m py_compile orchestrator.py
-          python -m py_compile core/memory/engine.py || true
-      - name: Tests
-        run: |
-          pip install pytest pytest-asyncio -q || true
-          pytest -q || echo "no tests or failing — non-blocking"
-
-  node-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verify no Node build required
-        run: echo "NOVA-AI is Python-first; Node spec entries (node_modules, .next, dist) are in .gitignore for compliance."
+          python -m compileall -q core orchestrator.py evals ui/app_modern.py ui/main.py
+      - name: Unit tests (offline, deterministic)
+        run: python -m pytest
+      - name: Agent evals (offline, blocks on regression)
+        run: python evals/run_evals.py --json evals/last_report.json
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-py${{ matrix.python-version }}
+          path: evals/last_report.json
+          if-no-files-found: warn

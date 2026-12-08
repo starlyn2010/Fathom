@@ -94,6 +94,27 @@ class DynamicMemory:
             lines.append(f"- {role}: {text}")
         return "\n".join(lines)
 
+    def snapshot(self) -> List[Dict[str, str]]:
+        """Recent turns plus the rolling summary, ready for prompt assembly."""
+        out: List[Dict[str, str]] = []
+        if self.summary:
+            out.append({"role": "user", "content": "[RESUMEN PREVIO]\n" + self.summary})
+        out.extend(dict(turn) for turn in self.turns)
+        return out
+
+    def reset(self) -> None:
+        self.summary = ""
+        self.turns = []
+
+    def seed(self, turns: List[Dict[str, str]]) -> None:
+        """Load a persisted session (most recent turns only)."""
+        self.reset()
+        for turn in (turns or [])[-12:]:
+            role = str(turn.get("role", "user"))
+            content = str(turn.get("content", ""))[:3000]
+            if content:
+                self.add_turn("assistant" if role in {"assistant", "nova"} else "user", content)
+
     def build_prompt_context(self) -> str:
         parts = []
         if self.summary:

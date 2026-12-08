@@ -1,0 +1,27 @@
+[project]
+name = "nova"
+version = "3.2.0"
+description = "Arnes agentico local-first para portatiles de 4 GB de RAM"
+requires-python = ">=3.10"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+exclude = [
+  "venv",
+  "models",
+  "data",
+  "logs",
+  "knowledge",
+  "training",
+  "tools/Nova_Colab_RECOVERY.py",
+]
+
+[tool.ruff.lint]
+# Only crash-class rules: these must never appear in shipped code.
+select = ["E9", "F63", "F7", "F82", "F811"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

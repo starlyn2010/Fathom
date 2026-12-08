@@ -1,64 +1,168 @@
 system:
   name: Nova
-  version: 2.8.0
-  mode: ollama
+  version: 3.2.0
+  profile: lite-4gb
 llm:
-  backend: ollama
+  # llama_cpp (GGUF local) | ollama | gemini | groq | api (elige el proveedor con clave)
+  backend: llama_cpp
+  model_path: models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf
+  default_model: qwen2.5-coder-1.5b
   host: http://localhost:11434
-  default_model: nova-ultra
-  coding_model: nova-ultra
-  chat_model: nova-ultra
-  supervisor_model: nova-ultra
-  fallback_model: nova-ultra
-  timeout: 60
-  temperature: 0.4
-  context_window: 4096
-  max_tokens: 2048
-  n_threads: 4
-  n_batch: 128
+  context_window: 2048
+  max_tokens: 512
+  temperature: 0.2
+  n_threads: 2
+  n_batch: 64
   n_gpu_layers: 0
-  local_runtime: disabled
-  mock_mode: false
-  auto_mock_on_timeout: false
-  real_response_timeout_sec: 45
-  mock_dataset_path: knowledge/datasets/logic_core.json
+  request_timeout_sec: 120
+  # Backend en la nube (opcional). La clave vive en .env:
+  #   NOVA_GEMINI_API_KEY=...  o  NOVA_GROQ_API_KEY=...  o  NOVA_ANTHROPIC_API_KEY=...
+  # Aquí nunca se escribe una clave. Los límites son conservadores para el plan gratuito.
+  # api:
+  #   provider: gemini            # gemini | groq | openai (vacío = deriva del backend)
+  #   model: gemini-2.5-flash     # vacío = modelo del proveedor (openai lo exige)
+  #   # base_url: https://api.deepseek.com/v1   # cualquier /chat/completions
+  #   # key_env: NOVA_DEEPSEEK_API_KEY          # por defecto NOVA_OPENAI_API_KEY
+  #   max_tokens: 1024
+  #   max_tokens_per_minute: 0    # 0 = límite del proveedor (Groq gratis: 8000)
+  #   min_interval_sec: 4         # pausa mínima entre llamadas
+  #   timeout_sec: 60
+  #   context_window: 16384
+
+agent:
+  max_steps: 6
+  max_tool_calls: 8
+  max_wall_seconds: 150
+  max_total_tokens: 6000
+  tool_timeout_sec: 30
+  max_observation_chars: 2400
+  repeat_action_limit: 2
+  # Acciones que se ejecutan de UNA sola respuesta del modelo (1-4). 1 = como
+  # antes, una por turno. Con lote el arnés ahorra una generación por llamada
+  # extra, que en un motor local es el coste más caro de todos.
+  max_calls_per_step: 3
+  approval_ttl_seconds: 300
+  # Revisiones automáticas por turno cuando policy.auto_review está activo.
+  max_reviews: 12
+  # Subagentes que se solapan a la vez (1-4). Solo cuenta con backend de nube
+  # (groq/gemini/anthropic/openai): un motor local tiene un único contexto y
+  # lanzar dos niños a la vez sería más RAM, no más velocidad.
+  max_parallel_subagents: 2
+  # Techo de memoria (MB) para UN comando y sus hijos, aplicado por el sistema
+  # operativo: Job Object en Windows, RLIMIT_AS en POSIX. 0 lo apaga. Medido en
+  # este repo: la gate entera pica ~119 MB, así que 768 MB no molesta a nadie y
+  # un comando desbocado muere antes de dejar el portatil sin memoria.
+  command_memory_mb: 768
+  # Compactación automática: cuando el prompt llena la ventana, el arnés dobla
+  # el principio del turno en un "[RESUMEN PREVIO]" en vez de tirarlo a la
+  # basura. false = vuelve el recorte mudo de siempre.
+  autocompact: true
+  # Dobles por turno (0-4; 0 apaga los pliegues sin tocar `autocompact`). Cada
+  # doble cuesta tiempo de modelo; el techo deja
+  # que el turno siga avanzando y, si aun así se llena, manda fit().
+  autocompact_folds: 2
+  # El doble normal es determinista y gratis. Pedirle el resumen al modelo
+  # cuesta ~1 minuto a 1.5 tok/s, así que esto es solo para backend de nube.
+  autocompact_model: false
+  # Hooks de proyecto (.nova/hooks.json). Desactivados por defecto.
+  # Un hook PreToolUse recibe JSON por stdin y responde allow/ask/deny;
+  # deny gana siempre y un hook roto bloquea la acción.
+  hooks: false
+
+policy:
+  workspace_root: .
+  auto_approve_readonly: true
+  # strict: pregunta casi todo | balanced: pregunta lo riesgoso y recuerda 10 min | autonomous: cero preguntas (acceso total)
+  permission_mode: balanced
+  require_approval: [exec, write, network, agent, mcp]
+  max_write_bytes: 262144
+  max_read_bytes: 262144
+  max_command_output: 32768
+  allow_secret_reads: false
+  # allow | ask | deny. Vacío = ask en strict/balanced, allow en autonomous.
+  external_directory: ''
+  # Navegación semántica (LSP: hover, definición, referencias, símbolos).
+  # Apagado por defecto: un servidor de lenguaje consume RAM en 4 GB.
+  lsp_enabled: false
+  # Formatea con la herramienta ya instalada (ruff/black, prettier, gofmt,
+  # rustfmt, clang-format) tras escribir o editar. Nunca descarga nada y un
+  # fallo del formateador no invalida la escritura.
+  auto_format: false
+  # Revisor automático (opt-in): antes de ejecutar una acción que escribe,
+  # ejecuta o usa la red sin aprobación humana, una segunda generación corta
+  # debe responder ALLOW. Duda, error o timeout bloquean la acción (falla
+  # cerrado). Duplica la latencia de esas acciones.
+  auto_review: false
+  # Reglas propias, la última coincidencia gana. tool/pattern admiten comodines.
+  # rules:
+  #   - {tool: run_command, pattern: 'git status*', action: allow}
+  #   - {tool: write_file, pattern: '*.md', action: ask}
+  rules: []
+
+# auto_tune adjusts context, threads, RAG size and step budgets to this machine.
+# tier: auto | micro | lite | balanced | power | workstation
+# subagents: auto | on | off  (on still asks the user before every delegation)
+# rag_max_file_mb: 0 = auto por perfil; 1-256 sube el límite de archivos del RAG bajo tu riesgo.
+hardware:
+  auto_tune: true
+  tier: auto
+  auto_select_model: false
+  subagents: auto
+  rag_max_file_mb: 0
+
+# MCP (Model Context Protocol): herramientas externas por stdio o HTTP.
+# Desactivado por defecto. Cada llamada MCP exige aprobación humana.
+# Ejemplo (requiere Node.js): filesystem server oficial.
+mcp:
+  enabled: false
+  servers:
+    - name: filesystem
+      command: npx
+      args: ["-y", "@modelcontextprotocol/server-filesystem", "."]
+      enabled: false
+      timeout_sec: 30
+    # Remoto (Streamable HTTP; el servidor puede responder JSON o SSE).
+    # El token va en .env como NOVA_MCP_DOCS_TOKEN=...; nunca aquí.
+    # http sin TLS solo se acepta en loopback.
+    # - name: docs
+    #   transport: http
+    #   url: https://mcp.example.com/mcp
+    #   auth_env: NOVA_MCP_DOCS_TOKEN
+    #   headers: {X-Client: nova}
+    #   enabled: false
+    #   timeout_sec: 30
+
+memory:
+  max_units: 400
+  max_context_chars: 1200
+
+observability:
+  traces: logs/traces.jsonl
+  audit: logs/audit.jsonl
+
 router:
   min_confidence: 0.4
   use_llm_fallback: true
   sticky_mode: true
+
 paths:
   engines: engines
   data: data
   logs: logs
+
 ui:
   theme: dark
   font_size: 12
 
+# Secrets belong in .env (NOVA_<CONNECTOR>_<KEY>), never in this file.
 connectors:
   telegram:
-    bot_token: ''
     chat_id: ''
   whatsapp:
     session_path: 'data/whatsapp_session'
   pixazo:
-    api_key: ''
     pro_plan: false
-  canva:
-    api_key: ''
-  github:
-    token: ''
   google:
     credentials_path: 'credentials.json'
-  notion:
-    api_key: ''
   spotify:
-    client_id: ''
-    client_secret: ''
     redirect_uri: 'http://localhost:8888/callback'
-  wolfram:
-    app_id: ''
-  trello:
-    api_key: ''
-    token: ''
-  vercel:
-    token: ''

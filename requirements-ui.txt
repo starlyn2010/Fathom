@@ -1,0 +1,4 @@
+-r requirements-agent.txt
+pywebview>=5.0
+tkinterweb
+tkinterweb-tkhtml

@@ -1,5 +1,5 @@
 @echo off
-title Nova v2.8.0 - Autonomous AI Agent
+title Nova v3.2.0 - Autonomous AI Agent
 echo =======================================================
 echo   NOVA AI - Modern Local-First Desktop Assistant
 echo =======================================================
@@ -17,6 +17,6 @@ if not exist "venv\Scripts\python.exe" (
 )
 
 REM 3. Launch Modern Clean Webview UI
-echo [OK] Iniciando Nova Modern UI (40MB RAM)...
-start "Nova v2.8.0" venv\Scripts\pythonw.exe ui\app_modern.py
+echo [OK] Iniciando Nova Modern UI (el modelo se carga solo al usarlo)...
+start "Nova v3.2.0" venv\Scripts\pythonw.exe ui\app_modern.py
 exit

@@ -11,6 +11,5 @@ mpmath
 tkinterweb
 tkinterweb-tkhtml
 psutil
-python-dotenv
 scikit-learn
 numpy

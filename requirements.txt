@@ -1,4 +1,3 @@
 -r requirements-core.txt
-python-dotenv
 jsonschema
 playwright

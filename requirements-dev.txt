@@ -1,0 +1,4 @@
+# Solo para desarrollo y CI: los tests y evals son 100% offline.
+-r requirements-agent.txt
+pytest==9.2.0
+ruff==0.17.3

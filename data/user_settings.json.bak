@@ -1,0 +1,11 @@
+{
+  "dark_mode": false,
+  "enable_rag": false,
+  "enable_subagents": false,
+  "context_window": 2560,
+  "permission_mode": "autonomous",
+  "model_file": "LFM2.5-2.6B-Q4_0.gguf",
+  "rag_max_file_mb": 0,
+  "plan_mode": false,
+  "network_allow": []
+}

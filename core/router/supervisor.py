@@ -17,7 +17,7 @@ class Supervisor:
         self.supervisor_model = llm_cfg.get("supervisor_model", "local-gguf")
         self.request_timeout = int(llm_cfg.get("timeout", 30))
         self.test_mode = os.getenv("NOVA_TEST_MODE", "").strip().lower() in {"1", "true", "mock"}
-        self.client = OllamaClient(default_model=self.supervisor_model, request_timeout=self.request_timeout)
+        self.client = OllamaClient(model=self.supervisor_model, request_timeout=self.request_timeout)
         
         self.system_prompt = """ERES EL SUPERVISOR LÓGICO DE UNA IA.
 Tu trabajo es decidir si el usuario quiere CONTINUAR con la tarea actual o CAMBIAR a una nueva.

@@ -1,0 +1,5 @@
+# Inferencia local. Compila/descarga binarios; instalalo aparte del arnes.
+llama-cpp-python>=0.3.4
+
+# Busqueda web opcional (se importa de forma perezosa).
+ddgs>=9.0.0

@@ -12,8 +12,10 @@ import os
 import yaml
 import datetime
 
+from core.security.env_loader import read_nova_env
 
-_ENV_LOADED = False
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class BaseConnector:
@@ -25,13 +27,12 @@ class BaseConnector:
     def __init__(self):
         self._ready = False
         self._config = {}
+        self._env = read_nova_env(PROJECT_ROOT)
         self._load_config()
 
     # ── Config ──────────────────────────────────────────────────────
     def _load_config(self):
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        self._load_env_file(root)
-        cfg_path = os.path.join(root, "config.yaml")
+        cfg_path = os.path.join(PROJECT_ROOT, "config.yaml")
         try:
             with open(cfg_path, "r", encoding="utf-8") as f:
                 full = yaml.safe_load(f) or {}
@@ -41,7 +42,9 @@ class BaseConnector:
 
     def _cfg(self, key: str, default=None):
         env_key = self._env_key(key)
-        env_val = os.getenv(env_key)
+        # `.env` is read into a private map, never into os.environ, so only
+        # NOVA_* keys reach a connector.
+        env_val = self._env.get(env_key) or os.getenv(env_key)
         if env_val:
             return env_val
 
@@ -52,30 +55,6 @@ class BaseConnector:
             if val.startswith("${") and val.endswith("}"):
                 return os.getenv(val[2:-1], default)
         return val
-
-    def _load_env_file(self, root: str):
-        global _ENV_LOADED
-        if _ENV_LOADED:
-            return
-        env_path = os.path.join(root, ".env")
-        if not os.path.exists(env_path):
-            _ENV_LOADED = True
-            return
-        try:
-            with open(env_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if not line or line.startswith("#"):
-                        continue
-                    if "=" not in line:
-                        continue
-                    key, value = line.split("=", 1)
-                    key = key.strip()
-                    value = value.strip().strip('"').strip("'")
-                    if key and key not in os.environ:
-                        os.environ[key] = value
-        finally:
-            _ENV_LOADED = True
 
     def _env_key(self, key: str) -> str:
         def norm(s: str) -> str:
