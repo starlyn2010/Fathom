@@ -4,9 +4,9 @@ system:
   profile: lite-4gb
 llm:
   # llama_cpp (GGUF local) | ollama | gemini | groq | api (elige el proveedor con clave)
-  backend: llama_cpp
+  backend: groq
   model_path: models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf
-  default_model: qwen2.5-coder-1.5b
+  default_model: gemini-2.5-flash
   host: http://localhost:11434
   context_window: 2048
   max_tokens: 512
@@ -18,8 +18,9 @@ llm:
   # Backend en la nube (opcional). La clave vive en .env:
   #   NOVA_GEMINI_API_KEY=...  o  NOVA_GROQ_API_KEY=...  o  NOVA_ANTHROPIC_API_KEY=...
   # Aquí nunca se escribe una clave. Los límites son conservadores para el plan gratuito.
-  # api:
-  #   provider: gemini            # gemini | groq | openai (vacío = deriva del backend)
+  api:
+    provider: groq
+    model: qwen/qwen3.8-27b            # gemini | groq | openai (vacío = deriva del backend)
   #   model: gemini-2.5-flash     # vacío = modelo del proveedor (openai lo exige)
   #   # base_url: https://api.deepseek.com/v1   # cualquier /chat/completions
   #   # key_env: NOVA_DEEPSEEK_API_KEY          # por defecto NOVA_OPENAI_API_KEY
