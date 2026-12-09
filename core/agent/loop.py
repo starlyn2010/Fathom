@@ -164,6 +164,8 @@ class _RunState:
     wall_extensions: int = 0
     # Last time the run made progress (a generation or a recorded step).
     last_progress: float = 0.0
+    # Times the output ceiling cut a response and it was asked to continue.
+    length_retries: int = 0
     secret_reference: str = ""
     secret_verified: bool = False
     on_step: Optional[Callable[[Dict[str, Any]], None]] = None
@@ -918,6 +920,34 @@ class AgentLoop:
                     step=state.step,
                     rescued=len(rescued),
                 )
+
+            finish_reason = str((result.meta or {}).get("finish_reason") or "").lower()
+            if finish_reason in {"length", "max_tokens"} and state.length_retries < 3:
+                kind_probe, _payload_probe = protocol.parse_response(text)
+                if kind_probe != "action":
+                    # Mismo mecanismo que Claude Code: la respuesta top? el
+                    # techo de salida; se le pide continuar donde qued? (hasta 3
+                    # veces) en vez de aceptar un archivo a medias.
+                    state.length_retries += 1
+                    self.tracer.emit(
+                        "length_continue",
+                        trace_id=state.trace_id,
+                        step=state.step,
+                        attempt=state.length_retries,
+                    )
+                    if text.strip():
+                        state.messages.append({"role": "assistant", "content": text})
+                    state.messages.append(
+                        {
+                            "role": "user",
+                            "content": (
+                                "Tu respuesta se cort? por el l?mite de salida. Contin?a "
+                                "EXACTAMENTE donde te quedaste, sin repetir lo ya escrito: "
+                                "termina la acci?n o el archivo pendiente."
+                            ),
+                        }
+                    )
+                    continue
 
             if state.cancel is not None and state.cancel.is_set():
                 return self._finish(state, "user_cancelled")
