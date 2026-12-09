@@ -1,3 +1,41 @@
+![Nova](docs/banner.svg)
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![Backends](https://img.shields.io/badge/backends-Groq%20%7C%20Gemini%20%7C%20GGUF%20local-ff6b00.svg)](#configurar-el-modelo)
+[![Stars](https://img.shields.io/github/stars/starlyn2010/NOVA-AI?style=flat-square)](https://github.com/starlyn2010/NOVA-AI/stargazers)
+
+**Nova** es un arnés de agentes de IA **local-first** que corre en tu laptop: modelos GGUF locales o APIs gratis (Groq, Gemini). Permisos **deny-by-default**, aprobaciones humanas, memoria persistente, checkpoints con `--rewind` y presupuestos duros de pasos/tokens/tiempo. **MIT.**
+
+## Empieza en 30 segundos
+
+```bash
+git clone https://github.com/starlyn2010/NOVA-AI.git
+cd NOVA-AI
+setup_nova.bat
+```
+
+1. Pega tu clave **gratis** en `.env`: [`NOVA_GROQ_API_KEY`](https://console.groq.com) o [`NOVA_GEMINI_API_KEY`](https://aistudio.google.com)
+2. GUI: doble clic en `start.bat` · CLI: `python nova.py "hola"` · diagnóstico: `python nova.py --doctor`
+3. ¿Sin nube? Coloca tus `.gguf` en `models/` y pon `backend: llama_cpp` en `config.yaml`
+
+> **Demo:** sube un GIF a `docs/demo.gif` y descomenta la línea de abajo en este archivo.
+>
+> `<!-- ![Nova en acción](docs/demo.gif) -->`
+
+## Qué lo diferencia (por qué vale una estrella)
+
+- **Seguridad de verdad**: `exec`, `write`, `network`, `agent` y `mcp` exigen aprobación humana; leer fuera del workspace se **deniega** y el agente no insiste ni se salta la denegación
+- **Nunca inventa éxito**: si el modelo falla, el harness declara `error` / `incomplete` / `unverified_claim` y termina — no fabrica respuestas
+- **Barato**: 100% gratis con Groq/Gemini free tier, o 100% offline con GGUF (laptop de 4 GB)
+- **Serio por dentro**: bucle ReAct real, subagentes con evidencia, cliente MCP, checkpoints con diff, auto-compact y evals bloqueantes en CI
+
+## Estrellas
+
+![Star History](https://star-history.com/#starlyn2010/NOVA-AI&Date)
+
+---
+
 # NOVA 3.2 — Arnés agéntico local que se adapta a tu hardware real
 
 Agente local-first que ejecuta un bucle ReAct real (leer → actuar → observar → corregir) sobre
