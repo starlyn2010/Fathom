@@ -20,7 +20,8 @@ llm:
   # Aquí nunca se escribe una clave. Los límites son conservadores para el plan gratuito.
   api:
     provider: groq
-    model: qwen/qwen3.8-27b            # gemini | groq | openai (vacío = deriva del backend)
+    model: qwen/qwen3.8-27b
+    max_tokens: 4096          # salida por respuesta (antes 1024: cortaba las webs enteras)            # gemini | groq | openai (vacío = deriva del backend)
   #   model: gemini-2.5-flash     # vacío = modelo del proveedor (openai lo exige)
   #   # base_url: https://api.deepseek.com/v1   # cualquier /chat/completions
   #   # key_env: NOVA_DEEPSEEK_API_KEY          # por defecto NOVA_OPENAI_API_KEY
