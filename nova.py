@@ -209,6 +209,9 @@ def render(result: dict, show_steps: bool = True) -> None:
         for step in result.get("steps") or []:
             print(step_line(step))
     text = (result.get("text") or "").strip()
+    if len(text) > 3000:
+        # Un volcado enorme no es una respuesta: se enseña el principio y el final.
+        text = text[:1500] + "\n...[recortado]...\n" + text[-1200:]
     if text:
         print("\n" + cli_style.prompt("Nova> ", "green") + cli_style.markdown_lite(text) + "\n")
     if result.get("status") in {"error", "incomplete"}:

@@ -57,6 +57,14 @@ PARALLEL_CALL_TIMEOUT_SECONDS = 90.0
 SOUL_FILE = "SOUL.md"
 SOUL_MAX_CHARS = 1200
 
+# A tool call the model wrote as text and maybe cut off: the prefix is enough
+# to know what it tried, and it must never be pasted back as the answer.
+TEXTUAL_CALL_PREFIX_RE = re.compile(
+    r'^\s*\{?\s*"(?:tool|name|action)"\s*:\s*"([a-z_][a-z0-9_]*)"\s*,\s*'
+    r'"(?:args|arguments|action_input)"\s*:\s*\{',
+    re.IGNORECASE,
+)
+
 # Nothing but half-written protocol markup survived the clock: say so in Spanish
 # instead of pasting the model's broken JSON on screen.
 CUT_WITHOUT_ACTION = (
@@ -1008,6 +1016,40 @@ class AgentLoop:
                         return outcome
                     continue
 
+                cut_name = self._textual_tool_name(final)
+                if cut_name:
+                    state.textual_calls += 1
+                    self.tracer.emit(
+                        "textual_tool_call_cut",
+                        trace_id=state.trace_id,
+                        step=state.step,
+                        tool=cut_name,
+                        attempt=state.textual_calls,
+                    )
+                    if state.textual_calls == 1:
+                        state.messages.append(
+                            {
+                                "role": "user",
+                                "content": (
+                                    "Esa llamada vino como TEXTO y además se cortó: el contenido "
+                                    "era demasiado largo para una sola respuesta. No vuelques la "
+                                    "llamada como respuesta. Escribe el archivo EN PARTES: primero "
+                                    "write_file con un esqueleto corto y luego edit_file para "
+                                    "añadir secciones, o divide en varios archivos "
+                                    "(index.html, style.css, script.js)."
+                                ),
+                            }
+                        )
+                        continue
+                    return self._finish(
+                        state,
+                        "incomplete_task",
+                        "El modelo siguió volcando la llamada como texto (y cortada). Pídele "
+                        "archivos más pequeños o en partes: por ejemplo 'crea index.html en 3 "
+                        "partes'.",
+                        status="incomplete",
+                    )
+
                 # A legitimate coding request can trigger a safety-style refusal
                 # from small models. Retry once with the framing the model lacks:
                 # it is working inside the user's own project with a permission
@@ -1182,6 +1224,7 @@ class AgentLoop:
                     return self._finish(state, "unverified_claim", final, status="incomplete")
                 if self._stop_hook(state, final):
                     continue
+                final = self._sanitize_final(final)
                 return self._finish(state, "final", final)
 
             tool, args = payload
@@ -1923,6 +1966,27 @@ class AgentLoop:
             if isinstance(name, str) and name.strip() and isinstance(args, dict):
                 return name.strip(), args
         return None
+
+    def _textual_tool_name(self, text: str) -> str:
+        """Tool name when the answer starts like a tool call, even if cut off."""
+        raw = str(text or "").strip()
+        if raw.startswith("<final>") and raw.endswith("</final>"):
+            raw = raw[len("<final>"):-len("</final>")].strip()
+        match = TEXTUAL_CALL_PREFIX_RE.match(raw)
+        return match.group(1) if match else ""
+
+    def _sanitize_final(self, text: str) -> str:
+        """Never paste a broken tool call (or a 10 KB dump) as the answer."""
+        raw = str(text or "")
+        name = self._textual_tool_name(raw)
+        if name:
+            return (
+                f"[El modelo intentó llamar a {name} pero escribió la llamada como texto "
+                "(y puede que cortada). No se ejecutó nada.]"
+            )
+        if len(raw) > 3000:
+            return clip_middle(raw, 3000)
+        return raw
 
     def _messages_without_assistant_history(self, state: _RunState) -> List[Dict[str, str]]:
         """Drop assistant turns: with them Qwen falls into chat mode and refuses.
