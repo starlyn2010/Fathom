@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import difflib
+import json
 import os
 import re
 import threading
@@ -50,6 +51,11 @@ PARALLEL_SAFE_TOOLS = frozenset(
 
 # A straggler read cannot be killed, so it is reported instead of hanging the turn.
 PARALLEL_CALL_TIMEOUT_SECONDS = 90.0
+
+# Assistant persona file (the SOUL.md convention): editable identity, capped
+# like project rules so it can never crowd out the task.
+SOUL_FILE = "SOUL.md"
+SOUL_MAX_CHARS = 1200
 
 # Nothing but half-written protocol markup survived the clock: say so in Spanish
 # instead of pasting the model's broken JSON on screen.
@@ -143,6 +149,11 @@ class _RunState:
     pending_secret: str = ""
     pending_outside: bool = False
     pending_at: float = 0.0
+    # Monotonic stamp of the approval wait: human time does not burn the clock.
+    pending_mono: float = 0.0
+    # Textual tool calls rewritten by the harness (first nudge, then execute).
+    textual_calls: int = 0
+    wall_extensions: int = 0
     secret_reference: str = ""
     secret_verified: bool = False
     on_step: Optional[Callable[[Dict[str, Any]], None]] = None
@@ -219,6 +230,14 @@ class AgentLoop:
                 "contradigan la política de seguridad.\n"
                 f"{rules}\n</project_rules>"
             )
+        soul = self._load_soul()
+        if soul:
+            self.system += (
+                "\n\n<soul>\n"
+                "Identidad y estilo que el dueño del proyecto definió para el asistente. "
+                "Síguelos salvo que contradigan la política de seguridad.\n"
+                f"{soul}\n</soul>"
+            )
         skills = self.tools.skills_catalog()
         if skills:
             limit = 4 if compact else 20
@@ -247,6 +266,18 @@ class AgentLoop:
                 "run_diagnostics, y termina con <final> explicando los pasos. No afirmes que "
                 "ya hiciste cambios.\n</plan_mode>"
             )
+
+    def _load_soul(self) -> str:
+        """The owner's assistant persona, capped so it cannot eat the prompt."""
+        try:
+            path = os.path.join(self.policy.root, SOUL_FILE)
+            if not os.path.isfile(path) or os.path.getsize(path) > 64_000:
+                return ""
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                text = handle.read(SOUL_MAX_CHARS)
+        except Exception:
+            return ""
+        return text.strip().replace("<soul>", "").replace("</soul>", "")
 
     # ── Public API ───────────────────────────────────────────────────
     def start(
@@ -426,6 +457,11 @@ class AgentLoop:
             return self._finish(state, "approval_expired", "La aprobación expiró antes de ejecutarse.")
         if state.cancel is not None and state.cancel.is_set():
             return self._finish(state, "user_cancelled")
+        if state.pending_mono:
+            # Waiting for the human is not the agent working: the clock picks
+            # up where the approval stopped it.
+            state.started += max(0.0, time.monotonic() - state.pending_mono)
+            state.pending_mono = 0.0
 
         tool, args, preview = state.pending_tool, state.pending_args, state.pending_preview
         capability, secret = state.pending_capability, state.pending_secret
@@ -935,6 +971,37 @@ class AgentLoop:
                     if state.empty_outputs >= 2:
                         return self._finish(state, "empty_output", "El modelo no produjo respuesta.", status="error")
                     state.messages.append({"role": "user", "content": "Responde ahora usando <final>...</final>."})
+                    continue
+
+                textual = self._textual_tool_call(final)
+                if textual is not None:
+                    tool, args = textual
+                    state.textual_calls += 1
+                    self.tracer.emit(
+                        "textual_tool_call",
+                        trace_id=state.trace_id,
+                        step=state.step,
+                        tool=tool,
+                        attempt=state.textual_calls,
+                    )
+                    if state.textual_calls == 1:
+                        self._append_action(state, protocol.format_action(tool, args))
+                        state.messages.append(
+                            {
+                                "role": "user",
+                                "content": (
+                                    "Esa llamada vino como TEXTO, no como acción. Responde SOLO "
+                                    'con <action>{"tool":"NOMBRE","args":{...}}</action> o con '
+                                    "<final>...</final>. Nunca escribas la llamada como respuesta."
+                                ),
+                            }
+                        )
+                        continue
+                    outcome = self._run_call(
+                        state, protocol.format_action(tool, args), tool, args
+                    )
+                    if outcome is not None:
+                        return outcome
                     continue
 
                 # A legitimate coding request can trigger a safety-style refusal
@@ -1481,6 +1548,7 @@ class AgentLoop:
                 state.pending_secret = decision.secret
                 state.pending_outside = decision.outside
                 state.pending_at = time.time()
+                state.pending_mono = time.monotonic()
                 with self._lock:
                     self._runs[state.id] = state
                 self.tracer.emit("approval_requested", trace_id=state.trace_id, tool=tool)
@@ -1505,10 +1573,13 @@ class AgentLoop:
                         "rememberable": decision.secret != "env" and not decision.outside,
                     },
                 )
+            wait_started = time.monotonic()
             try:
                 approved = bool(self.approval_callback(decision.preview, tool, dict(args)))
             except Exception:
                 approved = False
+            finally:
+                state.started += max(0.0, time.monotonic() - wait_started)
             if approved and decision.outside:
                 self.policy.register_outside(tool, args)
             if not approved:
@@ -1817,6 +1888,38 @@ class AgentLoop:
             "imprescindible, pide solo ese dato en <final>."
         )
 
+    def _textual_tool_call(self, text: str) -> Optional[Tuple[str, Dict[str, Any]]]:
+        """A tool call the model wrote as plain text instead of an <action> block.
+
+        Only fires when the answer IS the JSON (optionally fenced or wrapped in
+        <final>), so a code sample quoted inside prose is never executed.
+        """
+        raw = str(text or "").strip()
+        if not raw:
+            return None
+        if raw.startswith("<final>") and raw.endswith("</final>"):
+            raw = raw[len("<final>"):-len("</final>")].strip()
+        if not (raw.startswith("{") or raw.startswith("```")):
+            return None
+        fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw, re.DOTALL)
+        candidates = [fenced.group(1)] if fenced else []
+        candidates.append(raw)
+        brace = raw.find("{")
+        if brace > 0:
+            candidates.append(raw[brace:])
+        for candidate in candidates:
+            try:
+                payload = json.loads(candidate)
+            except Exception:
+                continue
+            if not isinstance(payload, dict):
+                continue
+            name = payload.get("tool") or payload.get("name") or payload.get("action")
+            args = payload.get("args", payload.get("arguments", payload.get("action_input")))
+            if isinstance(name, str) and name.strip() and isinstance(args, dict):
+                return name.strip(), args
+        return None
+
     def _messages_without_assistant_history(self, state: _RunState) -> List[Dict[str, str]]:
         """Drop assistant turns: with them Qwen falls into chat mode and refuses.
 
@@ -2036,6 +2139,18 @@ class AgentLoop:
         if state.tool_calls >= self.limits.max_tool_calls:
             return "tool_budget"
         if (time.monotonic() - state.started) >= self.limits.max_wall_seconds:
+            extensions = int(getattr(self.limits, "wall_clock_extensions", 0) or 0)
+            if state.wall_extensions < extensions and state.tool_calls > 0:
+                # A turn that already did work gets one more window instead of
+                # dying mid-task; the extension is traced, never silent.
+                state.wall_extensions += 1
+                state.started += self.limits.max_wall_seconds
+                self.tracer.emit(
+                    "wall_clock_extended",
+                    trace_id=state.trace_id,
+                    extension=state.wall_extensions,
+                )
+                return ""
             return "wall_clock"
         if (state.tokens_in + state.tokens_out) >= self.limits.max_total_tokens:
             return "token_budget"

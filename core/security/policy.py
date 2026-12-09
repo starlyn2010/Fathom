@@ -742,9 +742,13 @@ class PolicyEngine:
     def _outside_key(resolved: str) -> str:
         return os.path.normcase(os.path.realpath(os.path.abspath(resolved)))
 
-    def register_outside(self, tool: str, args: Dict[str, object], seconds: float = 60.0) -> List[str]:
+    def register_outside(self, tool: str, args: Dict[str, object], seconds: float = 0.0) -> List[str]:
         """Authorize one approved action outside the workspace (one-shot)."""
         targets = self._outside_targets(tool, args)
+        if seconds <= 0:
+            seconds = float(
+                getattr(self.settings, "outside_remember_seconds", 60.0) or 60.0
+            )
         if targets:
             with self._outside_lock:
                 now = time.time()
@@ -978,7 +982,7 @@ class PolicyEngine:
                     else:
                         preview = f"ACCEDER FUERA DEL WORKSPACE:\n{exc.resolved}"
                 preview += (
-                    "\n\nFUERA DEL WORKSPACE: la aprobación vale solo para esta ruta y esta vez."
+                    "\n\nFUERA DEL WORKSPACE: la aprobación vale solo para esta ruta; si la autorizas, se recuerda para ella según policy.outside_remember_seconds."
                 )
                 return Decision(
                     ACTION_APPROVAL,

@@ -33,7 +33,9 @@ llm:
 agent:
   max_steps: 6
   max_tool_calls: 8
-  max_wall_seconds: 150
+  max_wall_seconds: 900
+  # Al agotarse el reloj con trabajo hecho, se concede otra ventana (1 vez).
+  wall_clock_extensions: 1
   max_total_tokens: 6000
   tool_timeout_sec: 30
   max_observation_chars: 2400
@@ -75,6 +77,8 @@ policy:
   auto_approve_readonly: true
   # strict: pregunta casi todo | balanced: pregunta lo riesgoso y recuerda 10 min | autonomous: cero preguntas (acceso total)
   permission_mode: balanced
+  # Recordar aprobaciones fuera del workspace por ruta durante la sesión (8 h).
+  outside_remember_seconds: 28800
   require_approval: [exec, write, network, agent, mcp]
   max_write_bytes: 262144
   max_read_bytes: 262144

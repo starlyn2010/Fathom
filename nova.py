@@ -21,16 +21,17 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from core import cli_style
 from core.security.checkpoints import REWIND_SCOPES
 from orchestrator import Orchestrator
 
 
 def confirm(preview: str, tool: str, args: dict) -> bool:
     _ = args
-    print(f"\n  [!] Aprobacion requerida: {tool}")
-    print(f"  {preview[:900]}")
+    print(cli_style.paint(f"\n  [!] Aprobacion requerida: {tool}", "yellow", bold=True))
+    print(cli_style.paint(f"  {preview[:900]}", "muted"))
     try:
-        answer = input("  ¿Autorizar? [s/N] ").strip().lower()
+        answer = input(cli_style.paint("  ¿Autorizar? [s/N] ", "yellow")).strip().lower()
     except EOFError:
         return False
     return answer in {"s", "si", "sí", "y", "yes"}
@@ -188,8 +189,7 @@ def render_shell_lines(report: dict) -> list[str]:
 
 
 def step_line(step: dict) -> str:
-    mark = "ok" if step.get("status") in {"success", "ok"} else step.get("status", "?")
-    return f"  - {step.get('tool')}: {mark} ({step.get('duration_ms', 0)}ms)"
+    return cli_style.step_line(step)
 
 
 def print_step(step: dict) -> None:
@@ -210,13 +210,18 @@ def render(result: dict, show_steps: bool = True) -> None:
             print(step_line(step))
     text = (result.get("text") or "").strip()
     if text:
-        print(f"\nNova> {text}\n")
+        print("\n" + cli_style.prompt("Nova> ", "green") + cli_style.markdown_lite(text) + "\n")
     if result.get("status") in {"error", "incomplete"}:
-        print(f"[{result.get('status')}] {result.get('stop_reason', '')}")
-    tokens = int(result.get("tokens_in") or 0) + int(result.get("tokens_out") or 0)
+        print(
+            cli_style.paint(
+                f"[{result.get('status')}] {result.get('stop_reason', '')}", "yellow"
+            )
+        )
+    summary = cli_style.status_line(result)
     folds = int(result.get("autocompacts") or 0)
-    extra = f" | {folds} compactado(s) del contexto" if folds else ""
-    print(f"[{result.get('duration', 0)}s | {tokens} tokens{extra} | {result.get('status')}]\n")
+    if folds:
+        summary += cli_style.paint(f" | {folds} compactado(s) del contexto", "muted")
+    print(summary + "\n")
 
 
 REPL_HELP = """Comandos de la REPL:
@@ -595,7 +600,10 @@ def main() -> int:
     parser.add_argument("--host", default="127.0.0.1", help="host de la API (loopback por defecto)")
     parser.add_argument("--port", type=int, default=4096, help="puerto de la API")
     parser.add_argument("--token", default="", help="token de la API (o NOVA_SERVER_TOKEN)")
+    parser.add_argument("--no-color", action="store_true", help="sin colores ANSI en la CLI")
     args = parser.parse_args()
+    if getattr(args, "no_color", False):
+        cli_style.disable()
 
     if args.sessions:
         from core.memory.session_manager import SessionManager
@@ -851,7 +859,7 @@ def main() -> int:
     repl_on_step = emit_step_json if args.events else print_step
     while True:
         try:
-            line = input("Tu> ").strip()
+            line = input(cli_style.prompt("Tu> ")).strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break

@@ -104,6 +104,8 @@ class AgentLimits:
     max_steps: int = 6
     max_tool_calls: int = 8
     max_wall_seconds: float = 150.0
+    # One more window when the clock ends mid-work (0 = stop at the first limit).
+    wall_clock_extensions: int = 0
     max_total_tokens: int = 6000
     tool_timeout_sec: int = 30
     max_observation_chars: int = 2400
@@ -143,6 +145,8 @@ class PolicySettings:
     max_command_output: int = 32_768
     allow_secret_reads: bool = False
     permission_mode: str = "balanced"
+    # How long an outside-workspace approval is remembered per path (0 = one shot).
+    outside_remember_seconds: float = 60.0
     # "" means "follow the mode": ask in strict/balanced, allow in autonomous.
     external_directory: str = ""
     # Empty = no allowlist (SSRF guard still applies). Host patterns, e.g. "github.com".
@@ -314,6 +318,7 @@ def load_settings(base_path: str | None = None, config_path: str = "config.yaml"
         max_steps=_int(agent_raw.get("max_steps"), 6),
         max_tool_calls=_int(agent_raw.get("max_tool_calls"), 8),
         max_wall_seconds=_float(agent_raw.get("max_wall_seconds"), 150.0),
+        wall_clock_extensions=max(0, min(5, _int(agent_raw.get("wall_clock_extensions"), 0))),
         max_total_tokens=_int(agent_raw.get("max_total_tokens"), 6000),
         tool_timeout_sec=_int(agent_raw.get("tool_timeout_sec"), 30),
         max_observation_chars=_int(agent_raw.get("max_observation_chars"), 2400),
@@ -370,6 +375,7 @@ def load_settings(base_path: str | None = None, config_path: str = "config.yaml"
         max_command_output=_int(policy_raw.get("max_command_output"), 32_768),
         allow_secret_reads=bool(policy_raw.get("allow_secret_reads", False)),
         permission_mode=str(policy_raw.get("permission_mode", "balanced")).lower(),
+        outside_remember_seconds=_float(policy_raw.get("outside_remember_seconds"), 60.0),
         external_directory=external,
         network_allow=tuple(network_allow),
         lsp_enabled=bool(policy_raw.get("lsp_enabled", False)),
