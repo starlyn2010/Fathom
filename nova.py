@@ -28,8 +28,10 @@ from orchestrator import Orchestrator
 
 def confirm(preview: str, tool: str, args: dict) -> bool:
     _ = args
-    print(cli_style.paint(f"\n  [!] Aprobacion requerida: {tool}", "yellow", bold=True))
+    print(cli_style.paint("\n  " + "=" * 58, "yellow"))
+    print(cli_style.paint(f"  [!] Aprobacion requerida: {tool}", "yellow", bold=True))
     print(cli_style.paint(f"  {preview[:900]}", "muted"))
+    print(cli_style.paint("  " + "=" * 58, "yellow"))
     try:
         answer = input(cli_style.paint("  ¿Autorizar? [s/N] ", "yellow")).strip().lower()
     except EOFError:
@@ -224,7 +226,8 @@ def render(result: dict, show_steps: bool = True) -> None:
     folds = int(result.get("autocompacts") or 0)
     if folds:
         summary += cli_style.paint(f" | {folds} compactado(s) del contexto", "muted")
-    print(summary + "\n")
+    print(summary)
+    print(cli_style.paint("-" * 56, "muted") + "\n")
 
 
 REPL_HELP = """Comandos de la REPL:
@@ -810,18 +813,21 @@ def main() -> int:
         orchestrator.shutdown()
         return render_json(result)
     if not quiet:
-        print(f"Nova {orchestrator.version} | backend={backend} | sesion={session_id}")
-        print(f"Proyecto: {orchestrator.workspace}")
-        print(
-            f"Perfil: {profile.get('tier')} | ctx {orchestrator.context_window} | "
-            f"RAG {orchestrator.settings.memory_max_units} | "
-            f"subagentes {'on' if orchestrator.subagents_enabled else 'off'}"
-        )
+        print()
+        print(cli_style.paint("N O V A", "accent", bold=True) + cli_style.paint(f"  {orchestrator.version}", "muted"))
+        print(cli_style.paint("local-first agent harness", "muted"))
+        print(cli_style.paint("-" * 56, "muted"))
+        print(f"  backend  {cli_style.paint(backend, 'green')}")
+        print(f"  perfil   {profile.get('tier')} · ctx {orchestrator.context_window} · "
+              f"RAG {orchestrator.settings.memory_max_units} · subagentes {'on' if orchestrator.subagents_enabled else 'off'}")
+        print(f"  proyecto {orchestrator.workspace}")
+        print(f"  sesion   {session_id}")
+        print(cli_style.paint("-" * 56, "muted"))
     api = orchestrator.gateway.api_status()
     if api.get("enabled") and not quiet:
         key_env = api.get("key_env") or "la clave"
         state = "lista" if api.get("configured") else f"falta {key_env} en .env"
-        print(f"API: {api.get('provider') or '?'} | {api.get('model') or '?'} | {state}")
+        print(f"  api      {cli_style.paint(api.get('provider') or '?', 'green')} · {api.get('model') or '?'} · {state}")
         if api.get("error"):
             print(f"     {api['error']}")
 
@@ -853,9 +859,7 @@ def main() -> int:
         orchestrator.shutdown()
         return 0
 
-    print(
-        "Escribe tu tarea. /ayuda para los comandos de la REPL, /salir para terminar.\n"
-    )
+    print(cli_style.paint("Escribe tu tarea. /ayuda comandos · /salir salir", "muted") + "\n")
     repl_images = list(args.image)
     if repl_images:
         print(f"[{len(repl_images)} imagen(es) se adjuntarán al primer turno]\n")
