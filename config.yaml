@@ -34,8 +34,12 @@ agent:
   max_steps: 6
   max_tool_calls: 8
   max_wall_seconds: 900
-  # Al agotarse el reloj con trabajo hecho, se concede otra ventana (1 vez).
-  wall_clock_extensions: 1
+  # Tiempo dinamico: prorroga mientras haya progreso reciente.
+  wall_clock_extensions: 3
+  # Si no hay progreso en este tiempo, se para (0 = desactivado).
+  stall_seconds: 240
+  # Ventana que cuenta como 'progress reciente' para prorrogar.
+  progress_window_seconds: 120
   max_total_tokens: 6000
   tool_timeout_sec: 30
   max_observation_chars: 2400

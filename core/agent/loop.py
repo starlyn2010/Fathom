@@ -154,6 +154,8 @@ class _RunState:
     # Textual tool calls rewritten by the harness (first nudge, then execute).
     textual_calls: int = 0
     wall_extensions: int = 0
+    # Last time the run made progress (a generation or a recorded step).
+    last_progress: float = 0.0
     secret_reference: str = ""
     secret_verified: bool = False
     on_step: Optional[Callable[[Dict[str, Any]], None]] = None
@@ -381,6 +383,7 @@ class AgentLoop:
             cancel=cancel,
             images=list(images or []),
         )
+        state.last_progress = state.started
         self.tracer.emit(
             "request_start",
             trace_id=trace_id,
@@ -860,6 +863,7 @@ class AgentLoop:
                 return self._finish(state, "llm_error", f"Error de inferencia: {redact_secrets(str(exc))}", status="error")
 
             state.step += 1
+            state.last_progress = time.monotonic()
             state.tokens_in += result.prompt_tokens
             state.tokens_out += result.completion_tokens
             self.tracer.emit(
@@ -2023,6 +2027,7 @@ class AgentLoop:
         """Hook, budget, repeat guard, step record and audit for one finished call."""
         observation = self._post_hook(state, tool, args, observation)
         state.tool_calls += 1
+        state.last_progress = time.monotonic()
         if observation.get("status") in {"success", "ok"}:
             state.secret_verified = state.secret_verified or self._touches_env(tool, args)
             self._queue_nested_rules(state, tool, args)
@@ -2138,11 +2143,19 @@ class AgentLoop:
             return "max_steps"
         if state.tool_calls >= self.limits.max_tool_calls:
             return "tool_budget"
-        if (time.monotonic() - state.started) >= self.limits.max_wall_seconds:
+        now = time.monotonic()
+        stall = float(getattr(self.limits, "stall_seconds", 0) or 0)
+        if stall > 0 and (now - state.last_progress) >= stall:
+            # Sin progreso no hay tarea larga que valga: mejor parar pronto y
+            # no dejar el turno colgado esperando a un modelo o una herramienta
+            # que ya no responde.
+            return "stalled"
+        if (now - state.started) >= self.limits.max_wall_seconds:
             extensions = int(getattr(self.limits, "wall_clock_extensions", 0) or 0)
-            if state.wall_extensions < extensions and state.tool_calls > 0:
-                # A turn that already did work gets one more window instead of
-                # dying mid-task; the extension is traced, never silent.
+            window = float(getattr(self.limits, "progress_window_seconds", 120.0) or 120.0)
+            if state.wall_extensions < extensions and (now - state.last_progress) <= window:
+                # Tiempo dinámico: mientras haya progreso reciente se concede
+                # otra ventana completa (trazada, nunca silenciosa).
                 state.wall_extensions += 1
                 state.started += self.limits.max_wall_seconds
                 self.tracer.emit(
@@ -2251,5 +2264,6 @@ class AgentLoop:
             "unverified_claim": "el modelo respondió sin verificar el archivo con una herramienta",
             "aborted": "la generación fue detenida por el usuario",
             "unknown_tool": "el modelo pidió herramientas que no existen",
+            "stalled": "dejó de haber progreso (modelo colgado o herramienta sin responder)",
         }
         return f"No se completó la tarea: {reasons.get(stop_reason, stop_reason)}."

@@ -106,6 +106,9 @@ class AgentLimits:
     max_wall_seconds: float = 150.0
     # One more window when the clock ends mid-work (0 = stop at the first limit).
     wall_clock_extensions: int = 0
+    # Dynamic time: stop early when nothing progresses, extend while it does.
+    stall_seconds: float = 0.0
+    progress_window_seconds: float = 120.0
     max_total_tokens: int = 6000
     tool_timeout_sec: int = 30
     max_observation_chars: int = 2400
@@ -319,6 +322,8 @@ def load_settings(base_path: str | None = None, config_path: str = "config.yaml"
         max_tool_calls=_int(agent_raw.get("max_tool_calls"), 8),
         max_wall_seconds=_float(agent_raw.get("max_wall_seconds"), 150.0),
         wall_clock_extensions=max(0, min(5, _int(agent_raw.get("wall_clock_extensions"), 0))),
+        stall_seconds=max(0.0, _float(agent_raw.get("stall_seconds"), 0.0)),
+        progress_window_seconds=max(30.0, _float(agent_raw.get("progress_window_seconds"), 120.0)),
         max_total_tokens=_int(agent_raw.get("max_total_tokens"), 6000),
         tool_timeout_sec=_int(agent_raw.get("tool_timeout_sec"), 30),
         max_observation_chars=_int(agent_raw.get("max_observation_chars"), 2400),
