@@ -19,9 +19,7 @@ setup_nova.bat
 2. GUI: doble clic en `start.bat` · CLI: `python nova.py "hola"` · diagnóstico: `python nova.py --doctor`
 3. ¿Sin nube? Coloca tus `.gguf` en `models/` y pon `backend: llama_cpp` en `config.yaml`
 
-> **Demo:** sube un GIF a `docs/demo.gif` y descomenta la línea de abajo en este archivo.
->
-> `<!-- ![Nova en acción](docs/demo.gif) -->`
+> **Demo:** ![Nova en acción](docs/demo.gif)
 
 ## Qué lo diferencia (por qué vale una estrella)
 
