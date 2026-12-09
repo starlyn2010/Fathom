@@ -132,3 +132,30 @@ def status_line(result: dict) -> str:
 
 def prompt(label: str, color: str = "accent") -> str:
     return paint(label, color, bold=True)
+
+
+def _box_chars() -> tuple:
+    """Caja de una linea si la consola puede dibujarla; ASCII si no."""
+    encoding = str(getattr(sys.stdout, "encoding", "") or "utf-8")
+    try:
+        "\u250c\u2500\u2510\u2514\u2518\u2502".encode(encoding)
+        return ("\u250c", "\u2500", "\u2510", "\u2514", "\u2518", "\u2502")
+    except (LookupError, UnicodeEncodeError):
+        return ("+", "-", "+", "+", "+", "|")
+
+
+def read_input(label: str = "Tu") -> str:
+    """Entrada con marco estilo Gemini CLI: borde arriba, prompt, borde abajo."""
+    import shutil
+
+    width = min(74, max(40, shutil.get_terminal_size((74, 20)).columns - 2))
+    top_c, dash, top_r, bot_l, bot_r, side = _box_chars()
+    head = f"{top_c}{dash} {label} "
+    print(paint(head + dash * max(0, width - len(head)) + top_r, "muted"))
+    try:
+        line = input(paint(f"{side} ", "muted") + paint("> ", "accent", bold=True))
+    except (EOFError, KeyboardInterrupt):
+        print(paint(bot_l + dash * width + bot_r, "muted"))
+        raise
+    print(paint(bot_l + dash * width + bot_r, "muted"))
+    return line

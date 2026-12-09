@@ -4,10 +4,10 @@ Fecha: 2026-10-29. Versiones observadas: Codex CLI 0.165.0, Claude Code 2.1.312,
 OpenCode 2.2.1. Esto envejece: lo que importa es la **forma de la decisión**, no el
 número de versión.
 
-Objetivo de Nova: paridad de **arnés** en una laptop de 4 GB, con modelo local.
+Objetivo de Fathom: paridad de **arnés** en una laptop de 4 GB, con modelo local.
 No se copia lo que exige nube, GPU o un modelo frontera.
 
-## 1. Lo que Nova ya tiene
+## 1. Lo que Fathom ya tiene
 
 Antes de hablar de huecos, lo que no falta:
 
@@ -23,7 +23,7 @@ Antes de hablar de huecos, lo que no falta:
 - Herramientas: leer/listar/buscar, `glob`, escribir/editar, `apply_patch` multiarchivo,
   ejecutar, red con guardia SSRF, variables de entorno, matemáticas, `run_diagnostics`,
   `lsp` opcional, subagentes y MCP por stdio o Streamable HTTP.
-- Subagentes con roles, evidencia y presupuesto; reglas de proyecto `AGENTS.md`/`NOVA.md`.
+- Subagentes con roles, evidencia y presupuesto; reglas de proyecto `AGENTS.md`/`FATHOM.md`.
 - RAG local, memoria dinámica, sesiones persistentes y streaming con aborto inmediato.
 - Dirección en caliente: el mensaje escrito mientras el turno ya trabaja entra en **ese mismo
   turno** (cola `steer` por ejecución, `POST /steer`, Enter en la GUI ocupada) en vez de obligar a
@@ -33,7 +33,7 @@ Antes de hablar de huecos, lo que no falta:
 
 ## 2. Comparativa honesta
 
-| Capacidad | Claude Code | Codex CLI | OpenCode | Nova hoy | ¿Copiar? |
+| Capacidad | Claude Code | Codex CLI | OpenCode | Fathom hoy | ¿Copiar? |
 |---|---|---|---|---|---|
 | Sandbox de SO | Seatbelt + bubblewrap | Seatbelt, bubblewrap/WSL2 y sandbox nativo de Windows | **no** | **cárcel de recursos del SO**: Job Object (tope de memoria + kill-on-close) en Windows, `RLIMIT_AS` en POSIX, techo por perfil de hardware y un chequeo `sandbox` en `--doctor` que **mide** que el tope mordiera (hijo que pide 200 MB bajo 64 MB); sin usuarios sin permisos ni red isolada | Parcial y medido: recursos sí, aislamiento de filesystem/red sigue política de aprobaciones |
 
@@ -51,12 +51,12 @@ Antes de hablar de huecos, lo que no falta:
 | Agentes propios | `.claude/agents/*.md` | perfiles TOML | `.opencode/agents/*.md` | `.nova/agents/*.md` como roles de subagente | Hecho: rol de solo lectura |
 | Subagentes | fondo, 20 concurrentes, profundidad 3, worktree | paralelos, `/subagents` | primario/subagente | **lote de hasta 4 con `tasks`, solapados con backend de nube (`agent.max_parallel_subagents`, defecto 2)**; en local siguen en serie porque el motor tiene un único contexto; consentimiento único que lista todas las tareas; el hijo no recibe callback humana y su muro de solo lectura se mide por nombre canónico, así que un alias no le abre la escritura | Hecho dentro del presupuesto de 4 GB: paralelo solo donde no cuesta RAM |
 | Plugins | marketplaces | plugins con hooks/skills | plugins npm/Bun | no | Posponer: sin ecosistema |
-| Memoria de proyecto | `CLAUDE.md` jerárquico | `AGENTS.md` + memoria v2 | `AGENTS.md` | `AGENTS.md`/`NOVA.md` de raíz + **misma convención en subcarpetas al leer** + `~/.nova/AGENTS.md` + RAG | Hecho: raíz, subcarpetas y global |
-| Arranque de proyecto (`/init`) | `/init`: el modelo analiza el repo y escribe `CLAUDE.md` | `codex init`: genera la plantilla de `AGENTS.md` | no verificado | **`--init`/`--iniciar`, `/init [-f]` y `POST /init` escriben `AGENTS.md` midiendo el disco, sin pedirle una palabra al modelo**: lenguaje por extensión, carpetas por peso y solo los comandos que el proyecto declara (`pyproject.toml`/`pytest.ini`/`requirements.txt`, `scripts` de `package.json` con el gestor real según el lockfile, `Makefile`, `Cargo.toml`, `go.mod`, `pom.xml`, `compose.yaml`). Recorrido con las mismas podas que `glob` (sin `node_modules`/`.git`/venv, sin seguir enlaces, corte a 4000 archivos avisado), nunca copia el contenido de un archivo, no pisa un `AGENTS.md` existente salvo `-f`, avisa si convivía con `NOVA.md`/`CLAUDE.md`, escribe atómico y el resultado cabe entero en los 800 caracteres que el lector de reglas concede a la raíz | Hecho, y adaptado al modelo pequeño: donde ellos piden un resumen a un modelo grande, Nova mide; con motor de nube seguiría faltando el resumen narrativo |
+| Memoria de proyecto | `CLAUDE.md` jerárquico | `AGENTS.md` + memoria v2 | `AGENTS.md` | `AGENTS.md`/`FATHOM.md` de raíz + **misma convención en subcarpetas al leer** + `~/.nova/AGENTS.md` + RAG | Hecho: raíz, subcarpetas y global |
+| Arranque de proyecto (`/init`) | `/init`: el modelo analiza el repo y escribe `CLAUDE.md` | `codex init`: genera la plantilla de `AGENTS.md` | no verificado | **`--init`/`--iniciar`, `/init [-f]` y `POST /init` escriben `AGENTS.md` midiendo el disco, sin pedirle una palabra al modelo**: lenguaje por extensión, carpetas por peso y solo los comandos que el proyecto declara (`pyproject.toml`/`pytest.ini`/`requirements.txt`, `scripts` de `package.json` con el gestor real según el lockfile, `Makefile`, `Cargo.toml`, `go.mod`, `pom.xml`, `compose.yaml`). Recorrido con las mismas podas que `glob` (sin `node_modules`/`.git`/venv, sin seguir enlaces, corte a 4000 archivos avisado), nunca copia el contenido de un archivo, no pisa un `AGENTS.md` existente salvo `-f`, avisa si convivía con `FATHOM.md`/`CLAUDE.md`, escribe atómico y el resultado cabe entero en los 800 caracteres que el lector de reglas concede a la raíz | Hecho, y adaptado al modelo pequeño: donde ellos piden un resumen a un modelo grande, Fathom mide; con motor de nube seguiría faltando el resumen narrativo |
 | Compactación de contexto | `/compact` y auto-compact al llenar la ventana | no verificado | no verificado | **manual** (`--compact`, `/compact [N]`, `POST /sessions/<id>/compact`, botón Compactar): el modelo resume los turnos viejos, se guardan en `summary` y quedan los N últimos (6 por defecto); **automática en mitad de turno** (`agent.autocompact`): cuando el prompt llena la ventana el arnés dobla el principio del turno en un `[RESUMEN PREVIO]` en vez de borrar los pasos viejos, con tope de dobles (`autocompact_folds`, 0-4; 0 lo apaga), doble determinista gratis por defecto (`autocompact_model` para usar el modelo), veto de `PreCompact` con `matcher: auto` y recuento visible en la línea del turno y en `/context` | Hecho: manual y automática, con el dígito de dobles (`autocompacts`) en la traza |
 | Editar y reintentar | volver a un punto de la conversación | no verificado | `/undo` de turno | **botón Editar y reenviar por mensaje + `POST /sessions/<id>/edit`**: revierte archivos y transcripción hasta ese punto y devuelve el texto al compositor; si el turno ya no tiene snapshot lo dice en vez de fingir | Hecho: reutiliza el rebobinado por turnos |
 | Reanudar / bifurcar | `--fork-session` | `codex fork` | `--fork` | `--continue`/`--session`, `/sessions`, `--fork`, `--export`, fork/export/delete/patch por API | Hecho: CLI, API y GUI comparten archivo |
-| Carpeta del proyecto | se arranca en el `cwd`; `--add-dir` abre rutas hermanas | `-C`/`--cd` antes de arrancar | se arranca desde el directorio | **`--carpeta`/`--workspace` al lanzar y `/proyecto` en la REPL (la carpeta se crea sola)**: re-engancha en caliente la cárcel de rutas, el bloque `<entorno>` del prompt, los hooks, los comandos y los roles del proyecto; caducan las capabilities y los permisos fuera-del-workspace ya concedidos y un turno escrito en la carpeta anterior no se rebobina desde la nueva. Los nombres que el arnés se protege (`config.yaml`, `data/`, `logs/`) solo están cerrados mientras la carpeta activa **sea** el repo de Nova. **Sección Proyectos en la barra lateral de la GUI**: una fila por carpeta donde hay conversaciones (cada chat guarda la suya en su JSON de `data/`), clic para re-enganchan la sesión, **+** abre el selector nativo de carpetas de Windows y crear una que no existe, cancelar no mueve nada y abrir un chat de otra carpeta lleva la sesión allí sin recrear carpetas borradas | Hecho en CLI, REPL y GUI: un usuario normal monta su proyecto sin tocar ajustes |
+| Carpeta del proyecto | se arranca en el `cwd`; `--add-dir` abre rutas hermanas | `-C`/`--cd` antes de arrancar | se arranca desde el directorio | **`--carpeta`/`--workspace` al lanzar y `/proyecto` en la REPL (la carpeta se crea sola)**: re-engancha en caliente la cárcel de rutas, el bloque `<entorno>` del prompt, los hooks, los comandos y los roles del proyecto; caducan las capabilities y los permisos fuera-del-workspace ya concedidos y un turno escrito en la carpeta anterior no se rebobina desde la nueva. Los nombres que el arnés se protege (`config.yaml`, `data/`, `logs/`) solo están cerrados mientras la carpeta activa **sea** el repo de Fathom. **Sección Proyectos en la barra lateral de la GUI**: una fila por carpeta donde hay conversaciones (cada chat guarda la suya en su JSON de `data/`), clic para re-enganchan la sesión, **+** abre el selector nativo de carpetas de Windows y crear una que no existe, cancelar no mueve nada y abrir un chat de otra carpeta lleva la sesión allí sin recrear carpetas borradas | Hecho en CLI, REPL y GUI: un usuario normal monta su proyecto sin tocar ajustes |
 | Checkpoint / rewind | `/rewind`, 100 snapshots | worktrees, sin rewind verificado | `/undo` vía git | **listado de 12 turnos por sesión + rebobinar a cualquiera** (`--checkpoints`/`--rewind`/`--diff`, REPL, API y **panel Historial de la GUI** con alcance `code`/`conversation`/`both` y botón **Cambios** por turno); los turnos sin escritura quedan en un registro `turns.json`, que además guarda el recuento de líneas cambiadas (`+N −M`) | Hecho sin git: rebobina también turnos de pura charla, muestra el recuento de líneas y el diff del turno antes de rebobinar y **copia cada archivo de un `apply_patch`**, no solo los `write_file`/`edit_file`; se mide contra las copias del snapshot, no con un repositorio de seguimiento; y al rebobinar avisa al registro de herramientas, así que lo que el disco devolvió deja de darse por leído (fila de `write_file` en §4) |
 | Plan mode / todos | plan + Ctrl+T | `/plan`, Shift+Tab | agente Plan + `todowrite` | **modo plan + `todo_write` + panel y pill** | Hecho: read-only + todo |
 | Varias herramientas por respuesta | varias `tool_use` en un mismo mensaje y las **ejecuta concurrentes** | la Responses API devuelve varias `tool_calls` por turno y el CLI **las ejecuta todas**, en serie | no verificado | **`agent.max_calls_per_step` (1-4, defecto 3): el bucle ejecuta toda la respuesta sin gastar otra generación.** Cada llamada del lote pasa por las mismas puertas que sola (canonicalización, cancelación, plan mode, guarda de repetición, hooks, política, aprobación con `resume` que drena el resto, revisor y presupuesto), se guarda como su propio `<action>` canónico y las duplicadas exactas se colapsan; un bloque ilegible no tapa al siguiente y las llamadas nativas se deduplican por firma | Hecho, medido y ya en paralelo. En disco el solape es neutro: un lote mixto de seis lecturas (read + glob + search + list) cuesta 389 ms en este portátil con los cuatro núcleos al 100 % (read_file 6 ms de media, list_directory 35 ms, search_text 85 ms, glob 250 ms) frente a ~30 s de generación local. La ganancia está donde el tiempo es de esperar: cuatro `fetch_url` costaban **3,98 s en serie y 1,33 s compartidos**. Desde esta pasada `_run_call` + `_drain_parallel` solapan el I/O sólo de las lecturas puras del conjunto seguro y cada puerta sigue decidiéndose de una en una y en el orden que pidió el modelo (detalle en §4). |
@@ -67,7 +67,7 @@ Antes de hablar de huecos, lo que no falta:
 | Visibilidad de contexto | `/context` (mapa de la ventana) | `/status` | no verificado | **`--context`, `/context`, `GET /context` y botón Contexto**: desglose medido del último prompt por secciones, con tokens, porcentaje del presupuesto y margen | Hecho: se mide el pico real del turno, no una estimación a ojo |
 | Headless / API | `claude -p`, SDK | `codex exec`, app-server | `opencode run`, `opencode serve` | **`--json` y `--serve`** (HTTP loopback con token) | Hecho: chat, aprobaciones diferidas por `POST /approve`, profile, comandos y sesiones |
 | Diagnóstico de instalación | `/doctor` | `codex debug` | `opencode debug` | **`--doctor`** (13 chequeos sin modelo ni red, `--json`, código 1 si hay `fail` y `GET /doctor`) | Hecho |
-| Modelo local | **no** | `--oss` (Ollama, LM Studio, llama.cpp) | 75+ proveedores | **GGUF propio** | Ventaja de Nova |
+| Modelo local | **no** | `--oss` (Ollama, LM Studio, llama.cpp) | 75+ proveedores | **GGUF propio** | Ventaja de Fathom |
 | Proveedores cloud | SDK Anthropic/Vertex/Bedrock | OpenAI + `--oss` | 75+ proveedores | Gemini, Groq, **Anthropic (Messages API)** y cualquier `/chat/completions` | Hecho: cliente propio por proveedor; Vertex/Bedrock pendientes |
 | LSP / diagnósticos | MCP de IDE | extensión IDE (no verificado) | LSP nativo | **`run_diagnostics` + `lsp` opt-in** (hover, definición, referencias, símbolos y diagnósticos pull/push para Python, TS/JS, Go, Rust y C/C++) | Hecho: arranque perezoso y apagado por inactividad |
 | Imágenes | pegar en terminal | `--image` | arrastrar | **`--image` repetible + botón Imagen y arrastrar y soltar en la GUI** (máx. 4, 5 MB, validación por bytes mágicos; solo visión en la nube) | Hecho |
@@ -84,7 +84,7 @@ Fuentes principales:
 No verificado y por tanto no afirmado: semántica interna del plan mode de Codex,
 diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code Mode.
 
-## 3. Prioridades para Nova (4 GB primero)
+## 3. Prioridades para Fathom (4 GB primero)
 
 ### P0 — implementado en esta pasada
 
@@ -186,7 +186,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
 - **Cambio de pestaña durante una ejecución**: la ejecución sigue en su sesión; la
   respuesta y las aprobaciones pendientes se guardan y se reenganchan al volver.
 - **Corrección documental**: Codex sí tiene sandbox nativo en Windows (PowerShell) y
-  bubblewrap en WSL2; la política de Nova ya no afirma lo contrario.
+  bubblewrap en WSL2; la política de Fathom ya no afirma lo contrario.
 - **Skills con divulgación progresiva**: catálogo de nombre+descripción en el
   prompt y `load_skill` para el cuerpo; nada de cargar todos los `SKILL.md`.
 - **Hooks deterministas** (`.nova/hooks.json`, opt-in): nueve eventos con handlers de
@@ -240,7 +240,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
 - **Checkpoints por turno y deshacer** sin git; nunca copian `.env` ni claves. Las copias se
   toman por `write_file`, `edit_file` **y cada archivo de un `apply_patch`**, leídos con el mismo
   parser que la política y el ejecutor: el turno se rebobina entero (el `Add` se borra, el `Delete`
-  vuelve). Con `run_command` no hay promesa: Nova no puede leer de antemano lo que un comando toca.
+  vuelve). Con `run_command` no hay promesa: Fathom no puede leer de antemano lo que un comando toca.
 - **Compactación de conversación** (`/compact`): resumen del modelo en el campo `summary` de la sesión, recorte a los últimos N turnos, siembra en la memoria de trabajo, tope de 4000 caracteres, redacción de secretos y extracto literal etiquetado cuando el modelo no responde.
 - **Auto-compact a mitad de turno** (`agent.autocompact`, activo por defecto): cuando el prompt
   llena la ventana, el arnés dobla el principio del turno en un bloque `[RESUMEN PREVIO]` antes de
@@ -298,9 +298,9 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   El `@ruta` se envuelve en `<untrusted_file>` y se corta a 60 KB; si el argumento no encaja en el
   tamaño (`$ARGUMENTS` a 4 KB) se trunca; si la plantilla no usa los argumentos, se añaden al final
   como `ARGUMENTOS:` en vez de desaparecer; `//texto` no es un comando; y `!` para ejecutar shell
-  desde la plantilla está rechazado a propósito: Nova nunca corre lo que dice una plantilla.
+  desde la plantilla está rechazado a propósito: Fathom nunca corre lo que dice una plantilla.
 - **Dirección a mitad de turno** (lo que Claude Code llama *steer* y Codex también entrega en el
-  mismo turno): mientras Nova trabaja se puede escribir otro mensaje y entra **en ese turno**, no en
+  mismo turno): mientras Fathom trabaja se puede escribir otro mensaje y entra **en ese turno**, no en
   el siguiente ni en ninguno. Antes la única salida era **Detener**, que tira los pasos ya hechos:
   cinco lecturas y un archivo a medio terminar se cortaban y había que volver a pedirlo. Ahora
   `_RunState` lleva `steer` (lo que llega) y `steers` (lo que se aplicó, para la sesión), el bucle
@@ -315,11 +315,11 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   propósito: cambiar de modo, de sesión o rebobinar mientras el bucle va por el paso 3 corrompería
   el estado del arnés. `POST /steer` no toma el candado del servidor (el turno en vuelo lo sostiene;
   si lo esperara, el steering sería un cuelgue) y responde 200 entregado / 409 si no hay turno. En
-  la GUI el compositor sigue escribiendo cuando Nova está ocupada: el placeholder cambia a
+  la GUI el compositor sigue escribiendo cuando Fathom está ocupada: el placeholder cambia a
   «escribe y Enter para dirigir este mismo turno», Enter dirige y **Escape solo detiene si la caja
   está vacía**, que antes era el gesto único. Las imágenes no dirigen (viajan en un turno nuevo).
   Dos detalles que se corrigieron al medirlos: el aviso «hay una aprobación pendiente en otra
-  conversación» se disparaba también cuando la pendiente **era** la de esta charla, así que Nova no
+  conversación» se disparaba también cuando la pendiente **era** la de esta charla, así que Fathom no
   se podía dirigir mientras esperaba un Sí/No (ahora la guardia compara la sesión, que es lo que el
   texto ya decía); y la burbuja del mensaje dirigido caía debajo del «Trabajando…», con lo que
   parecía un mensaje llegado después de la respuesta.
@@ -381,7 +381,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   contra el servidor), workspace, carpeta de sesiones, hooks, servidores LSP, MCP (comando en `PATH`,
   URL https o loopback) y espacio libre. Cada línea es `[ok]`, `[warn]` o `[fail]` con pista; un
   `fail` devuelve código 1 y `--doctor --json` / `GET /doctor` entregan el mismo informe a scripts.
-- **Reglas globales de usuario**: `~/.nova/AGENTS.md` (o `NOVA.md`) acompaña a las del proyecto
+- **Reglas globales de usuario**: `~/.nova/AGENTS.md` (o `FATHOM.md`) acompaña a las del proyecto
   con menor prioridad y un tope de 600 caracteres; el proyecto conserva la mayor parte del
   presupuesto y ambos archivos están enjaulados y neutralizados.
 - **Memoria jerárquica de proyecto**: las reglas de la raíz entran en el prompt de sistema; al leer
@@ -398,7 +398,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   800 a la raíz (1600 de presupuesto menos 400 reservados a `~/.nova` y 400 a las notas), así que el
   archivo llega entero al modelo y no recortado a mitad de frase. No copia el contenido de ningún
   archivo, no pisa un `AGENTS.md` que ya exista (lo dice con sus bytes y manda a `-f`), no escribe a
-  través de un enlace, avisa si convivía con `NOVA.md`/`CLAUDE.md`, y lo hace con temporal +
+  través de un enlace, avisa si convivía con `FATHOM.md`/`CLAUDE.md`, y lo hace con temporal +
   `os.replace`. Tras escribir, `Orchestrator.init_project` refresca el prompt: `/context` y el
   siguiente turno ya ven las reglas sin reiniciar la sesión. Cobertura: 53 pruebas en
   `tests/test_init_bootstrap.py` (dos de enlaces reales se saltan sin privilegios en Windows y se
@@ -511,7 +511,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   de evals y una batería de mutación: vaciar la cola hace fallar el flujo en cuatro afirmaciones
   y matar el recorte, el dedupe o el rescate rompe su test.
 - **Las lecturas de un lote comparten el I/O.** Codex y Qoder lanzan a la vez los
-  `tool_call` de lectura de una respuesta; Nova los corría de uno en uno. `_run_call`
+  `tool_call` de lectura de una respuesta; Fathom los corría de uno en uno. `_run_call`
   mide el lote con `_batch_length` y `_drain_parallel` ejecuta juntas sólo las lecturas
   puras del conjunto seguro (`read_file`, `list_directory`, `glob`, `search_text`,
   `calculate_math`, `load_skill`, `fetch_url`, `search_web`). `lsp` y `run_diagnostics`
@@ -543,7 +543,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
 - **Telemetría en pausa con la ventana oculta**: el sondeo de 4 s se detiene con
   `document.hidden` y se refresca al volver, sin gastar CPU en segundo plano.
 - **Un fallo de HTTPS se explica solo.** Codex y Qoder no sueltan un volcado de OpenSSL;
-  Nova tampoco. `core/security/tls.py` reconoce las frases reales de OpenSSL
+  Fathom tampoco. `core/security/tls.py` reconoce las frases reales de OpenSSL
   (`certificate has expired`, `unable to get local issuer certificate`, `self-signed`,
   `hostname mismatch`, `certificate verify failed`) caminando la cadena de causas —es
   lo único que queda visible cuando `requests` envuelve el `SSLError` dentro de un
@@ -557,7 +557,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   sistema frente a 136 con el `venv`). La promesa de seguridad es la parte dura y está
   cubierta por tests, no por buena voluntad: ningún aviso puede contener `CERT_NONE`,
   `verify_mode`, `check_hostname`, `insecure` ni `--no-verify`, los dos contextos que
-  Nova construye siguen con `check_hostname` activo y `verify_mode = CERT_REQUIRED`, y un
+  Fathom construye siguen con `check_hostname` activo y `verify_mode = CERT_REQUIRED`, y un
   test recorre el fuente de los cuatro módulos buscando `CERT_NONE`. `tests/test_tls_diagnostics.py`
   (36 tests) más una batería de 15 mutaciones byte a byte sobre los cinco archivos
   implicados: mueren las 15, y tres obligaron a escribir antes su test. Quitar la marca
@@ -625,7 +625,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   reintentaba HTTP 429 una única vez, y solo si el `Retry-After` cabía en 90 s. Todo lo demás
   era la muerte inmediata del turno: un `502` de Cloudflare, un `503` del plan gratuito o un
   `ConnectionReset` a media generación lanzaban `LLMUnavailable` al primer golpe, cuando el
-  proveedor estaba bien tres segundos después y Nova ya había ejecutado herramientas. Ahora
+  proveedor estaba bien tres segundos después y Fathom ya había ejecutado herramientas. Ahora
   `core/llm/api_client.py` distingue por clase: `TransientTransport` (subclase de
   `LLMUnavailable`, para que el bucle del orquestador siga capturándola igual) para timeouts y
   para los nombres de excepción de transporte que `requests` usa realmente, backoff 2 s → 4 s
@@ -633,7 +633,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   para que un corte de DNS no deje la GUI colgada minutos. Cada intento vuelve a pasar por el
   `throttle` de tokens por minuto, así que reintentar no es colarse el presupuesto. Si el
   proveedor dice `Retry-After`, manda su número por encima del backoff propio —en 5xx solo
-  cuando es razonable—, y si dice una barbaridad (600 s) Nova no se duerme: lo reporta. Lo
+  cuando es razonable—, y si dice una barbaridad (600 s) Fathom no se duerme: lo reporta. Lo
   contrario también es política: 400, 401, 403, 404 y un certificado roto **no** reciben un
   segundo intento, porque sería pagar latencia por el mismo mensaje, y el fallo final dice
   cuántos intentos se gastaron (`Tras 3 intentos`) salvo cuando se gastó uno, para no tocar el
@@ -658,7 +658,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   `llama-cpp-python` se queda en 0.3.36 —la última que existe en PyPI, comprobado con
   `pip index versions`— y esa versión no conoce la arquitectura; llama.cpp v0.9.0 sí. La
   compatibilidad real pasa por el `llama-server` local y el backend compatible con OpenAI que
-  Nova ya tenía, pero había un muro: `OpenAICompatibleClient` exigía clave **antes** de mirar la
+  Fathom ya tenía, pero había un muro: `OpenAICompatibleClient` exigía clave **antes** de mirar la
   URL, así que un servidor del propio equipo era imposible sin inventar un texto falso para
   `.env`. Ahora la base se resuelve primero, `127.0.0.1`/`localhost`/`::1` valen sin clave, no
   viaja `Authorization`, `--doctor` lo reporta como backend listo y la config local no se
@@ -675,7 +675,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   Groq, HuggingFace, Google y Anthropic vienen firmados por Google Trust Services y Amazon. Es
   inspección SSL del router sobre un dominio concreto, y la CA de inspección no está en ningún
   almacén local (`Root`, `CA` y `TrustedPeople`, comprobado en las dos ramas del registro). El
-  aviso de Nova mentía en esa máquina: mandaba instalar `certifi` cuando ya cargaba 136
+  aviso de Fathom mentía en esa máquina: mandaba instalar `certifi` cuando ya cargaba 136
   autoridades. Ahora la rama de «emisor» se escribe con lo que `trust_store()` mide de verdad, y
   dice dónde leer el firmante (el candado del navegador, «Emitido por») en vez de adivinarlo:
   nombrarlo uno mismo exige una conexión sin comprobar, y Python además borra el certificado
@@ -754,11 +754,11 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   que llega al `Orchestrator`. La batería de cuatro mutaciones está pendiente: el equipo está ocupado
   con los entrenamientos de él y una batería no se solapa con nada.
 - **Sobrescribir sin leer dejó de ser posible.** Claude Code y Codex se niegan a escribir un
-  archivo existente que el modelo no leyó en la conversación; Nova lo sobrescribía a ciegas aunque
+  archivo existente que el modelo no leyó en la conversación; Fathom lo sobrescribía a ciegas aunque
   su propio aviso de lectura cortada ya dijera «no reescribas el archivo sin haberlo leído
   completo». El registro de herramientas lleva ahora un conjunto de rutas por conversación: lo
   llenan la lectura completa (`offset` 0 y sin truncar), la edición que acertó el bloque y la
-  escritura que hizo el propio Nova; `write_file` sobre un existente con contenido rechaza la
+  escritura que hizo el propio Fathom; `write_file` sobre un existente con contenido rechaza la
   acción y devuelve el remedio. Un `.env` leído enmascarado no entra —el contenido jamás llegó al
   modelo, así que no puede reescribirlo— y el remedio que se le ofrece es `set_env_var`. Al
   rebobinar, `rewind_checkpoint` llama a `forget_reads` porque el disco volvió a un estado que el
@@ -773,7 +773,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
 - **El guardado es para `write_file`, no para `edit_file`, y es a propósito.** Claude Code exige
   la lectura antes de *ambas*, pero su Edit falla igual que el `apply_patch` de Codex si el
   bloque literal no está: no puede destruir a ciegas porque el objetivo tiene que casar palabra
-  por palabra. Nova copia esa frontera —el riesgo real de sobrescribir sin leer es el
+  por palabra. Fathom copia esa frontera —el riesgo real de sobrescribir sin leer es el
   reemplazo completo del archivo— y por eso `edit_file` sigue dejando escribir su bloque sin
   lectura previa, aunque sí anota el archivo como leído. Bajar la guardia al `edit_file` le
   costaría a los modelos pequeños un paso de lectura extra en la tarea que justamente van a
@@ -783,7 +783,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   `locale.getpreferredencoding()` del proceso que llama, así que un hook que imprime UTF-8 —el
   idioma del JSON de hooks— salía como `decisi?n firme` en esta máquina, y correr la suite con
   `-X utf8` rompía al revés al comando que imprime cp1252 (pasó de verdad: puso rojo
-  `test_pre_compact_context_reaches_the_stored_summary` sin que nadie tocara Nova). Ahora
+  `test_pre_compact_context_reaches_the_stored_summary` sin que nadie tocara Fathom). Ahora
   `_execute` trabaja en bytes: el stdin va en UTF-8 (y el hijo de Python recibe
   `PYTHONIOENCODING=utf-8` para que ese contrato se pueda leer), la salida se decodifica como
   UTF-8 estricto y sólo si esos bytes no son UTF-8 válido cae al codepage de la consola con
@@ -906,7 +906,7 @@ scratch, con `ventas.csv` sembrado con filas sucias a propósito y el backend `g
   camino absoluto: el callback solo debe juzgar `path`/`file`/`patch`/`command`. La segunda filtró al
   repo: `Orchestrator` construye el bucle con su propia referencia a `checkpoints` y `memory`, así que
   cambiar solo `orchestrator.checkpoints` deja la captura de snapshots y las unidades de memoria
-  escribiendo en `data/` de Nova. `evals/run_evals.py` ya apunta los cuatro (`orchestrator.*` y
+  escribiendo en `data/` de Fathom. `evals/run_evals.py` ya apunta los cuatro (`orchestrator.*` y
   `orchestrator.loop.*`); quien escriba un sondeo nuevo tiene que hacer lo mismo, y la limpieza quedó
   probada: 91 unidades de memoria y las tres sesiones de checkpoints de siempre, ninguna entrada con
   «ventas.csv» ni «top.txt». Lección general: un sondeo aisladado se comprueba listando el `data/`
@@ -914,7 +914,7 @@ scratch, con `ventas.csv` sembrado con filas sucias a propósito y el backend `g
 
 ## 5. Lo que NO se copia (y por qué)
 
-- **Nube y marketplaces**: Nova es local; cada proveedor añade claves y superficie.
+- **Nube y marketplaces**: Fathom es local; cada proveedor añade claves y superficie.
 - **Revisor automático por defecto**: en 4 GB duplica el tiempo por turno.
 - **Paralelismo masivo**: la RAM manda; una ejecución + pestañas libres es el techo
   honesto de esta máquina.

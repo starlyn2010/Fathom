@@ -1,5 +1,5 @@
 """
-Nova Modern Native Web-GUI Launcher (Zero-Electron / Ultralight WebView)
+Fathom Modern Native Web-GUI Launcher (Zero-Electron / Ultralight WebView)
 Features:
 - Stop Generation (Instant Token Abort)
 - Dynamic Auto-Adaptive Hardware Detection & Context Calculator
@@ -323,7 +323,7 @@ class NovaWebBridge:
                 requirement = entry.get("engine_requirement") or "una versión más reciente de llama.cpp"
                 hint = (
                     " Prueba LFM2.5 2.6B (formato lfm2), que tu motor ya carga, o saca este con"
-                    " el `llama-server` de llama.cpp: arráncalo con el GGUF y apunta Nova a"
+                    " el `llama-server` de llama.cpp: arráncalo con el GGUF y apunta Fathom a"
                     " http://127.0.0.1:8080/v1 con el backend openai-compatible, sin clave."
                     if arch.lower().startswith("lfm")
                     else " Descarga llama.cpp y usa su servidor local, o actualiza llama-cpp-python."
@@ -996,7 +996,7 @@ def launch_gui():
         os._exit(0)
 
     window = webview.create_window(
-        title="Nova AI v3.2 — Agente local con MCP y subagentes",
+        title="Fathom AI v3.2 — Agente local con MCP y subagentes",
         url=html_path,
         js_api=bridge,
         width=1160,

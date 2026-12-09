@@ -1,6 +1,6 @@
 # Política de permisos, credenciales y entorno
 
-Nova es un arnés local: el modelo propone, la política decide. Este documento
+Fathom es un arnés local: el modelo propone, la política decide. Este documento
 fija las reglas que el código aplica hoy y las compara con los arneses de
 frontera en los que se inspiró. Fuente de verdad: `core/security/policy.py`,
 `core/security/runner.py`, `core/mcp/client.py` y `core/tools/registry.py`.
@@ -91,7 +91,7 @@ policy:
   porque una línea añadida mencionara `api`.
 - **Gana la última regla que coincide**, igual que OpenCode; así una regla
   posterior puede revocar una anterior.
-- En `run_command` la regla se mide **pieza a pieza**: Nova trocea la línea por `&&`, `||`, `;`,
+- En `run_command` la regla se mide **pieza a pieza**: Fathom trocea la línea por `&&`, `||`, `;`,
   `|`, `&` y salto de línea (respetando comillas) y añade como pieza lo que ejecuta una
   sustitución (`$(...)`, contrabarras) y el payload de un envoltorio conocido (`/c`, `/k`, `-c`,
   `-Command`, `-e`). Un `allow` solo autoriza si **todas** las piezas están cubiertas por su
@@ -115,7 +115,7 @@ policy:
   `deny` exacto sobre la segunda ruta no disparaba. Lo mismo con el texto colgado de
   `*** End Patch`, que la política sí contaba y el ejecutor ignora (pedía permiso por un archivo
   que no se escribe). El diferencial se comprueba archivo por archivo en `tests/test_patch_parser_agreement.py`.
-- Límite honesto: un lanzador propio (`miapp "curl http://x"`) es un solo comando y Nova no puede
+- Límite honesto: un lanzador propio (`miapp "curl http://x"`) es un solo comando y Fathom no puede
   saber si lo de dentro se ejecuta; la regla `miapp *` lo autoriza. Para ese caso queda el `deny`
   ancho de arriba y los muros de rutas y de red. El argumento entre comillas de un comando normal
   (`git commit -m "a && b"`) **no** es pieza: no se ejecuta y no pide permiso extra.
@@ -132,7 +132,7 @@ policy:
 
 ### 2.2 Hooks de proyecto (opt-in)
 
-Con `agent.hooks: true`, Nova lee `.nova/hooks.json`:
+Con `agent.hooks: true`, Fathom lee `.nova/hooks.json`:
 
 ```json
 {
@@ -180,7 +180,7 @@ Con `agent.hooks: true`, Nova lee `.nova/hooks.json`:
   `exit 2` equivale a `deny`; `"decision": "block"` también.
 - **`deny` gana siempre** y funciona también en `autonomous`. `ask` fuerza
   aprobación humana aunque el modo sea autónomo. `allow` solo retira la objeción
-  del hook: **no** salta la política de Nova.
+  del hook: **no** salta la política de Fathom.
 - Si un `PreToolUse`, `UserPromptSubmit` o `PreCompact` falla, tarda demasiado o
   devuelve algo ilegible, la acción, el turno o la compactación se **bloquean**
   (fail-closed). Un `PostToolUse`, `Stop`, `SubagentStop`, `SessionStart`,
@@ -219,7 +219,7 @@ en Windows, `RLIMIT_AS` en POSIX.
 
 - El techo sale de `agent.command_memory_mb` y el perfil de hardware lo recorta (micro 768 MB …
   workstation 3072 MB). `0` = apagado, a conciencia: es una decisión del usuario, no un descuido.
-- Soltar la cárcel mata el árbol de procesos: cerrar Nova o matar un shell no deja huérfanos.
+- Soltar la cárcel mata el árbol de procesos: cerrar Fathom o matar un shell no deja huérfanos.
 - El mecanismo se reporta con la verdad: cada resultado lleva `jail` (`job object` / `rlimit` / vacío)
   y `--doctor` **mide** el aislamiento: lanza un hijo enjaulado que intenta pasarse del techo y,
   si lo consigue, el chequeo pasa a `warn` en vez de dar por bueno un tope que no aplica. Si el SO no lo permite, se avisa; nunca se
@@ -257,14 +257,14 @@ en Windows, `RLIMIT_AS` en POSIX.
 
 ### 2.5 Rutas con alias
 
-El modelo puede escribir `escritorio`, `documentos` o `descargas`. Nova los
+El modelo puede escribir `escritorio`, `documentos` o `descargas`. Fathom los
 resuelve contra el perfil real del usuario (incluido `OneDrive\Desktop`) antes de
 aplicar la cárcel. Los alias ingleses (`desktop`, `documents`…) solo se expanden
 si no existe una carpeta real con ese nombre en el workspace.
 
 ### 2.6 Checkpoints y deshacer
 
-Antes de cada `write_file`, `edit_file` o `apply_patch`, Nova copia los bytes originales a
+Antes de cada `write_file`, `edit_file` o `apply_patch`, Fathom copia los bytes originales a
 `data/checkpoints/<sesión>/<run>/` (máx. 512 KB por archivo, 8 MB por turno acumulado archivo a
 archivo, 12 turnos por sesión). Un parche se mide **archivo por archivo** con el mismo parser que la
 política y que el ejecutor (`parse_patch_summary`), así que un `Add` se borra al rebobinar, un
@@ -273,7 +273,7 @@ lo que el checkpoint copió tiene que ser el mismo set: `*** End Patch` corta ta
 va después no se aplica ni se copia. Nunca copia `.env`, claves privadas ni archivos fuera del
 workspace; si un archivo del turno es demasiado grande para copiarlo, el turno se lista sin
 diffstat en vez de fingir uno. Lo que toca un `run_command` no es rebobinable: solo se copia lo que
-Nova puede leer antes de ejecutar. "Deshacer turno" en la UI restaura los archivos y elimina los que
+Fathom puede leer antes de ejecutar. "Deshacer turno" en la UI restaura los archivos y elimina los que
 el turno creó; no depende de git ni de la nube. El diff de un turno (`--diff`, `/diff`, `POST /diff`
 y el botón **Cambios** del Historial) se calcula leyendo esas copias frente al archivo actual: tope
 de 12 archivos y 400 líneas por turno, texto redactado con las mismas reglas de secretos y sin
@@ -389,7 +389,7 @@ escribe corta—; no autoriza nada más: `cdn.example.com` sigue necesitando
 ### Certificados: se explican, nunca se relajan
 
 Cuando un HTTPS falla por certificados —proxy de empresa, antivirus que
-intercepta el tráfico, almacén de autoridades vacío, reloj descolocado— Nova
+intercepta el tráfico, almacén de autoridades vacío, reloj descolocado— Fathom
 traduce el texto de OpenSSL a una acción en español (`core/security/tls.py`) en
 los tres caminos de red: herramientas web, backends de nube y MCP sobre HTTP. La
 traducción recorre la cadena de causas porque `requests` suele dejar el
@@ -412,14 +412,14 @@ intérprete ve de verdad, con y sin `certifi`, porque un Python sin ninguna CA n
 puede comprobar ninguna conexión y el error resultante es indistinguible de un
 servidor caído. Los números de esta máquina son reales y distintos: 33
 certificados del almacén de Windows con el Python del sistema frente a 136 con
-`certifi` cargado en el `venv` de Nova.
+`certifi` cargado en el `venv` de Fathom.
 
 ## 6. Comparativa con arneses de frontera
 
 Resumen de comportamiento documentado a octubre de 2026. Cada arnés evoluciona;
 lo relevante es la forma de la decisión, no el literal.
 
-| Tema | Claude Code | Codex CLI | Gemini CLI | Qwen Code | OpenCode | Cursor CLI | **Nova** |
+| Tema | Claude Code | Codex CLI | Gemini CLI | Qwen Code | OpenCode | Cursor CLI | **Fathom** |
 |---|---|---|---|---|---|---|---|
 | Modelo de permiso | modos + reglas allow/ask/deny con precedencia | `sandbox_mode` (read-only / workspace-write / danger-full-access) | modos + sandbox por defecto con YOLO | modos + ajustes `advanced` | allow/ask/deny por patrón | tokens `Shell()`, `Read()`, `Write()`, `WebFetch()` | 3 modos + clasificación por capacidad |
 | `.env` al arrancar | **no** se autocargan | no se exporta al sandbox; política de entorno propia | **sí**, `.env` del proyecto y home | **sí**, `.qwen/.env` nunca excluido | no | no | **no** |
@@ -437,20 +437,20 @@ Lecciones adoptadas:
 - De **Codex**: su sandbox de SO (Seatbelt en macOS, bubblewrap en Linux/WSL2
   y un sandbox nativo de Windows en PowerShell) es lo que hace seguro
   `workspace-write` sin preguntas. `danger-full-access` corre sin
-  confinamiento, y eso es exactamente lo que hace Nova en `autonomous`. Nova
+  confinamiento, y eso es exactamente lo que hace Fathom en `autonomous`. Fathom
   no tiene sandbox de kernel en ningún SO, por eso lo declara en vez de
   prometerlo; `strict` y `balanced` compensan con aprobaciones. También separa
   "qué puede tocar" de "qué puede
   ver"; su allowlist de
-  entorno es la referencia, pero Nova invierte el defecto (allowlist en vez de
+  entorno es la referencia, pero Fathom invierte el defecto (allowlist en vez de
   lista de exclusión, porque `ignore_default_excludes` deja pasar
   `*_TOKEN`/`*_KEY` salvo configuración explícita).
 - De **Gemini/Qwen**: cargar `.env` es cómodo, pero mezcla configuración con
-  secretos en el proceso; Nova lo evita y ofrece `set_env_var` como vía
+  secretos en el proceso; Fathom lo evita y ofrece `set_env_var` como vía
   explícita.
-- De **OpenCode**: `.env` pide permiso y `.env.example` es libre; Nova añade
+- De **OpenCode**: `.env` pide permiso y `.env.example` es libre; Fathom añade
   el enmascarado de la salida.
-- De **Cursor**: patrones de escritura sobre `.env*` y claves, que Nova aplica
+- De **Cursor**: patrones de escritura sobre `.env*` y claves, que Fathom aplica
   como denegación dura solo para claves privadas.
 
 ## 7. Modelo de amenaza
@@ -473,7 +473,7 @@ No cubre (límites declarados):
   `balanced`.
 - **Modelo**: el techo de razonamiento es el GGUF; la política no lo mejora.
 - **Secretos en el propio workspace**: si el usuario guarda un token en
-  `notes.txt`, Nova no lo detecta. El RAG redacta patrones conocidos antes de
+  `notes.txt`, Fathom no lo detecta. El RAG redacta patrones conocidos antes de
   guardar y no indexa `.env` ni claves, pero un secreto con formato libre en un
   archivo de texto puede acabar en `data/memory.json` si el usuario lo indexa.
 - **Hooks del proyecto**: son comandos que el usuario habilita y corren con sus

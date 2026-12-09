@@ -9,7 +9,7 @@
   <rect x="2" y="2" width="876" height="236" rx="14" fill="none" stroke="url(#g)" stroke-width="2"/>
   <circle cx="72" cy="74" r="28" fill="none" stroke="url(#g)" stroke-width="3"/>
   <circle cx="72" cy="74" r="9" fill="#10b981"/>
-  <text x="124" y="88" font-family="ui-monospace, Consolas, monospace" font-size="48" font-weight="700" fill="#e6edf3">NOVA <tspan fill="#10b981">3.2</tspan></text>
+  <text x="124" y="88" font-family="ui-monospace, Consolas, monospace" font-size="48" font-weight="700" fill="#e6edf3">FATHOM <tspan fill="#10b981">3.2</tspan></text>
   <text x="124" y="124" font-family="ui-monospace, Consolas, monospace" font-size="18" fill="#8b949e">local-first AI agent harness · deny-by-default · MIT</text>
   <text x="48" y="176" font-family="ui-monospace, Consolas, monospace" font-size="16" fill="#8b949e">$ nova.py "auditiza esto, solo lectura" → <tspan fill="#10b981">success</tspan></text>
   <text x="48" y="208" font-family="ui-monospace, Consolas, monospace" font-size="16" fill="#8b949e">fuera del workspace → <tspan fill="#f85149">denied</tspan> · presupuestos: pasos · tokens · tiempo</text>

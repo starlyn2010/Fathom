@@ -1,5 +1,5 @@
 system:
-  name: Nova
+  name: Fathom
   version: 3.2.0
   profile: lite-4gb
 llm:

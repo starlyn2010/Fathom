@@ -1,4 +1,4 @@
-"""Nova CLI — same agent harness as the GUI, zero browser/WebView overhead.
+"""Fathom CLI — same agent harness as the GUI, zero browser/WebView overhead.
 
 Usage:
     python nova.py "lee a.txt y resume"
@@ -45,7 +45,7 @@ def deny_all(preview: str, tool: str, args: dict) -> bool:
 
 
 def pick_approver(args):
-    """Quién contesta a una aprobación según cómo se llamó a Nova."""
+    """Quién contesta a una aprobación según cómo se llamó a Fathom."""
     if getattr(args, "serve", False):
         # El cliente HTTP responde en /approve. Dejar `confirm` aquí bloquea el
         # hilo del servidor esperando una consola que no mira nadie, y sin
@@ -176,7 +176,7 @@ def render_shell_lines(report: dict) -> list[str]:
         return ["No hay comandos en segundo plano."]
     lines = [
         f"{vivos} de {int(report.get('maximos') or 4)} plazas en uso "
-        "(al cerrar Nova mueren con sus hijos):"
+        "(al cerrar Fathom mueren con sus hijos):"
     ]
     for item in rows:
         jaila = "en jaula" if item.get("jail") else "sin jaula"
@@ -215,7 +215,7 @@ def render(result: dict, show_steps: bool = True) -> None:
         # Un volcado enorme no es una respuesta: se enseña el principio y el final.
         text = text[:1500] + "\n...[recortado]...\n" + text[-1200:]
     if text:
-        print("\n" + cli_style.prompt("Nova> ", "green") + cli_style.markdown_lite(text) + "\n")
+        print("\n" + cli_style.prompt("Fathom> ", "green") + cli_style.markdown_lite(text) + "\n")
     if result.get("status") in {"error", "incomplete"}:
         print(
             cli_style.paint(
@@ -259,7 +259,7 @@ def repl_project_folder(orchestrator, argument: str) -> list[str]:
     """Show or move the project folder, in plain words for the terminal.
 
     A normal user starts a project by naming a folder, not by opening config.yaml:
-    Nova creates it when it is missing and moves the jail, the prompt, the hooks and
+    Fathom creates it when it is missing and moves the jail, the prompt, the hooks and
     the project commands there.
     """
     target = str(argument or "").strip()
@@ -456,7 +456,7 @@ def render_profile(data: dict) -> None:
 def main() -> int:
     from core.config import BACKEND_CHOICES
 
-    parser = argparse.ArgumentParser(description="Nova agent CLI")
+    parser = argparse.ArgumentParser(description="Fathom agent CLI")
     parser.add_argument("prompt", nargs="*", help="solicitud única; sin esto abre un REPL")
     parser.add_argument(
         "--carpeta",
@@ -814,7 +814,7 @@ def main() -> int:
         return render_json(result)
     if not quiet:
         print()
-        print(cli_style.paint("N O V A", "accent", bold=True) + cli_style.paint(f"  {orchestrator.version}", "muted"))
+        print(cli_style.paint("F A T H O M", "accent", bold=True) + cli_style.paint(f"  {orchestrator.version}", "muted"))
         print(cli_style.paint("local-first agent harness", "muted"))
         print(cli_style.paint("-" * 56, "muted"))
         print(f"  backend  {cli_style.paint(backend, 'green')}")
@@ -866,7 +866,7 @@ def main() -> int:
     repl_on_step = emit_step_json if args.events else print_step
     while True:
         try:
-            line = input(cli_style.prompt("Tu> ")).strip()
+            line = cli_style.read_input("Tu").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break

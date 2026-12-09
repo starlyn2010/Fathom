@@ -1,21 +1,21 @@
-![Nova](docs/banner.svg)
+![Fathom](docs/banner.svg)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Backends](https://img.shields.io/badge/backends-Groq%20%7C%20Gemini%20%7C%20GGUF%20local-ff6b00.svg)](#backends)
-[![Stars](https://img.shields.io/github/stars/starlyn2010/NOVA-AI?style=flat-square)](https://github.com/starlyn2010/NOVA-AI/stargazers)
+[![Stars](https://img.shields.io/github/stars/starlyn2010/Fathom?style=flat-square)](https://github.com/starlyn2010/Fathom/stargazers)
 
-**Nova** es un arnés de agentes de IA local-first: un bucle ReAct real (leer → actuar → observar → corregir) sobre modelos GGUF locales o APIs, con permisos deny-by-default, aprobaciones humanas y presupuestos duros de pasos, tokens y tiempo. Corre en una laptop de 4 GB.
+**Fathom** es un arnés de agentes de IA local-first: un bucle ReAct real (leer → actuar → observar → corregir) sobre modelos GGUF locales o APIs, con permisos deny-by-default, aprobaciones humanas y presupuestos duros de pasos, tokens y tiempo. Corre en una laptop de 4 GB.
 
-> **Estado honesto.** Nova no supera a Claude Code en capacidad de modelo. Lo que consigue es **paridad de arnés**: política determinista, HITL, presupuestos, errores tipados, MCP y evals bloqueantes en CI. Cuando el modelo falla, el arnés lo declara (`error`, `incomplete`, `unverified_claim`); nunca inventa una respuesta exitosa.
+> **Estado honesto.** Fathom no supera a Claude Code en capacidad de modelo. Lo que consigue es **paridad de arnés**: política determinista, HITL, presupuestos, errores tipados, MCP y evals bloqueantes en CI. Cuando el modelo falla, el arnés lo declara (`error`, `incomplete`, `unverified_claim`); nunca inventa una respuesta exitosa.
 
-![Nova en acción](docs/demo.gif)
+![Fathom en acción](docs/demo.gif)
 
 ## Empieza en 30 segundos
 
 ```bash
-git clone https://github.com/starlyn2010/NOVA-AI.git
-cd NOVA-AI
+git clone https://github.com/starlyn2010/Fathom.git
+cd Fathom
 setup_nova.bat
 ```
 
@@ -62,4 +62,4 @@ python nova.py --sessions         sesiones guardadas · --fork · --export
 
 ## Licencia
 
-MIT · © 2026 Antigravity (Nova Core) · ver [LICENSE](LICENSE) y [CITATION.cff](CITATION.cff)
+MIT · © 2026 Antigravity (Fathom Core) · ver [LICENSE](LICENSE) y [CITATION.cff](CITATION.cff)

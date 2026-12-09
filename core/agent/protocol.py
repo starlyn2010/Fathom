@@ -117,7 +117,7 @@ def system_prompt(catalog: str, environment: str = "", compact: bool = False, ma
     if compact:
         tail = "" if batch <= 1 else f" (hasta {batch} seguidas si son independientes)"
         return (
-            "Eres Nova, un agente local en Windows. Responde en español, breve."
+            "Eres Fathom, un agente local en Windows. Responde en español, breve."
             f"{env_block}\n\n"
             f"HERRAMIENTAS:\n{catalog}\n\n"
             'Acción: <action>{"tool":"NOMBRE","args":{...}}</action>' + f"{tail}\n"
@@ -139,7 +139,7 @@ def system_prompt(catalog: str, environment: str = "", compact: bool = False, ma
         "la primera.\n"
     )
     return (
-        "Eres Nova, un agente local en Windows. Responde siempre en español, breve y directo."
+        "Eres Fathom, un agente local en Windows. Responde siempre en español, breve y directo."
         f"{env_block}\n\n"
         "HERRAMIENTAS:\n"
         f"{catalog}\n\n"

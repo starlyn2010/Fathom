@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>Nova — Agente local</title>
+  <title>Fathom — Agente local</title>
   <script>
     try { document.documentElement.dataset.theme = localStorage.getItem('nova-theme') || 'light'; } catch (e) {}
   </script>
@@ -1006,7 +1006,7 @@
     <header class="topbar">
       <button class="brand" id="brand-btn" type="button" title="Ir al inicio">
         <span class="brand-mark"><span data-icon="sparkles" data-size="17"></span></span>
-        <span class="brand-name">Nova</span>
+        <span class="brand-name">Fathom</span>
         <span class="brand-tag">Local</span>
       </button>
       <div class="topbar-right">
@@ -1141,7 +1141,7 @@
             <div class="home">
               <div class="home-eyebrow"><span data-icon="sparkles" data-size="13"></span> Agente local</div>
               <h1>¿Qué quieres resolver hoy?</h1>
-              <p class="lede">Nova lee, escribe y ejecuta en este equipo. Tú decides qué puede tocar y cuándo, sin enviar tu código a la nube.</p>
+              <p class="lede">Fathom lee, escribe y ejecuta en este equipo. Tú decides qué puede tocar y cuándo, sin enviar tu código a la nube.</p>
 
               <div class="home-starters">
                 <button class="starter" type="button" data-prompt="Explora el proyecto actual y dame un resumen del estado, la estructura y los próximos pasos.">
@@ -1193,14 +1193,14 @@
             <div class="composer-box">
               <div class="suggestions" id="suggestions" hidden role="listbox" aria-label="Sugerencias para completar"></div>
               <div class="attach-tray" id="attach-tray" hidden aria-live="polite"></div>
-              <textarea id="prompt" rows="1" placeholder="Pide algo a Nova…  (/help lista comandos · @archivo adjunta contexto · # nota guarda memoria · Enter envía · Shift+Enter salto)" aria-label="Mensaje para Nova"></textarea>
+              <textarea id="prompt" rows="1" placeholder="Pide algo a Fathom…  (/help lista comandos · @archivo adjunta contexto · # nota guarda memoria · Enter envía · Shift+Enter salto)" aria-label="Mensaje para Fathom"></textarea>
               <div class="composer-bar">
                 <div class="composer-left">
                   <button class="pill" id="mode-pill" type="button" aria-haspopup="dialog" title="Cambiar modo de permisos">
                     <span id="mode-pill-icon"><span data-icon="scale" data-size="13"></span></span>
                     <span id="mode-pill-label">Equilibrado</span>
                   </button>
-                  <button class="pill" id="plan-pill" type="button" aria-pressed="false" title="Modo plan: Nova investiga y propone pasos sin tocar archivos">
+                  <button class="pill" id="plan-pill" type="button" aria-pressed="false" title="Modo plan: Fathom investiga y propone pasos sin tocar archivos">
                     <span data-icon="plan" data-size="13"></span>
                     <span id="plan-pill-label">Plan</span>
                   </button>
@@ -1243,8 +1243,8 @@
           <h2 class="panel-title">Sistema</h2>
           <dl class="kv">
             <div><dt>Modelo</dt><dd id="t-model">—</dd></div>
-            <div><dt>Nova app</dt><dd id="t-app-ram">—</dd></div>
-            <div><dt>Nova total</dt><dd id="t-nova-ram">—</dd></div>
+            <div><dt>Fathom app</dt><dd id="t-app-ram">—</dd></div>
+            <div><dt>Fathom total</dt><dd id="t-nova-ram">—</dd></div>
             <div><dt>RAM sistema</dt><dd id="t-sys-ram">—</dd></div>
             <div><dt>CPU</dt><dd id="t-cpu">—</dd></div>
           </dl>
@@ -1360,7 +1360,7 @@
             <div class="switch-row">
               <div class="switch-copy">
                 <span class="switch-name">Modo plan</span>
-                <span class="switch-desc">Solo investigación: Nova registra pasos y no escribe ni ejecuta.</span>
+                <span class="switch-desc">Solo investigación: Fathom registra pasos y no escribe ni ejecuta.</span>
               </div>
               <input class="switch" type="checkbox" id="opt-plan" role="switch" aria-label="Modo plan">
             </div>
@@ -1433,12 +1433,12 @@
         </button>
       </div>
       <div class="dialog-body">
-        <p class="note warn" id="file-note" hidden><span data-icon="lock" data-size="13"></span> Credenciales ocultas: Nova nunca muestra valores secretos en la interfaz.</p>
+        <p class="note warn" id="file-note" hidden><span data-icon="lock" data-size="13"></span> Credenciales ocultas: Fathom nunca muestra valores secretos en la interfaz.</p>
         <pre class="file-pre" id="file-content"></pre>
       </div>
       <div class="dialog-foot">
         <button class="btn btn-ghost" type="button" data-close>Cerrar</button>
-        <button class="btn btn-primary" type="button" id="file-ask">Preguntar a Nova</button>
+        <button class="btn btn-primary" type="button" id="file-ask">Preguntar a Fathom</button>
       </div>
     </div>
   </div>
@@ -1780,7 +1780,7 @@
 
     function conversationMarkdown() {
       return state.messages.map((message) => {
-        const who = message.role === "user" ? "Tú" : "Nova";
+        const who = message.role === "user" ? "Tú" : "Fathom";
         return "## " + who + "\n\n" + String(message.content || "").trim();
       }).join("\n\n---\n\n");
     }
@@ -1825,7 +1825,7 @@
     async function editFromMessage(index) {
       if (!api() || !state.sessionId) return;
       if (state.thinking) {
-        toast("Espera a que Nova termine antes de editar", "error");
+        toast("Espera a que Fathom termine antes de editar", "error");
         return;
       }
       if (!Number.isInteger(index) || index < 0 || index >= state.messages.length) return;
@@ -1878,7 +1878,7 @@
     async function compactConversation() {
       if (!api() || !state.sessionId) return;
       if (state.thinking) {
-        toast("Espera a que Nova termine antes de compactar", "error");
+        toast("Espera a que Fathom termine antes de compactar", "error");
         return;
       }
       if (!window.confirm("¿Compactar la conversación? Los turnos más viejos se reemplazan por un bloque de contexto; exporta antes si quieres conservarlos tal cual.")) return;
@@ -2431,7 +2431,7 @@
     async function rewindTo(runId, button) {
       if (!api() || !state.sessionId || !runId) return;
       if (state.thinking) {
-        toast("Espera a que Nova termine antes de rebobinar", "error");
+        toast("Espera a que Fathom termine antes de rebobinar", "error");
         return;
       }
       const scope = historyScope();
@@ -3029,7 +3029,7 @@
       showHome("Nueva tarea");
       loadSessions();
       loadMemories();
-      if (state.thinking) toast("Nova sigue trabajando en la otra conversación.");
+      if (state.thinking) toast("Fathom sigue trabajando en la otra conversación.");
       $("#prompt").focus();
     }
 
@@ -3120,7 +3120,7 @@
       const article = document.createElement("article");
       article.className = "msg assistant";
       article.innerHTML =
-        '<div class="msg-head"><span class="msg-author">Nova</span>' + tags.join("") +
+        '<div class="msg-head"><span class="msg-author">Fathom</span>' + tags.join("") +
         '<button class="mini-btn copy-btn" type="button" title="Copiar respuesta" aria-label="Copiar respuesta">' + ic("copy", 15) + "</button></div>" +
         thinkingHtml(opts.thinking, opts.duration) +
         stepsHtml(opts.steps) +
@@ -3170,9 +3170,9 @@
       const input = $("#prompt");
       if (!normalPlaceholder) normalPlaceholder = input.getAttribute("placeholder") || "";
       input.setAttribute("placeholder", busy
-        ? "Nova está trabajando · escribe y Enter para dirigir este mismo turno"
+        ? "Fathom está trabajando · escribe y Enter para dirigir este mismo turno"
         : normalPlaceholder);
-      announce(busy ? "Nova está trabajando" : "Nova está lista");
+      announce(busy ? "Fathom está trabajando" : "Fathom está lista");
     }
 
     function updateSend() {
@@ -3215,7 +3215,7 @@
 
     async function pickImages() {
       if (state.thinking) {
-        toast("Espera a que Nova termine o detén la ejecución.");
+        toast("Espera a que Fathom termine o detén la ejecución.");
         return;
       }
       if (!api() || typeof api().pick_images !== "function") {
@@ -3246,7 +3246,7 @@
       const paths = Array.isArray(result.paths) ? result.paths : [];
       const errors = Array.isArray(result.errors) ? result.errors : [];
       if (state.thinking) {
-        toast("Espera a que Nova termine o detén la ejecución.");
+        toast("Espera a que Fathom termine o detén la ejecución.");
         return;
       }
       let added = 0;
@@ -3469,7 +3469,7 @@
     }
 
     function quickPrompt(text) {
-      if (state.thinking) { toast("Espera a que Nova termine o detén la ejecución."); return; }
+      if (state.thinking) { toast("Espera a que Fathom termine o detén la ejecución."); return; }
       $("#prompt").value = text;
       autoGrow();
       sendMessage();
@@ -3550,7 +3550,7 @@
           renderAttachments();
         }
         appendSystem("No se pudo completar la solicitud.", error && error.message ? error.message : String(error));
-        toast("Error de conexión con Nova", "error");
+        toast("Error de conexión con Fathom", "error");
       } finally {
         if (generation === state.generation) {
           setBusy(false);
@@ -3563,12 +3563,12 @@
     // arnés y la lee entre pasos, en este mismo turno.
     async function steerTurn(text) {
       if (!api() || typeof api().steer_response !== "function") {
-        toast("Espera a que Nova termine o detén la ejecución.");
+        toast("Espera a que Fathom termine o detén la ejecución.");
         return;
       }
       const run = state.activeRun;
       if (!run || run.sessionId !== state.sessionId) {
-        toast('Nova trabaja en "' + (run ? run.title : "otra conversación") + '"; ábrela para dirigirla.');
+        toast('Fathom trabaja en "' + (run ? run.title : "otra conversación") + '"; ábrela para dirigirla.');
         return;
       }
       let result = null;
@@ -3591,7 +3591,7 @@
         // mensaje llegó después de la respuesta.
         const pill = document.querySelector(".msg.pending");
         if (pill) $("#stream").appendChild(pill);
-        toast("Mensaje pasado a Nova; lo leerá en cuanto pueda.", "success");
+        toast("Mensaje pasado a Fathom; lo leerá en cuanto pueda.", "success");
       } else if (estado === "idle") {
         toast("El turno ya terminó; mándalo como mensaje normal.");
       } else {
@@ -3608,7 +3608,7 @@
       document.querySelectorAll(".msg.pending").forEach((el) => el.remove());
       setBusy(false);
       if (!run || run.sessionId === state.sessionId) {
-        appendSystem("Turno cancelado.", "Nova dejó de ejecutar el turno y no correrá la siguiente acción.");
+        appendSystem("Turno cancelado.", "Fathom dejó de ejecutar el turno y no correrá la siguiente acción.");
       } else {
         toast('Turno cancelado en "' + run.title + '"');
       }
@@ -3619,7 +3619,7 @@
       const run = state.activeRun;
       const activeSession = !run || run.sessionId === state.sessionId;
       if (!result || typeof result !== "object") {
-        appendSystem("Nova no devolvió una respuesta válida.");
+        appendSystem("Fathom no devolvió una respuesta válida.");
         state.activeRun = null;
         return;
       }
@@ -3726,7 +3726,7 @@
         : secret
         ? "Esta acción toca credenciales. La aprobación vale solo para esta vez."
         : mode === "strict"
-          ? "Modo estricto: Nova pedirá permiso en cada acción."
+          ? "Modo estricto: Fathom pedirá permiso en cada acción."
           : rememberable
             ? "Puedes recordar este permiso durante 10 minutos."
             : "La aprobación vale solo para esta vez.";
@@ -3734,10 +3734,10 @@
       const card = document.createElement("article");
       card.className = "approval";
       card.setAttribute("role", "group");
-      card.setAttribute("aria-label", "Solicitud de permiso de Nova");
+      card.setAttribute("aria-label", "Solicitud de permiso de Fathom");
       card.innerHTML =
         '<div class="approval-head"><span class="approval-icon">' + ic(secret ? "lock" : outside ? "folder" : "shield", 18) + "</span>" +
-        '<div><div class="approval-title">Nova necesita tu permiso</div>' +
+        '<div><div class="approval-title">Fathom necesita tu permiso</div>' +
         '<div class="approval-sub">' + esc(approval.tool || "Herramienta") +
         (capability ? " · " + esc(capability) : "") +
         (outside ? " · fuera del workspace" : "") + "</div></div></div>" +
@@ -3762,7 +3762,7 @@
         actions.dataset.done = "1";
         settleApproval(card, approval, button.dataset.act);
       });
-      announce("Nova solicita permiso para " + (approval.tool || "una acción"));
+      announce("Fathom solicita permiso para " + (approval.tool || "una acción"));
     }
 
     async function settleApproval(card, approval, act) {
@@ -3786,7 +3786,7 @@
         if (generation !== state.generation) return;
         const statusEl = actions.querySelector(".approval-state");
         if (statusEl) {
-          if (!approved) statusEl.textContent = "Rechazado. Nova no ejecutó la acción.";
+          if (!approved) statusEl.textContent = "Rechazado. Fathom no ejecutó la acción.";
           else if (result && result.status === "success") statusEl.textContent = "Aprobado y ejecutado.";
           else statusEl.textContent = "Aprobado; la ejecución terminó sin éxito.";
         }
@@ -3842,12 +3842,12 @@
         }
         host.innerHTML = usable.slice(0, 5).map((memory) => {
           const text = String(memory);
-          const pair = text.match(/^User:\s*([\s\S]*?)\s*\|\s*Nova:\s*([\s\S]*)$/);
+          const pair = text.match(/^User:\s*([\s\S]*?)\s*\|\s*Fathom:\s*([\s\S]*)$/);
           if (pair) {
             return '<div class="memory pair">' +
               '<span class="memory-line"><span class="memory-role">Tú</span>' +
               '<span class="memory-text">' + esc(truncate(pair[1], 90)) + "</span></span>" +
-              '<span class="memory-line"><span class="memory-role">Nova</span>' +
+              '<span class="memory-line"><span class="memory-role">Fathom</span>' +
               '<span class="memory-text">' + esc(truncate(pair[2], 140)) + "</span></span>" +
               "</div>";
           }
@@ -3985,7 +3985,7 @@
       const requirement = model.engine_requirement || "una versión más nueva de llama.cpp";
       const salida = String(model.architecture || "").toLowerCase().startsWith("lfm")
         ? " Se saca igual en tu equipo: arranca el llama-server de llama.cpp con este GGUF y " +
-          "apunta Nova a http://127.0.0.1:8080/v1 con el backend openai-compatible, sin clave."
+          "apunta Fathom a http://127.0.0.1:8080/v1 con el backend openai-compatible, sin clave."
         : " Descarga llama.cpp y usa su servidor local, o actualiza llama-cpp-python.";
       return (model.name || model.id || "Este modelo") + " requiere " + requirement +
         "; tu motor no reconoce esa arquitectura." + salida;

@@ -24,7 +24,7 @@ except ImportError:
     HAS_TKINTERWEB = False
 
 # ─────────────────────────────────────────────────────────────────
-#  Nova UI v3.2.0 — Production Interface
+#  Fathom UI v3.2.0 — Production Interface
 # ─────────────────────────────────────────────────────────────────
 
 class NovaUI:
@@ -32,7 +32,7 @@ class NovaUI:
 
     def __init__(self, root):
         self.root = root
-        self.root.title(f"Nova v{self.VERSION} — AI Assistant")
+        self.root.title(f"Fathom v{self.VERSION} — AI Assistant")
         self.root.geometry("1200x780")
         self.root.minsize(900, 600)
 
@@ -93,7 +93,7 @@ class NovaUI:
 
         # Logo
         tk.Label(
-            header, text="🛰️ Nova", font=("Segoe UI", 14, "bold"),
+            header, text="🛰️ Fathom", font=("Segoe UI", 14, "bold"),
             bg=self.colors["bg_secondary"], fg=self.colors["accent"],
         ).pack(side=tk.LEFT, padx=15)
 
@@ -243,7 +243,7 @@ class NovaUI:
         bar.pack_propagate(False)
 
         self.status_label = tk.Label(
-            bar, text="Iniciando Nova...", bg=self.colors["bg_secondary"],
+            bar, text="Iniciando Fathom...", bg=self.colors["bg_secondary"],
             fg=self.colors["fg_dim"], font=("Segoe UI", 8),
         )
         self.status_label.pack(side=tk.LEFT, padx=10)
@@ -260,8 +260,8 @@ class NovaUI:
     def _init_nova(self):
         try:
             self.orchestrator = Orchestrator(approval_callback=self._request_approval)
-            self._update_status(f"Nova v{self.VERSION} lista — backend {self.orchestrator.gateway.backend}")
-            self._append_system("Nova conectada y lista. Escribe tu mensaje o usa 🎙️ para hablar.")
+            self._update_status(f"Fathom v{self.VERSION} lista — backend {self.orchestrator.gateway.backend}")
+            self._append_system("Fathom conectada y lista. Escribe tu mensaje o usa 🎙️ para hablar.")
             # Don't load old history on fresh start
         except Exception as e:
             self._update_status("Error fatal")
@@ -277,7 +277,7 @@ class NovaUI:
             try:
                 self._append_system(f"🔐 Aprobación requerida para {tool}")
                 answer["ok"] = messagebox.askyesno(
-                    "Nova — Aprobación requerida",
+                    "Fathom — Aprobación requerida",
                     f"Herramienta: {tool}\n\n{preview[:900]}\n\n¿Autorizar esta acción?",
                     parent=self.root,
                 )
@@ -415,7 +415,7 @@ class NovaUI:
                 import time
                 time.sleep(15)
                 if self.orchestrator and self.status_label.cget("text") == "Generando respuesta...":
-                    self._update_status("🛰️ Nova está procesando con carga alta, un momento...")
+                    self._update_status("🛰️ Fathom está procesando con carga alta, un momento...")
             
             threading.Thread(target=slow_notice, daemon=True).start()
             
@@ -474,7 +474,7 @@ class NovaUI:
 
         ts = datetime.datetime.now().strftime("%H:%M")
         self.chat_area.insert(tk.END, f"\n  {ts}  ", "timestamp")
-        self.chat_area.insert(tk.END, "Nova\n", "nova_name")
+        self.chat_area.insert(tk.END, "Fathom\n", "nova_name")
 
         if display_text:
             self.chat_area.insert(tk.END, f"  {display_text}\n", "nova_text")
@@ -590,12 +590,12 @@ class NovaUI:
     # ═══════════════════════════════════════════════════════════════
     def _show_connectors(self):
         win = tk.Toplevel(self.root)
-        win.title("🔌 Estado de Conectores — Nova v2.8.0")
+        win.title("🔌 Estado de Conectores — Fathom v2.8.0")
         win.geometry("500x600")
         win.configure(bg=self.colors["bg"])
 
         tk.Label(
-            win, text="Conectores de Nova", bg=self.colors["bg"],
+            win, text="Conectores de Fathom", bg=self.colors["bg"],
             fg=self.colors["accent"], font=("Segoe UI", 14, "bold"),
         ).pack(pady=15)
 

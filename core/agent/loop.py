@@ -688,7 +688,7 @@ class AgentLoop:
             content = " ".join(raw.split())
             if not content:
                 continue
-            who = "NOVA" if str(message.get("role") or "").lower() in {"assistant", "nova"} else "DATO"
+            who = "FATHOM" if str(message.get("role") or "").lower() in {"assistant", "nova"} else "DATO"
             rows.append(
                 f"- {who}: {content[: self.AUTOCOMPACT_LINE_CHARS]}"
                 + ("…" if len(content) > self.AUTOCOMPACT_LINE_CHARS else "")
@@ -2265,7 +2265,7 @@ class AgentLoop:
         if self.memory is not None and stop_reason == "final":
             try:
                 self.memory.store(
-                    content=f"User: {state.user_input[:240]} | Nova: {(text or '')[:240]}",
+                    content=f"User: {state.user_input[:240]} | Fathom: {(text or '')[:240]}",
                     source="conversation",
                     metadata={"trace_id": state.trace_id, "session": state.session_id},
                 )
@@ -2308,7 +2308,7 @@ class AgentLoop:
             if "workspace" in state.last_policy_denial:
                 text += (
                     " Solo trabajo dentro de la carpeta del proyecto; para operar en otra "
-                    "carpeta usa --carpeta RUTA al lanzar Nova, o /proyecto RUTA en la REPL, "
+                    "carpeta usa --carpeta RUTA al lanzar Fathom, o /proyecto RUTA en la REPL, "
                     "sin tocar config.yaml."
                 )
             return text
