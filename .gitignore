@@ -34,3 +34,5 @@ data/*.json.lock
 logs/*.jsonl
 logs/*.jsonl.1
 evals/last_report.json
+
+docs/promotion/   # borradores de promocion: locales, no publicos
