@@ -105,7 +105,7 @@ def step_line(step: dict) -> str:
     tool = str(step.get("tool") or "?")
     status = str(step.get("status") or "")
     ms = step.get("duration_ms")
-    timing = f" ({float(ms):.0f}ms)" if isinstance(ms, (int, float)) and ms else ""
+    timing = f" ({float(ms):.0f}ms)" if isinstance(ms, (int, float)) else ""
     mark = "ok" if status in {"success", "ok"} else (status or "?")
     color = "green" if status in {"success", "ok"} else ("muted" if status == "denied" else "red")
     return f"  - {tool}: {paint(mark, color)}{paint(timing, 'muted')}"

@@ -60,6 +60,26 @@ python nova.py --sessions         sesiones guardadas · --fork · --export
 
 `core/` (agente, memoria, seguridad, MCP, contexto…) · `ui/` (GUI de escritorio) · `connectors/` · `tests/` · `evals/`. El detalle técnico está en [docs/AUDIT_HARNESS.md](docs/AUDIT_HARNESS.md) y [docs/POLICY.md](docs/POLICY.md); el README completo de la versión 3.2 quedó archivado en [docs/ARCHIVE-README-3.2.md](docs/ARCHIVE-README-3.2.md).
 
+## Referencia rápida
+
+**CLI** (`python nova.py ...`):
+
+```
+--api-model --backend --carpeta --checkpoints --compact --context --diff --doctor --events --export --fork --host --image --init --init-force --json --matar-shell --no-color --nota-global --port --recordar --rewind --rewind-scope --serve --session --sessions --shells --title --token --undo
+```
+
+`--init` mide la carpeta y escribe `AGENTS.md` con lo que hay de verdad (`--init-force` lo regenera).
+
+### Comandos de la REPL
+
+`/ayuda` · `/bifurcar` · `/cargar` · `/carpeta` · `/checkpoints` · `/comandos` · `/compact` · `/context` · `/contexto` · `/deshacer` · `/diff` · `/exit` · `/export` · `/exportar` · `/help` · `/imagen` · `/iniciar` · `/init` · `/nueva` · `/parar` · `/perfil` · `/proyecto` · `/quit` · `/recordar` · `/rewind` · `/salir` · `/sesion` · `/sesiones` · `/sessions` · `/shells` · `/undo`
+
+### API local (`--serve`)
+
+`/abort` · `/approve` · `/chat` · `/checkpoints` · `/commands` · `/diff` · `/doctor` · `/health` · `/init` · `/memory` · `/profile` · `/shells` · `/shells/kill` · `/steer` · `/undo`
+
+**MCP**: cada llamada exige aprobación humana; los prompts del servidor se usan como /mcp__<servidor>__<prompt>.
+
 ## Licencia
 
 MIT · © 2026 Antigravity (Fathom Core) · ver [LICENSE](LICENSE) y [CITATION.cff](CITATION.cff)

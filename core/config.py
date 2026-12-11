@@ -196,6 +196,7 @@ class Settings:
     base_path: str
     llm: LLMSettings = field(default_factory=LLMSettings)
     limits: AgentLimits = field(default_factory=AgentLimits)
+    explicit_agent_keys: Tuple[str, ...] = ()
     policy: PolicySettings = field(default_factory=PolicySettings)
     hardware: HardwareSettings = field(default_factory=HardwareSettings)
     mcp: MCPSettings = field(default_factory=MCPSettings)
@@ -448,6 +449,11 @@ def load_settings(base_path: str | None = None, config_path: str = "config.yaml"
             )
 
     return Settings(
+        explicit_agent_keys=tuple(
+            key
+            for key in ("max_steps", "max_tool_calls", "max_wall_seconds", "max_total_tokens")
+            if key in agent_raw
+        ),
         base_path=base,
         llm=llm,
         limits=limits,

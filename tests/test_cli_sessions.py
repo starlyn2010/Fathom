@@ -128,7 +128,7 @@ def test_render_can_skip_steps_already_streamed(capsys):
     nova.render(result, show_steps=False)
     streamed = capsys.readouterr().out
     assert "read_file" not in streamed
-    assert "Nova> Hola" in streamed
+    assert "Fathom> Hola" in streamed
 
     nova.render(result)
     assert "read_file" in capsys.readouterr().out

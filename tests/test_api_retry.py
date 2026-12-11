@@ -140,9 +140,9 @@ def test_tres_503_se_guidan_pero_el_mensaje_cuenta_los_intentos(http):
 
     mensaje = str(excinfo.value)
     assert "HTTP 503" in mensaje
-    assert "3 intentos" in mensaje
+    assert "4 intentos" in mensaje
     assert len(fake.calls) == api_client.MAX_ATTEMPTS
-    assert sueno == [2.0, 4.0]
+    assert sueno == [2.0, 4.0, 8.0]
 
 
 def test_un_corte_de_conexion_tambien_se_reintenta(http):
@@ -155,7 +155,7 @@ def test_un_corte_de_conexion_tambien_se_reintenta(http):
     mensaje = str(excinfo.value)
     assert "No se pudo conectar con Groq" in mensaje
     assert "104" in mensaje
-    assert "Tras 3 intentos" in mensaje
+    assert "Tras 4 intentos" in mensaje
     assert len(fake.calls) == api_client.MAX_ATTEMPTS
 
 
@@ -166,7 +166,7 @@ def test_un_timeout_reintenta(http):
         _petición(_groq(), timeout=7)
 
     assert "no respondió en 7s" in str(excinfo.value)
-    assert "Tras 3 intentos" in str(excinfo.value)
+    assert "Tras 4 intentos" in str(excinfo.value)
     assert len(fake.calls) == api_client.MAX_ATTEMPTS
 
 

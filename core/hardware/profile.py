@@ -531,17 +531,28 @@ def apply_to_settings(settings: Settings, hardware: Dict[str, Any], switch_model
         n_batch=int(profile["n_batch"]),
         n_gpu_layers=int(profile["n_gpu_layers"]),
     )
-    # El perfil es el SUELO de seguridad del hardware, no un techo: lo que el
-    # usuario configura puede subir el presupuesto, nunca bajarlo por debajo.
+    # El perfil calibra el hardware, pero lo que el usuario escribe en
+    # config.yaml manda: lo explícito gana y el resto sigue al perfil.
+    explicit = set(getattr(settings, "explicit_agent_keys", ()) or ())
     limits = replace(
         settings.limits,
-        max_steps=max(int(settings.limits.max_steps), int(profile["max_steps"])),
-        max_tool_calls=max(int(settings.limits.max_tool_calls), int(profile["max_tool_calls"])),
-        max_wall_seconds=max(
-            float(settings.limits.max_wall_seconds), float(profile["max_wall_seconds"])
+        max_steps=int(
+            settings.limits.max_steps if "max_steps" in explicit else profile["max_steps"]
         ),
-        max_total_tokens=max(
-            int(settings.limits.max_total_tokens), int(profile["max_total_tokens"])
+        max_tool_calls=int(
+            settings.limits.max_tool_calls
+            if "max_tool_calls" in explicit
+            else profile["max_tool_calls"]
+        ),
+        max_wall_seconds=float(
+            settings.limits.max_wall_seconds
+            if "max_wall_seconds" in explicit
+            else profile["max_wall_seconds"]
+        ),
+        max_total_tokens=int(
+            settings.limits.max_total_tokens
+            if "max_total_tokens" in explicit
+            else profile["max_total_tokens"]
         ),
         max_observation_chars=int(profile["max_observation_chars"]),
     )
