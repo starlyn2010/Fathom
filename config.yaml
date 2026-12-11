@@ -21,7 +21,8 @@ llm:
   api:
     provider: groq
     model: qwen/qwen3.8-27b
-    max_tokens: 4096          # salida por respuesta (antes 1024: cortaba las webs enteras)            # gemini | groq | openai (vacío = deriva del backend)
+    max_tokens: 4096          # salida por respuesta (antes 1024: cortaba las webs enteras)
+    max_tokens_per_minute: 8000   # ritmo del plan gratuito de Groq: espera antes en vez de comerse un 429            # gemini | groq | openai (vacío = deriva del backend)
   #   model: gemini-2.5-flash     # vacío = modelo del proveedor (openai lo exige)
   #   # base_url: https://api.deepseek.com/v1   # cualquier /chat/completions
   #   # key_env: NOVA_DEEPSEEK_API_KEY          # por defecto NOVA_OPENAI_API_KEY
@@ -32,8 +33,8 @@ llm:
   #   context_window: 16384
 
 agent:
-  max_steps: 6
-  max_tool_calls: 8
+  max_steps: 12
+  max_tool_calls: 24
   max_wall_seconds: 900
   # Tiempo dinamico: prorroga mientras haya progreso reciente.
   wall_clock_extensions: 3
@@ -41,7 +42,7 @@ agent:
   stall_seconds: 240
   # Ventana que cuenta como 'progress reciente' para prorrogar.
   progress_window_seconds: 120
-  max_total_tokens: 6000
+  max_total_tokens: 60000
   tool_timeout_sec: 30
   max_observation_chars: 2400
   repeat_action_limit: 2

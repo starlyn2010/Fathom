@@ -212,11 +212,11 @@ IMAGE_TOKEN_ESTIMATE = 1024
 
 # Reintento transitorio, al estilo de Codex y Claude Code: pocos intentos, espera corta y
 # siempre con tope de tiempo, porque el turno sigue esperando mientras Nova duerme.
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 4
 BACKOFF_BASE = 2.0
 BACKOFF_CAP = 20.0
 MAX_RETRY_AFTER_SECONDS = 90.0
-RETRY_BUDGET_SECONDS = 60.0
+RETRY_BUDGET_SECONDS = 150.0
 TRANSIENT_STATUS = frozenset({500, 502, 503, 504, 520, 521, 522, 524, 529})
 # Nombres que `requests` pone en sus excepciones de transporte. Lo que no está aquí es un
 # error de configuración (URL inválida, clave mal formada) y no gana un segundo intento.

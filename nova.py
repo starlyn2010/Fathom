@@ -30,7 +30,7 @@ def confirm(preview: str, tool: str, args: dict) -> bool:
     _ = args
     print(cli_style.paint("\n  " + "=" * 58, "yellow"))
     print(cli_style.paint(f"  [!] Aprobacion requerida: {tool}", "yellow", bold=True))
-    print(cli_style.paint(f"  {preview[:900]}", "muted"))
+    print(cli_style.paint(f"  {preview[:900]}", "muted"), flush=True)
     print(cli_style.paint("  " + "=" * 58, "yellow"))
     try:
         answer = input(cli_style.paint("  ¿Autorizar? [s/N] ", "yellow")).strip().lower()

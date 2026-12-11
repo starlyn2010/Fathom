@@ -531,12 +531,18 @@ def apply_to_settings(settings: Settings, hardware: Dict[str, Any], switch_model
         n_batch=int(profile["n_batch"]),
         n_gpu_layers=int(profile["n_gpu_layers"]),
     )
+    # El perfil es el SUELO de seguridad del hardware, no un techo: lo que el
+    # usuario configura puede subir el presupuesto, nunca bajarlo por debajo.
     limits = replace(
         settings.limits,
-        max_steps=int(profile["max_steps"]),
-        max_tool_calls=int(profile["max_tool_calls"]),
-        max_wall_seconds=float(profile["max_wall_seconds"]),
-        max_total_tokens=int(profile["max_total_tokens"]),
+        max_steps=max(int(settings.limits.max_steps), int(profile["max_steps"])),
+        max_tool_calls=max(int(settings.limits.max_tool_calls), int(profile["max_tool_calls"])),
+        max_wall_seconds=max(
+            float(settings.limits.max_wall_seconds), float(profile["max_wall_seconds"])
+        ),
+        max_total_tokens=max(
+            int(settings.limits.max_total_tokens), int(profile["max_total_tokens"])
+        ),
         max_observation_chars=int(profile["max_observation_chars"]),
     )
     updates: Dict[str, Any] = {
