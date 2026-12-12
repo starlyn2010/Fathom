@@ -56,14 +56,49 @@ def pick_approver(args):
     return confirm
 
 
-def run_with_steer(orchestrator, line, session_id, on_step, images, cancel):
-    """Ejecuta el turno sin cerrar la entrada: Enter manda al vuelo, Esc interrumpe.
+_live: dict = {}
 
-    Es el mismo canal que usa la GUI (steer_active/abort_active): lo que escribes
-    entra en el turno en curso en vez de esperar a que termine.
-    """
+
+def _pt_session(orchestrator):
+    """Sesion de entrada con historial y estilos (prompt_toolkit), o None."""
+    try:
+        from prompt_toolkit import PromptSession
+        from prompt_toolkit.history import FileHistory
+        from prompt_toolkit.styles import Style
+    except ImportError:
+        return None
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        return None
+    history_dir = os.path.join(orchestrator.base_path, ".fathom")
+    try:
+        os.makedirs(history_dir, exist_ok=True)
+    except OSError:
+        return None
+    style = Style.from_dict({"prompt": "#9d2f22 bold", "toolbar": "#6f6a5f"})
+    return PromptSession(
+        history=FileHistory(os.path.join(history_dir, "cli_history")), style=style
+    )
+
+
+def _session(orchestrator):
+    if "session" not in _live:
+        _live["session"] = _pt_session(orchestrator) or False
+    return _live["session"] or None
+
+
+def read_task(orchestrator) -> str:
+    """Una linea del usuario: caja fija abajo si hay terminal real, si no la simple."""
+    session = _session(orchestrator)
+    if session is None:
+        return cli_style.read_input("Tu")
+    from prompt_toolkit.formatted_text import HTML
+
+    return session.prompt(HTML("<prompt>Tu</prompt> > "))
+
+
+def run_with_steer(orchestrator, line, session_id, on_step, images, cancel):
+    """Ejecuta el turno dejando la entrada viva: Enter guia al agente, Esc interrumpe."""
     import threading
-    import time
 
     box: dict = {}
 
@@ -82,50 +117,65 @@ def run_with_steer(orchestrator, line, session_id, on_step, images, cancel):
 
     worker = threading.Thread(target=work, daemon=True)
     worker.start()
-    if os.name == "nt" and sys.stdin.isatty():
-        import msvcrt
+    session = _session(orchestrator)
+    if session is None:
+        worker.join()
+        if "error" in box:
+            raise box["error"]
+        return box.get("result")
+    from prompt_toolkit.formatted_text import HTML
+    from prompt_toolkit.key_binding import KeyBindings
+    from prompt_toolkit.patch_stdout import patch_stdout
 
-        print(
-            cli_style.paint(
-                "  [escribe para guiar al agente - Enter envia - Esc interrumpe]", "muted"
-            ),
-            flush=True,
-        )
-        buffer = ""
+    state = {"abort": False}
+    keys = KeyBindings()
+
+    @keys.add("escape")
+    def _(event):
+        state["abort"] = True
+        orchestrator.abort_active()
+        cancel.set()
+        event.app.exit(result=None)
+
+    @keys.add("c-c")
+    def _(event):
+        state["abort"] = True
+        orchestrator.abort_active()
+        cancel.set()
+        event.app.exit(exception=KeyboardInterrupt)
+
+    def wake():
+        worker.join()
         try:
+            session.app.exit(result=None)
+        except Exception:
+            pass
+
+    threading.Thread(target=wake, daemon=True).start()
+    toolbar = HTML(
+        "<toolbar>agente trabajando - Enter envia al vuelo - Esc interrumpe</toolbar>"
+    )
+    try:
+        with patch_stdout(raw=True):
             while worker.is_alive():
-                if not msvcrt.kbhit():
-                    time.sleep(0.05)
-                    continue
-                ch = msvcrt.getwch()
-                if ch in ("\x00", "\xe0"):
-                    msvcrt.getwch()
-                    continue
-                if ch == "\x1b":
-                    orchestrator.abort_active()
-                    cancel.set()
-                    print(cli_style.paint("  [interrumpiendo...]", "yellow"), flush=True)
-                elif ch in ("\r", "\n"):
-                    text = buffer.strip()
-                    buffer = ""
-                    if text:
-                        sent = orchestrator.steer_active(text, session_id)
-                        mark = "enviado" if sent.get("status") == "delivered" else "sin turno activo"
-                        print(cli_style.paint(f"  [{mark}: {text[:60]}]", "cyan"), flush=True)
-                elif ch == "\x08":
-                    buffer = buffer[:-1]
-                    sys.stdout.write("\b \b")
-                    sys.stdout.flush()
-                elif ch == "\x03":
-                    orchestrator.abort_active()
-                    cancel.set()
-                elif ch.isprintable():
-                    buffer += ch
-                    sys.stdout.write(ch)
-                    sys.stdout.flush()
-        except KeyboardInterrupt:
-            orchestrator.abort_active()
-            cancel.set()
+                text = session.prompt(
+                    HTML("<prompt>Tu</prompt> > "),
+                    bottom_toolbar=lambda: toolbar,
+                    key_bindings=keys,
+                )
+                if state["abort"]:
+                    break
+                if text and text.strip():
+                    sent = orchestrator.steer_active(text.strip(), session_id)
+                    mark = "enviado" if sent.get("status") == "delivered" else "sin turno activo"
+                    print(
+                        cli_style.paint(f"  [{mark}: {text.strip()[:60]}]", "cyan"),
+                        flush=True,
+                    )
+    except KeyboardInterrupt:
+        state["abort"] = True
+        orchestrator.abort_active()
+        cancel.set()
     worker.join()
     if "error" in box:
         raise box["error"]
@@ -942,7 +992,7 @@ def main() -> int:
     repl_on_step = emit_step_json if args.events else print_step
     while True:
         try:
-            line = cli_style.read_input("Tu").strip()
+            line = read_task(orchestrator).strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break
