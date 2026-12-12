@@ -56,6 +56,82 @@ def pick_approver(args):
     return confirm
 
 
+def run_with_steer(orchestrator, line, session_id, on_step, images, cancel):
+    """Ejecuta el turno sin cerrar la entrada: Enter manda al vuelo, Esc interrumpe.
+
+    Es el mismo canal que usa la GUI (steer_active/abort_active): lo que escribes
+    entra en el turno en curso en vez de esperar a que termine.
+    """
+    import threading
+    import time
+
+    box: dict = {}
+
+    def work():
+        try:
+            box["result"] = orchestrator.process_request(
+                line,
+                session_id=session_id,
+                persist=True,
+                on_step=on_step,
+                cancel=cancel,
+                images=images,
+            )
+        except BaseException as exc:  # noqa: BLE001 - se re-lanza en el hilo principal
+            box["error"] = exc
+
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    if os.name == "nt" and sys.stdin.isatty():
+        import msvcrt
+
+        print(
+            cli_style.paint(
+                "  [escribe para guiar al agente - Enter envia - Esc interrumpe]", "muted"
+            ),
+            flush=True,
+        )
+        buffer = ""
+        try:
+            while worker.is_alive():
+                if not msvcrt.kbhit():
+                    time.sleep(0.05)
+                    continue
+                ch = msvcrt.getwch()
+                if ch in ("\x00", "\xe0"):
+                    msvcrt.getwch()
+                    continue
+                if ch == "\x1b":
+                    orchestrator.abort_active()
+                    cancel.set()
+                    print(cli_style.paint("  [interrumpiendo...]", "yellow"), flush=True)
+                elif ch in ("\r", "\n"):
+                    text = buffer.strip()
+                    buffer = ""
+                    if text:
+                        sent = orchestrator.steer_active(text, session_id)
+                        mark = "enviado" if sent.get("status") == "delivered" else "sin turno activo"
+                        print(cli_style.paint(f"  [{mark}: {text[:60]}]", "cyan"), flush=True)
+                elif ch == "\x08":
+                    buffer = buffer[:-1]
+                    sys.stdout.write("\b \b")
+                    sys.stdout.flush()
+                elif ch == "\x03":
+                    orchestrator.abort_active()
+                    cancel.set()
+                elif ch.isprintable():
+                    buffer += ch
+                    sys.stdout.write(ch)
+                    sys.stdout.flush()
+        except KeyboardInterrupt:
+            orchestrator.abort_active()
+            cancel.set()
+    worker.join()
+    if "error" in box:
+        raise box["error"]
+    return box.get("result")
+
+
 def render_checkpoint_line(item: dict) -> str:
     """One checkpoint row: id, what it touches, the lines it changed, the chat."""
     prompt = str(item.get("prompt") or "").strip()
@@ -1005,8 +1081,12 @@ def main() -> int:
         if line in {"/ayuda", "/?"}:
             print(REPL_HELP)
             continue
-        if line in {"/sesiones", "/sessions"}:
+        if line in {"/sesiones", "/sessions"} or line.startswith(("/sesiones ", "/sessions ")):
+            # /sesiones texto filtra por titulo o id: buscar entre lo guardado.
+            term = line.partition(" ")[2].strip().lower()
             rows = repl_session_rows(session_id)
+            if term:
+                rows = [row for row in rows if term in row.lower()]
             print("\n".join(rows) if rows else "[no hay conversaciones guardadas]")
             continue
         if line.startswith("/cargar ") or line.startswith("/sesion "):
@@ -1036,13 +1116,8 @@ def main() -> int:
             continue
         cancel = threading.Event()
         try:
-            result = orchestrator.process_request(
-                line,
-                session_id=session_id,
-                persist=True,
-                on_step=repl_on_step,
-                cancel=cancel,
-                images=repl_images,
+            result = run_with_steer(
+                orchestrator, line, session_id, repl_on_step, repl_images, cancel
             )
         except KeyboardInterrupt:
             cancel.set()
