@@ -9,6 +9,8 @@ on:
 jobs:
   harness:
     runs-on: ubuntu-latest
+    # Un test colgado no puede comerse una hora: se corta y el log dice por que.
+    timeout-minutes: 30
     strategy:
       fail-fast: true
       matrix:
@@ -30,7 +32,7 @@ jobs:
         run: |
           python -m compileall -q core orchestrator.py evals ui/app_modern.py ui/main.py
       - name: Unit tests (offline, deterministic)
-        run: python -m pytest
+        run: python -m pytest -q --faulthandler-timeout=240 --durations=10
       - name: Agent evals (offline, blocks on regression)
         run: python evals/run_evals.py --json evals/last_report.json
       - name: Upload eval report
