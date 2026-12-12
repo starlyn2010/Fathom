@@ -37,3 +37,6 @@ evals/last_report.json
 
 # borradores de promocion: locales, no publicos
 docs/promotion/
+
+# historial de la CLI (local)
+.fathom/cli_history
