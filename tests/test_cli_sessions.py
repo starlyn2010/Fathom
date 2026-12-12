@@ -104,7 +104,8 @@ def test_repl_prints_steps_as_they_happen(capsys):
     nova.print_step({"step": 2, "tool": "write_file", "status": "denied", "duration_ms": 0})
 
     lines = capsys.readouterr().out.splitlines()
-    assert lines == ["  - read_file: ok (12ms)", "  - write_file: denied (0ms)"]
+    mark = nova.cli_style.glyph("\u23fa", "*")
+    assert lines == [f"  {mark} read_file (12ms)", f"  {mark} write_file [denied] (0ms)"]
 
 
 def test_events_mode_prints_one_json_line_per_step(capsys):

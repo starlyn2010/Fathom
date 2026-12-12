@@ -417,12 +417,19 @@ def print_step(step: dict) -> None:
     ms = step.get("duration_ms")
     timing = f" ({float(ms):.0f}ms)" if isinstance(ms, (int, float)) else ""
     good = status in {"success", "ok"}
-    mark = cli_style.paint("\u00bb", "green" if good else ("yellow" if status == "denied" else "red"))
-    name = tool if good else f"{tool} {status or 'error'}"
-    print("  " + mark + " " + cli_style.paint(name, "white" if good else "muted") + cli_style.paint(timing, "muted"), flush=True)
+    bullet = cli_style.glyph("\u23fa", "*")
+    mark = cli_style.paint(
+        bullet, "clay" if good else ("yellow" if status == "denied" else "red")
+    )
+    name = tool if good else f"{tool} [{status or 'error'}]"
+    print(
+        "  " + mark + " " + cli_style.paint(name, bold=good) + cli_style.paint(timing, "muted"),
+        flush=True,
+    )
     preview = str(step.get("preview") or "").strip().split("\n")[0][:90]
     if preview and preview.lower() not in tool.lower():
-        print(cli_style.paint(f"    \u00b7 {preview}", "muted"), flush=True)
+        gutter = cli_style.glyph("\u23bf", "\\")
+        print(cli_style.paint(f"    {gutter} {preview}", "muted"), flush=True)
 
 
 def json_step(step: dict) -> str:
