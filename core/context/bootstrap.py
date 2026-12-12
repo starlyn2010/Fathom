@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Tuple
 AGENTS_FILE = "AGENTS.md"
 OTHER_RULE_FILES = ("NOVA.md", "CLAUDE.md")
 # ``project_rules.load`` gives the project file 800 characters of a 1600-character
-# budget (the rest is reserved for the notes and ``~/.nova``), so anything longer
+# budget (the rest is reserved for the notes and ``~/.fathom``), so anything longer
 # would be cut mid-file on the way to the model.  This cap is what a whole file
 # is guaranteed to survive that trip.
 MAX_OUTPUT_CHARS = 780
@@ -324,7 +324,7 @@ def init_project(root: str, force: bool = False, today: str = "") -> Dict[str, A
     shadow = [name for name in OTHER_RULE_FILES if os.path.isfile(os.path.join(root, name))]
     data = profile(root)
     text = render(data, today=today)
-    handle, temp = tempfile.mkstemp(prefix=".nova-init-", dir=root)
+    handle, temp = tempfile.mkstemp(prefix=".fathom-init-", dir=root)
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
             stream.write(text)

@@ -18,7 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-import nova  # noqa: E402
+import fathom  # noqa: E402
+nova = fathom  # compatibilidad tras el renombrado
 from core.config import PolicySettings, load_settings  # noqa: E402
 from core.observability.trace import Tracer  # noqa: E402
 from core.security.checkpoints import CheckpointStore  # noqa: E402
@@ -39,8 +40,8 @@ def _real(path) -> str:
 def two_projects(tmp_path, monkeypatch):
     """Orquestador real cuyo proyecto es `uno`; `dos` todavía no existe."""
     uno = tmp_path / "uno"
-    (uno / ".nova" / "commands").mkdir(parents=True)
-    (uno / ".nova" / "hooks.json").write_text(
+    (uno / ".fathom" / "commands").mkdir(parents=True)
+    (uno / ".fathom" / "hooks.json").write_text(
         json.dumps(
             {
                 "hooks": {
@@ -50,7 +51,7 @@ def two_projects(tmp_path, monkeypatch):
         ),
         encoding="utf-8",
     )
-    (uno / ".nova" / "commands" / "desplegar.md").write_text(
+    (uno / ".fathom" / "commands" / "desplegar.md").write_text(
         "---\ndescription: despliega en uno\n---\nsube el sitio\n", encoding="utf-8"
     )
     (uno / "a.txt").write_text("contenido", encoding="utf-8")
@@ -67,7 +68,7 @@ def two_projects(tmp_path, monkeypatch):
         ),
         encoding="utf-8",
     )
-    # Que los comandos de ~/.nova no se cuelen en el catálogo del proyecto.
+    # Que los comandos de ~/.fathom no se cuelen en el catálogo del proyecto.
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
     orchestrator = Orchestrator(config_path=str(config), backend="groq")
@@ -128,19 +129,19 @@ def test_a_folder_that_cannot_be_used_leaves_the_session_alone(two_projects):
 def test_project_surfaces_follow_the_folder(two_projects):
     orchestrator, uno, dos = two_projects
     detalle = orchestrator.hooks.describe()
-    assert detalle["path"] == os.path.join(_real(uno), ".nova", "hooks.json")
+    assert detalle["path"] == os.path.join(_real(uno), ".fathom", "hooks.json")
     assert detalle["hooks"]["PreToolUse"] == 1
     assert [item["name"] for item in orchestrator.commands.catalog()] == ["desplegar"]
 
     orchestrator.set_workspace(str(dos))
     movido = orchestrator.hooks.describe()
-    assert movido["path"] == os.path.join(_real(dos), ".nova", "hooks.json")
+    assert movido["path"] == os.path.join(_real(dos), ".fathom", "hooks.json")
     assert movido["hooks"]["PreToolUse"] == 0
     assert not movido["error"]
     assert orchestrator.commands.catalog() == []
 
-    (dos / ".nova" / "commands").mkdir(parents=True)
-    (dos / ".nova" / "commands" / "publicar.md").write_text(
+    (dos / ".fathom" / "commands").mkdir(parents=True)
+    (dos / ".fathom" / "commands" / "publicar.md").write_text(
         "---\ndescription: publica en dos\n---\nmarcha\n", encoding="utf-8"
     )
     assert [item["name"] for item in orchestrator.commands.catalog()] == ["publicar"]
@@ -276,51 +277,51 @@ def test_the_cli_flag_opens_the_folder_first(tmp_path, monkeypatch):
     destino = tmp_path / "mi-web"
     spy = _Spy({"status": "success", "workspace": _real(destino), "anterior": "", "creada": True})
     monkeypatch.setattr(nova, "Orchestrator", lambda **kwargs: spy)
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--carpeta", str(destino), "--checkpoints"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--carpeta", str(destino), "--checkpoints"])
 
-    assert nova.main() == 0
+    assert fathom.main() == 0
     assert spy.moved == [str(destino)] and spy.closed
 
 
 def test_the_cli_flag_says_no_when_the_folder_is_broken(tmp_path, monkeypatch, capsys):
     spy = _Spy({"status": "error", "error": "no puedo leer ni escribir en /x"})
     monkeypatch.setattr(nova, "Orchestrator", lambda **kwargs: spy)
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--carpeta", "/x", "--checkpoints"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--carpeta", "/x", "--checkpoints"])
 
-    assert nova.main() == 2
+    assert fathom.main() == 2
     assert "no puedo leer" in capsys.readouterr().err
     assert spy.closed
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--carpeta", "/x", "--checkpoints", "--json"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--carpeta", "/x", "--checkpoints", "--json"])
     capsys.readouterr()
-    assert nova.main() == 2
+    assert fathom.main() == 2
     assert json.loads(capsys.readouterr().out)["status"] == "error"
 
 
 def test_the_repl_command_reports_the_move(two_projects):
     orchestrator, uno, dos = two_projects
-    presentacion = nova.repl_project_folder(orchestrator, "")
+    presentacion = fathom.repl_project_folder(orchestrator, "")
     assert any(orchestrator.workspace in line for line in presentacion)
     assert any("/proyecto" in line for line in presentacion)
 
-    lineas = nova.repl_project_folder(orchestrator, str(dos))
+    lineas = fathom.repl_project_folder(orchestrator, str(dos))
     assert any(f"proyecto: {_real(dos)}" in line for line in lineas)
     assert any("la he creado" in line for line in lineas)
     assert any("no se rebobina" in line for line in lineas)
     assert orchestrator.workspace == _real(dos)
 
-    roto = nova.repl_project_folder(orchestrator, os.path.join(_real(uno), "a.txt"))
+    roto = fathom.repl_project_folder(orchestrator, os.path.join(_real(uno), "a.txt"))
     assert any(line.startswith("[no se pudo") for line in roto)
 
 
 def test_staying_in_the_same_folder_adds_no_warnings(two_projects):
     orchestrator, uno, _ = two_projects
-    lineas = nova.repl_project_folder(orchestrator, str(uno))
+    lineas = fathom.repl_project_folder(orchestrator, str(uno))
     assert lineas == [f"[proyecto: {_real(uno)}]"]
 
 
 def test_the_folder_command_is_announced_where_users_look():
-    assert "/proyecto" in nova.REPL_HELP
+    assert "/proyecto" in fathom.REPL_HELP
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
         readme = handle.read()
     for promise in ("--carpeta", "/proyecto", "/carpeta"):

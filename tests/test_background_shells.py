@@ -8,7 +8,8 @@ import sys
 import time
 from types import SimpleNamespace
 
-import nova
+import fathom
+nova = fathom  # compatibilidad tras el renombrado
 import pytest
 from conftest import ScriptedGateway, build_loop
 from core.agent.subagent import SubagentRunner, _ReadOnlyRegistry
@@ -362,7 +363,7 @@ def test_the_cli_reports_and_stops_background_commands(tmp_path, monkeypatch, ca
     import sys
 
     from core.config import LLMSettings, Settings
-    from nova import render_shell_lines
+    from fathom import render_shell_lines
 
     calls = []
 
@@ -389,7 +390,7 @@ def test_the_cli_reports_and_stops_background_commands(tmp_path, monkeypatch, ca
             pass
 
     monkeypatch.setattr(nova, "Orchestrator", WithShells)
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--shells"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--shells"])
     assert nova.main() == 0
     out = capsys.readouterr().out
     assert "1 de 4 plazas en uso" in out
@@ -398,12 +399,12 @@ def test_the_cli_reports_and_stops_background_commands(tmp_path, monkeypatch, ca
     assert "--matar-shell" in out and "/parar" in out
     assert "python -m pytest -q" in out
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--shells", "--json"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--shells", "--json"])
     assert nova.main() == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["vivos"] == 1 and payload["shells"][0]["shell_id"] == "aa11bb22"
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--kill-shell", "aa11bb22"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--kill-shell", "aa11bb22"])
     assert nova.main() == 0
     assert "Comando terminado." in capsys.readouterr().out
     assert calls[0] == "report" or calls[0] == ("kill", "aa11bb22")
@@ -431,16 +432,16 @@ def test_the_cli_reports_a_failed_kill_without_a_traceback(tmp_path, monkeypatch
             pass
 
     monkeypatch.setattr(nova, "Orchestrator", Failing)
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--matar-shell", "zz"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--matar-shell", "zz"])
     assert nova.main() == 1
     assert "No existe el shell" in capsys.readouterr().out
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--shells"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--shells"])
     assert nova.main() == 1
 
 
 def test_render_shell_lines_distinguishes_vivos_de_terminados():
-    from nova import render_shell_lines
+    from fathom import render_shell_lines
 
     text = "\n".join(render_shell_lines({
         "status": "success", "vivos": 1, "maximos": 4,

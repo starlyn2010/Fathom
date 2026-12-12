@@ -73,7 +73,7 @@ agent:
   # El doble normal es determinista y gratis. Pedirle el resumen al modelo
   # cuesta ~1 minuto a 1.5 tok/s, así que esto es solo para backend de nube.
   autocompact_model: false
-  # Hooks de proyecto (.nova/hooks.json). Desactivados por defecto.
+  # Hooks de proyecto (.fathom/hooks.json). Desactivados por defecto.
   # Un hook PreToolUse recibe JSON por stdin y responde allow/ask/deny;
   # deny gana siempre y un hook roto bloquea la acción.
   hooks: false

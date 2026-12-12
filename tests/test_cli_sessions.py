@@ -4,7 +4,8 @@ import json
 
 import pytest
 
-import nova
+import fathom
+nova = fathom  # compatibilidad tras el renombrado
 from core.memory import session_manager
 from core.memory.dynamic_memory import DynamicMemory
 from core.memory.session_manager import SessionManager
@@ -166,7 +167,7 @@ def test_doctor_json_uses_health_checks_and_sets_exit_code(tmp_path, monkeypatch
     monkeypatch.setattr(
         health, "run_checks", lambda *a, **k: [health.Check("python", "ok", "3.11")]
     )
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--doctor", "--json"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--doctor", "--json"])
     assert nova.main() == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "ok"
@@ -274,12 +275,12 @@ def test_cli_checkpoints_lists_and_rewinds(tmp_path, monkeypatch, capsys):
             self.calls.append(("remember", note, scope))
             return {
                 "status": "success",
-                "archivo": ".nova/MEMORY.md",
+                "archivo": ".fathom/MEMORY.md",
                 "entradas": 2,
                 "nota": note,
                 "oculta": False,
                 "recortada": False,
-                "message": "Nota guardada en .nova/MEMORY.md (2 en total).",
+                "message": "Nota guardada en .fathom/MEMORY.md (2 en total).",
             }
 
         def shells_report(self):
@@ -327,7 +328,7 @@ def test_cli_checkpoints_lists_and_rewinds(tmp_path, monkeypatch, capsys):
 
     monkeypatch.setattr(nova, "Orchestrator", FakeOrchestrator)
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--checkpoints", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--checkpoints", "--session", "s1"])
     assert nova.main() == 0
     out = capsys.readouterr().out
     assert "run2: a.txt  [1 archivo(s) · charla: 4 msg · +12 −3 líneas]" in out
@@ -336,7 +337,7 @@ def test_cli_checkpoints_lists_and_rewinds(tmp_path, monkeypatch, capsys):
     assert ("list", "s1") in built[-1].calls
     assert ("shutdown",) in built[-1].calls
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--rewind", "run1", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--rewind", "run1", "--session", "s1"])
     assert nova.main() == 0
     out = capsys.readouterr().out
     assert "Rebobinado a run1" in out
@@ -346,21 +347,21 @@ def test_cli_checkpoints_lists_and_rewinds(tmp_path, monkeypatch, capsys):
     assert "conversación: 2 mensaje(s) quitados" in out
 
     monkeypatch.setattr(
-        sys, "argv", ["nova.py", "--rewind", "run1", "--rewind-scope", "code", "--session", "s1"]
+        sys, "argv", ["fathom.py", "--rewind", "run1", "--rewind-scope", "code", "--session", "s1"]
     )
     assert nova.main() == 0
     assert ("rewind", "s1", "run1", "code") in built[-1].calls
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--rewind", "sin_marca", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--rewind", "sin_marca", "--session", "s1"])
     assert nova.main() == 1
     out = capsys.readouterr().out
     assert "conversación: sin marca" in out
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--rewind", "nope", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--rewind", "nope", "--session", "s1"])
     assert nova.main() == 1
     assert "No se pudo rebobinar" in capsys.readouterr().out
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--diff", "run1", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--diff", "run1", "--session", "s1"])
     assert nova.main() == 0
     out = capsys.readouterr().out
     assert "a.txt  +2 −1" in out
@@ -369,18 +370,18 @@ def test_cli_checkpoints_lists_and_rewinds(tmp_path, monkeypatch, capsys):
     assert "(recortado:" in out
     assert ("diff", "s1", "run1") in built[-1].calls
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--diff", "nope", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--diff", "nope", "--session", "s1"])
     assert nova.main() == 1
     assert "No se pudo leer el turno" in capsys.readouterr().out
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--compact", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--compact", "--session", "s1"])
     assert nova.main() == 0
     out = capsys.readouterr().out
     assert "Compactada: 4 mensaje(s) reemplazados" in out
     assert "resumen por modelo" in out and "310 tokens ahorrados" in out
     assert ("compact", "s1", 6) in built[-1].calls
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--context", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--context", "--session", "s1"])
     assert nova.main() == 0
     out = capsys.readouterr().out
     assert "ventana 8192 tok · salida reservada 1024 tok · presupuesto de entrada 7168 tok" in out
@@ -408,18 +409,18 @@ def test_cli_record_saves_a_project_note(sessions_dir, monkeypatch, capsys):
 
         def remember_note(self, note, scope="project"):
             self.calls.append((note, scope))
-            return {"status": "success", "archivo": ".nova/MEMORY.md", "entradas": 1,
+            return {"status": "success", "archivo": ".fathom/MEMORY.md", "entradas": 1,
                     "message": "Nota guardada.", "oculta": False, "recortada": False}
 
         def shutdown(self):
             pass
 
     monkeypatch.setattr(nova, "Orchestrator", Recorder)
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--recordar", "gate: ruff + pytest", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--recordar", "gate: ruff + pytest", "--session", "s1"])
 
     assert nova.main() == 0
     out = capsys.readouterr().out
-    assert "Nota guardada." in out and ".nova/MEMORY.md" in out
+    assert "Nota guardada." in out and ".fathom/MEMORY.md" in out
     assert built[-1].calls == [("gate: ruff + pytest", "project")]
 
 
@@ -445,7 +446,7 @@ def test_cli_record_can_target_the_user_memory_and_reports_failures(sessions_dir
 
     monkeypatch.setattr(nova, "Orchestrator", Recorder)
     monkeypatch.setattr(
-        sys, "argv", ["nova.py", "--recordar", "nota", "--nota-global", "--session", "s1"]
+        sys, "argv", ["fathom.py", "--recordar", "nota", "--nota-global", "--session", "s1"]
     )
 
     assert nova.main() == 1
@@ -477,7 +478,7 @@ def test_cli_compact_reports_a_short_session(sessions_dir, monkeypatch, capsys):
             pass
 
     monkeypatch.setattr(nova, "Orchestrator", Quiet)
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--compact", "--session", "s1"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--compact", "--session", "s1"])
 
     assert nova.main() == 0
     assert "ya es corta" in capsys.readouterr().out
@@ -490,19 +491,19 @@ def test_cli_accepts_every_cloud_backend_without_constructing_the_orchestrator(
 
     for backend in ("gemini", "groq", "anthropic", "openai"):
         monkeypatch.setattr(
-            sys, "argv", ["nova.py", "--backend", backend, "--sessions", "--json"]
+            sys, "argv", ["fathom.py", "--backend", backend, "--sessions", "--json"]
         )
         assert nova.main() == 0
         assert json.loads(capsys.readouterr().out)["status"] == "ok"
 
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--backend", "no-existe", "--sessions"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--backend", "no-existe", "--sessions"])
     with pytest.raises(SystemExit) as excinfo:
         nova.main()
     assert excinfo.value.code == 2
 
 
 def test_repl_help_lists_project_commands_and_says_when_there_are_none():
-    from nova import repl_help_lines
+    from fathom import repl_help_lines
 
     lines = repl_help_lines([
         {"name": "commit", "description": "prepara el commit con el " + "x" * 200},
@@ -516,13 +517,13 @@ def test_repl_help_lists_project_commands_and_says_when_there_are_none():
     assert "/mcp__docs__search" in "\n".join(lines)
     assert "(sin descripción)" in lines[-1]
     assert "ignorada" not in "\n".join(lines)
-    assert repl_help_lines([]) == ["[sin comandos de proyecto: crea .nova/commands/<nombre>.md]"]
+    assert repl_help_lines([]) == ["[sin comandos de proyecto: crea .fathom/commands/<nombre>.md]"]
 
 
 def test_repl_help_is_wired_to_the_orchestrator_catalog():
     import inspect
 
-    from nova import main
+    from fathom import main
 
     source = inspect.getsource(main)
     assert 'line == "/help"' in source

@@ -130,7 +130,7 @@ def _listing(path):
 def _estado_repo():
     """Hash de todo lo que Nova escribe en el repo al funcionar: memoria, logs y ajustes."""
     firmas = {}
-    for base in ("data", "logs", ".nova"):
+    for base in ("data", "logs", ".fathom"):
         raiz = os.path.join(ROOT, base)
         for dirpath, dirnames, filenames in os.walk(raiz):
             dirnames[:] = [d for d in dirnames if d != "__pycache__"]

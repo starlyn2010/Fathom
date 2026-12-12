@@ -25,7 +25,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-import nova  # noqa: E402
+import fathom  # noqa: E402
+nova = fathom  # compatibilidad tras el renombrado
 from core.context import bootstrap, project_rules  # noqa: E402
 from core.observability.trace import Tracer  # noqa: E402
 from core.security.checkpoints import CheckpointStore  # noqa: E402
@@ -245,7 +246,7 @@ def test_cabe_entero_en_lo_que_el_lector_va_a_leer(tmp_path):
 
 
 def test_el_techo_deja_sitio_dentro_del_presupuesto_de_las_reglas():
-    # load() reserva parte del presupuesto para la memoria y ~/.nova: si el techo del
+    # load() reserva parte del presupuesto para la memoria y ~/.fathom: si el techo del
     # bootstrap se acerca al presupuesto total, el archivo llegaría recortado.
     disponible = (
         project_rules.MAX_CHARS
@@ -322,7 +323,7 @@ def test_la_negativa_al_enlace_se_puede_probar_sin_privilegios(tmp_path, monkeyp
 def test_no_deja_archivos_temporales_cuando_escribe(tmp_path):
     repo = _repo(tmp_path, **{"app.py": "x"})
     bootstrap.init_project(str(repo))
-    sobrantes = [name for name in os.listdir(repo) if name.startswith(".nova-init-")]
+    sobrantes = [name for name in os.listdir(repo) if name.startswith(".fathom-init-")]
     assert sobrantes == []
 
 
@@ -451,7 +452,7 @@ def test_la_bandera_de_la_cli_escribe_y_sale(tmp_path, monkeypatch, capsys):
         monkeypatch,
         {"status": "success", "mensaje": "AGENTS.md escrito", "comandos": ["python -m pytest"]},
     )
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--init"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--init"])
     assert nova.main() == 0
     salida = capsys.readouterr().out
     assert "AGENTS.md" in salida and "python -m pytest" in salida
@@ -460,7 +461,7 @@ def test_la_bandera_de_la_cli_escribe_y_sale(tmp_path, monkeypatch, capsys):
 
 def test_la_bandera_de_fuerzo_llega_al_orquestador(monkeypatch):
     spy = _spy(monkeypatch, {"status": "success", "mensaje": "ok"})
-    monkeypatch.setattr(sys, "argv", ["nova.py", "--iniciar", "--init-force"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", "--iniciar", "--init-force"])
     assert nova.main() == 0
     assert spy.calls == [True]
 
@@ -483,7 +484,7 @@ def test_el_bucle_de_la_REPL_reconoce_el_comando(proyecto, monkeypatch, capsys):
 
     monkeypatch.setattr("builtins.input", fake_input)
     monkeypatch.setattr(nova, "Orchestrator", lambda **kwargs: orchestrator)
-    monkeypatch.setattr(sys, "argv", ["nova.py"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py"])
 
     assert nova.main() == 0
     salida = capsys.readouterr().out
@@ -494,7 +495,7 @@ def test_el_bucle_de_la_REPL_reconoce_el_comando(proyecto, monkeypatch, capsys):
 @pytest.mark.parametrize("bandera", ["--init", "--iniciar"])
 def test_la_cli_puede_lectura_maquina(monkeypatch, capsys, bandera):
     _spy(monkeypatch, {"status": "ya_existe", "error": "ya existe"})
-    monkeypatch.setattr(sys, "argv", ["nova.py", bandera, "--json"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", bandera, "--json"])
     assert nova.main() == 1
     cuerpo = json.loads(capsys.readouterr().out)
     assert cuerpo["status"] == "ya_existe"

@@ -273,12 +273,12 @@ def check_hooks(settings: Settings) -> Check:
         return _ok("hooks", "desactivados")
     runner = HookRunner(settings.policy.workspace_root, enabled=True)
     if runner.load_error:
-        return _fail("hooks", runner.load_error, "corrige .nova/hooks.json o desactiva agent.hooks.")
+        return _fail("hooks", runner.load_error, "corrige .fathom/hooks.json o desactiva agent.hooks.")
     if runner.errors:
-        return _warn("hooks", "; ".join(runner.errors[:3]), "revisa las entradas de .nova/hooks.json.")
+        return _warn("hooks", "; ".join(runner.errors[:3]), "revisa las entradas de .fathom/hooks.json.")
     total = sum(len(items) for items in runner.hooks.values())
     if total == 0:
-        return _warn("hooks", "activados sin hooks en .nova/hooks.json", "añade un hook o desactiva agent.hooks.")
+        return _warn("hooks", "activados sin hooks en .fathom/hooks.json", "añade un hook o desactiva agent.hooks.")
     http = sum(1 for items in runner.hooks.values() for hook in items if getattr(hook, "url", ""))
     return _ok(
         "hooks",

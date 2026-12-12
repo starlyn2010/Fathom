@@ -101,7 +101,7 @@ def workspace(tmp_path, monkeypatch):
     (carpeta / ".env").write_text("CLAVE=secreta\n", encoding="utf-8")
     (carpeta / "venv").mkdir()
     (carpeta / "venv" / "policy.py").write_text("falsa\n", encoding="utf-8")
-    mando = carpeta / ".nova" / "commands"
+    mando = carpeta / ".fathom" / "commands"
     mando.mkdir(parents=True)
     (mando / "revisa.md").write_text(
         "---\ndescription: repasa el diff del turno\n---\nMira el diff.\n", encoding="utf-8"
@@ -150,7 +150,7 @@ def test_help_siempre_esta_ahi_aunque_el_proyecto_no_tenga_nada(puente):
 
 def test_un_comando_sin_descripcion_llega_a_un_texto_del_prima(puente, workspace):
     orq, carpeta = workspace
-    (carpeta / ".nova" / "commands" / "roto.md").write_text("sin frontmatter\n", encoding="utf-8")
+    (carpeta / ".fathom" / "commands" / "roto.md").write_text("sin frontmatter\n", encoding="utf-8")
     orq.commands.load_all()
     catalogo = puente.get_command_catalog()
     assert any(item["name"] == "revisa" for item in catalogo), catalogo

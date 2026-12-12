@@ -102,7 +102,7 @@ class FakeOrchestrator:
             return {"status": "error", "error": "La nota está vacía."}
         if str(note or "").strip() == "repetida":
             return {"status": "duplicada", "entradas": 1}
-        return {"status": "success", "archivo": ".nova/MEMORY.md", "entradas": len(self.memory_calls)}
+        return {"status": "success", "archivo": ".fathom/MEMORY.md", "entradas": len(self.memory_calls)}
 
     def edit_from_message(self, session_id, index, scope="code"):
         self.edit_calls.append((session_id, index, scope))

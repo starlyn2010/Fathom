@@ -1,4 +1,4 @@
-"""Custom slash commands from ``.nova/commands/*.md``.
+"""Custom slash commands from ``.fathom/commands/*.md``.
 
 A command is a Markdown template the user invokes as ``/name args``. The body
 supports ``$ARGUMENTS``, ``$1``..``$9`` and ``@path`` includes (read-only, inside
@@ -68,9 +68,9 @@ class CommandLoader:
     def _compose_dirs(self) -> List[str]:
         dirs = list(self.extra_dirs)
         if self.project_dir:
-            dirs.append(os.path.join(self.project_dir, ".nova", "commands"))
+            dirs.append(os.path.join(self.project_dir, ".fathom", "commands"))
         if self.home_dir:
-            dirs.append(os.path.join(self.home_dir, ".nova", "commands"))
+            dirs.append(os.path.join(self.home_dir, ".fathom", "commands"))
         return dirs
 
     def set_project_dir(self, base_path: str) -> None:

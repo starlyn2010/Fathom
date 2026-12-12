@@ -206,7 +206,7 @@ def test_sessions_inside_a_file_cannot_be_created(tmp_path):
 
 
 def test_a_misspelled_hook_event_is_a_warning_not_silence(tmp_path):
-    hooks_dir = tmp_path / ".nova"
+    hooks_dir = tmp_path / ".fathom"
     hooks_dir.mkdir()
     (hooks_dir / "hooks.json").write_text(
         json.dumps({"PreCompactor": [{"command": "echo hola"}]}), encoding="utf-8"
@@ -224,7 +224,7 @@ def test_a_misspelled_hook_event_is_a_warning_not_silence(tmp_path):
 
 
 def test_the_hooks_check_counts_http_handlers(tmp_path):
-    hooks_dir = tmp_path / ".nova"
+    hooks_dir = tmp_path / ".fathom"
     hooks_dir.mkdir()
     (hooks_dir / "hooks.json").write_text(
         json.dumps(
@@ -252,7 +252,7 @@ def test_the_hooks_check_counts_http_handlers(tmp_path):
 
 
 def test_an_unreachable_hook_url_is_reported_not_silently_dropped(tmp_path):
-    hooks_dir = tmp_path / ".nova"
+    hooks_dir = tmp_path / ".fathom"
     hooks_dir.mkdir()
     (hooks_dir / "hooks.json").write_text(
         json.dumps({"hooks": {"PreToolUse": [{"matcher": "*", "url": "http://10.0.0.5/hook"}]}}),
@@ -274,7 +274,7 @@ def test_hooks_disabled_are_fine_and_broken_hooks_fail(tmp_path):
     settings = make_settings(tmp_path)
     assert health.check_hooks(settings).status == "ok"
 
-    hooks_dir = tmp_path / ".nova"
+    hooks_dir = tmp_path / ".fathom"
     hooks_dir.mkdir()
     (hooks_dir / "hooks.json").write_text("{nope", encoding="utf-8")
     enabled = Settings(

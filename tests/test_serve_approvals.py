@@ -14,7 +14,8 @@ import threading
 
 import yaml
 
-import nova
+import fathom
+nova = fathom  # compatibilidad tras el renombrado
 from conftest import ScriptedGateway
 from core.memory import session_manager as session_module
 from core.memory.engine import MemoryEngine
@@ -35,21 +36,21 @@ class _Tuberia:
 
 
 def test_sirviendo_las_aprobaciones_se_quedan_en_http(monkeypatch):
-    monkeypatch.setattr(nova.sys, "stdin", _Tuberia(True))
+    monkeypatch.setattr(fathom.sys, "stdin", _Tuberia(True))
     args = SimpleNamespace(serve=True, json=False)
-    assert nova.pick_approver(args) is None
+    assert fathom.pick_approver(args) is None
 
 
 def test_json_sin_consola_no_autoriza_nada(monkeypatch):
-    monkeypatch.setattr(nova.sys, "stdin", _Tuberia(False))
+    monkeypatch.setattr(fathom.sys, "stdin", _Tuberia(False))
     args = SimpleNamespace(serve=False, json=True)
-    assert nova.pick_approver(args) is nova.deny_all
+    assert fathom.pick_approver(args) is fathom.deny_all
 
 
 def test_en_una_terminal_sigue_preguntando(monkeypatch):
-    monkeypatch.setattr(nova.sys, "stdin", _Tuberia(True))
-    assert nova.pick_approver(SimpleNamespace(serve=False, json=False)) is nova.confirm
-    assert nova.pick_approver(SimpleNamespace(serve=False, json=True)) is nova.confirm
+    monkeypatch.setattr(fathom.sys, "stdin", _Tuberia(True))
+    assert fathom.pick_approver(SimpleNamespace(serve=False, json=False)) is fathom.confirm
+    assert fathom.pick_approver(SimpleNamespace(serve=False, json=True)) is fathom.confirm
 
 
 def test_el_servidor_arrancado_desde_la_cli_difiere_aprobaciones(monkeypatch):
@@ -68,12 +69,12 @@ def test_el_servidor_arrancado_desde_la_cli_difiere_aprobaciones(monkeypatch):
 
     import core.server.local as local
 
-    monkeypatch.setattr(nova, "Orchestrator", FakeOrchestrator)
+    monkeypatch.setattr(fathom, "Orchestrator", FakeOrchestrator)
     monkeypatch.setattr(local, "serve", fake_serve)
     monkeypatch.setattr(
-        nova.sys, "argv", ["nova.py", "--serve", "--port", "4999", "hola"]
+        fathom.sys, "argv", ["fathom.py", "--serve", "--port", "4999", "hola"]
     )
-    assert nova.main() == 0
+    assert fathom.main() == 0
     assert entregado["kwargs"]["approval_callback"] is None
     assert isinstance(entregado["orquestador"], FakeOrchestrator)
 

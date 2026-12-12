@@ -122,8 +122,8 @@ def test_precompact_hook_can_veto_the_auto_fold(workspace, tmp_path):
         "print(json.dumps({'decision': 'deny', 'reason': 'prohibido compactar'}))\n",
         encoding="utf-8",
     )
-    (tmp_path / ".nova").mkdir(exist_ok=True)
-    (tmp_path / ".nova" / "hooks.json").write_text(
+    (tmp_path / ".fathom").mkdir(exist_ok=True)
+    (tmp_path / ".fathom" / "hooks.json").write_text(
         json.dumps(
             {"hooks": {"PreCompact": [{"matcher": "auto", "command": [sys.executable, str(script)]}]}}
         ),
@@ -238,17 +238,17 @@ def test_no_fold_when_the_prompt_fits(workspace):
 
 def test_cli_footer_reports_the_folds_that_happened(workspace, capsys):
     """A silent compaction is a surprise: the turn line has to say it folded."""
-    import nova
+    import fathom
 
     _, _, result = _run(workspace, input_budget=1200)
     payload = result.to_dict()
     assert payload["autocompacts"] == result.autocompacts >= 1
 
-    nova.render(payload, show_steps=False)
+    fathom.render(payload, show_steps=False)
     footer = capsys.readouterr().out
     assert f"{result.autocompacts} compactado(s) del contexto" in footer
 
-    nova.render({**payload, "autocompacts": 0}, show_steps=False)
+    fathom.render({**payload, "autocompacts": 0}, show_steps=False)
     assert "compactado" not in capsys.readouterr().out
 
 

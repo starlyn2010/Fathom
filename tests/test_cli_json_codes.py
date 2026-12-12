@@ -15,7 +15,8 @@ import sys
 
 import pytest
 
-import nova
+import fathom
+nova = fathom  # compatibilidad tras el renombrado
 
 BANDERAS = [
     ["--undo"],
@@ -59,7 +60,7 @@ class _OrquestadorFalso:
 def _correr(monkeypatch, bandera, respuesta):
     falso = _OrquestadorFalso(respuesta)
     monkeypatch.setattr(nova, "Orchestrator", lambda **kwargs: falso)
-    monkeypatch.setattr(sys, "argv", ["nova.py", *bandera, "--json"])
+    monkeypatch.setattr(sys, "argv", ["fathom.py", *bandera, "--json"])
     salida = io.StringIO()
     with contextlib.redirect_stdout(salida):
         codigo = nova.main()

@@ -4,8 +4,8 @@ Three sources, all bounded and labelled so the model knows these are project
 conventions, not harness policy:
 
 * the workspace root (``AGENTS.md`` wins over ``NOVA.md``/``CLAUDE.md``),
-* the accumulated notes in ``.nova/MEMORY.md``, written with ``/recordar``,
-* the user's ``~/.nova/AGENTS.md``, always lower priority than the project.
+* the accumulated notes in ``.fathom/MEMORY.md``, written with ``/recordar``,
+* the user's ``~/.fathom/AGENTS.md``, always lower priority than the project.
 
 The global files are read-only context: they never change permissions and they
 are capped so a large personal file cannot eat the 4 GB prompt budget.
@@ -22,7 +22,7 @@ from core.security.redact import redact_secrets
 
 PROJECT_FILES = ("AGENTS.md", "NOVA.md", "CLAUDE.md")
 GLOBAL_FILES = ("AGENTS.md", "NOVA.md")
-GLOBAL_DIR = ".nova"
+GLOBAL_DIR = ".fathom"
 MEMORY_FILE = "MEMORY.md"
 MEMORY_HEADER = "<!-- notas acumuladas con /recordar; edítalas o bórralas a mano -->"
 MAX_CHARS = 1600
@@ -55,7 +55,7 @@ def _read_rule_file(path: str, root: str, budget: int) -> str:
 
 
 def memory_path(project_root: str, home: str = "", scope: str = "project") -> str:
-    """Where accumulated notes live: the workspace, or the user's own ``~/.nova``."""
+    """Where accumulated notes live: the workspace, or the user's own ``~/.fathom``."""
     if str(scope or "project").strip().lower() in {"global", "user", "univers"}:
         base = os.path.realpath(os.path.expanduser(home or "~"))
         return os.path.join(base, GLOBAL_DIR, MEMORY_FILE)
@@ -96,7 +96,7 @@ def _memory_entries(text: str) -> List[str]:
 def _write_memory(path: str, body: str) -> None:
     directory = os.path.dirname(path)
     os.makedirs(directory, exist_ok=True)
-    handle, temp = tempfile.mkstemp(prefix=".nova-", dir=directory)
+    handle, temp = tempfile.mkstemp(prefix=".fathom-", dir=directory)
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
             stream.write(body)

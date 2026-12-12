@@ -26,7 +26,7 @@ def _text(name):
 def sources():
     return {
         "readme": _text(os.path.join(ROOT, "README.md")),
-        "nova": _text(os.path.join(ROOT, "nova.py")),
+        "nova": _text(os.path.join(ROOT, "fathom.py")),
         "server": _text(os.path.join(ROOT, "core", "server", "local.py")),
     }
 

@@ -2618,11 +2618,11 @@
 
     function updateTelemetry(t) {
       if (!t) return;
-      const appRam = Number(t.nova_ram_mb) || 0;
+      const appRam = Number(t.fathom_ram_mb) || 0;
       $("#ram-meter").textContent = "RAM app " + formatMb(appRam);
       $("#t-app-ram").textContent = formatMb(appRam);
-      if (t.nova_tree_mb != null) {
-        $("#t-nova-ram").textContent = formatMb(Number(t.nova_tree_mb) || 0);
+      if (t.fathom_tree_mb != null) {
+        $("#t-nova-ram").textContent = formatMb(Number(t.fathom_tree_mb) || 0);
       }
       if (t.system_ram_used_gb != null) {
         $("#t-sys-ram").textContent = t.system_ram_used_gb + " / " + t.system_ram_total_gb + " GB";

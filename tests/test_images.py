@@ -23,7 +23,7 @@ from core.llm.images import (
 )
 from core.llm.integrator import NovaIntegrator
 from core.llm.types import LLMResult, LLMUnavailable
-from nova import repl_attach_image
+from fathom import repl_attach_image
 from orchestrator import Orchestrator
 
 PNG_1X1 = base64.b64decode(

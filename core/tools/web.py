@@ -98,7 +98,7 @@ HOOK_TIMEOUT = 8
 def validate_hook_url(raw: str, allow_local: bool = False, host_check=None) -> str:
     """URL of an HTTP hook. Public hosts by default; loopback only when asked.
 
-    ``allow_local`` is an explicit opt-in in ``.nova/hooks.json`` for CI
+    ``allow_local`` is an explicit opt-in in ``.fathom/hooks.json`` for CI
     webhooks running on this machine: it accepts a loopback literal only, on any
     port, and never goes through DNS (so no rebinding to a private range).
     """

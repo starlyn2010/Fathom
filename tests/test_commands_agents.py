@@ -18,7 +18,7 @@ def policy(workspace):
 
 
 def _write_command(workspace, name, text):
-    folder = workspace / ".nova" / "commands"
+    folder = workspace / ".fathom" / "commands"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{name}.md").write_text(text, encoding="utf-8")
 
@@ -100,7 +100,7 @@ def test_commands_append_arguments_when_template_has_no_placeholder(workspace, p
 
 
 def test_custom_agent_role_reaches_the_subagent_prompt(workspace, policy):
-    folder = workspace / ".nova" / "agents"
+    folder = workspace / ".fathom" / "agents"
     folder.mkdir(parents=True)
     (folder / "auditor.md").write_text(
         "---\nname: auditor\ndescription: Busca fallos de seguridad\n---\n"
@@ -136,7 +136,7 @@ def test_custom_agent_role_reaches_the_subagent_prompt(workspace, policy):
 
 
 def test_custom_roles_show_up_in_the_tool_schema(workspace):
-    folder = workspace / ".nova" / "agents"
+    folder = workspace / ".fathom" / "agents"
     folder.mkdir(parents=True)
     (folder / "auditor.md").write_text("Rol AUDITOR.", encoding="utf-8")
     _, tools, _, _, _ = build_loop(ScriptedGateway(), workspace)
@@ -157,13 +157,13 @@ def _fake_settings():
 
 
 def test_command_names_are_sanitized(workspace):
-    folder = workspace / ".nova" / "commands"
+    folder = workspace / ".fathom" / "commands"
     folder.mkdir(parents=True)
     for name in ("con espacio.md", "UPPER.md", ".oculto.md"):
         (folder / name).write_text("texto", encoding="utf-8")
     loader = CommandLoader(str(workspace), home_dir="")
     assert [item["name"] for item in loader.catalog()] == ["upper"]
-    assert os.path.isfile(os.path.join(str(workspace), ".nova", "commands", "UPPER.md"))
+    assert os.path.isfile(os.path.join(str(workspace), ".fathom", "commands", "UPPER.md"))
 
 
 def test_orchestrator_prepares_help_unknown_and_known_commands(workspace, policy):

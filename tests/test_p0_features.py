@@ -84,7 +84,7 @@ def test_external_directory_modes(tmp_path):
 def _hook_repo(tmp_path, body: str):
     script = tmp_path / "hook.py"
     script.write_text(body, encoding="utf-8")
-    hooks_dir = tmp_path / ".nova"
+    hooks_dir = tmp_path / ".fathom"
     hooks_dir.mkdir(exist_ok=True)
     command = [sys.executable, str(script)]
     (hooks_dir / "hooks.json").write_text(
@@ -148,7 +148,7 @@ def test_hook_failures_fail_closed(tmp_path):
 def test_disabled_hooks_never_run(tmp_path):
     script = tmp_path / "hook.py"
     script.write_text("print('deny')\n", encoding="utf-8")
-    hooks_dir = tmp_path / ".nova"
+    hooks_dir = tmp_path / ".fathom"
     hooks_dir.mkdir()
     (hooks_dir / "hooks.json").write_text(
         json.dumps({"hooks": {"PreToolUse": [{"matcher": "*", "command": [sys.executable, str(script)]}]}}),

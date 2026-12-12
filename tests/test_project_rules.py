@@ -32,8 +32,8 @@ def test_agents_md_is_preferred_over_claude_md(workspace):
 
 def _home_with_rules(tmp_path, text):
     home = tmp_path / "home"
-    (home / ".nova").mkdir(parents=True)
-    (home / ".nova" / "AGENTS.md").write_text(text, encoding="utf-8")
+    (home / ".fathom").mkdir(parents=True)
+    (home / ".fathom" / "AGENTS.md").write_text(text, encoding="utf-8")
     return home
 
 
@@ -43,7 +43,7 @@ def test_global_rules_come_after_project_rules(workspace, tmp_path):
 
     rules = project_rules.load(str(workspace), max_chars=400, home=str(home))
 
-    assert "[~/.nova/AGENTS.md]" in rules
+    assert "[~/.fathom/AGENTS.md]" in rules
     assert rules.index("regla proyecto") < rules.index("regla global")
     assert len(rules) <= 400
 
@@ -160,18 +160,18 @@ def test_loop_injects_nested_rules_once_per_run(workspace):
 
 
 
-# ── Grabar memoria de proyecto (.nova/MEMORY.md) ─────────────────────────────
+# ── Grabar memoria de proyecto (.fathom/MEMORY.md) ─────────────────────────────
 def test_remember_stores_a_note_and_the_loader_shows_it(workspace):
     result = project_rules.remember(str(workspace), "correr ruff antes de cada commit")
 
     assert result["status"] == "success"
     assert result["entradas"] == 1
-    assert result["archivo"] == ".nova/MEMORY.md"
-    body = (workspace / ".nova" / "MEMORY.md").read_text(encoding="utf-8")
+    assert result["archivo"] == ".fathom/MEMORY.md"
+    body = (workspace / ".fathom" / "MEMORY.md").read_text(encoding="utf-8")
     assert "- correr ruff antes de cada commit" in body
     rules = project_rules.load(str(workspace), home=str(workspace / "home"))
     assert "correr ruff antes de cada commit" in rules
-    assert ".nova/MEMORY.md" in rules
+    assert ".fathom/MEMORY.md" in rules
 
 
 def test_remember_normalises_and_dedupes(workspace):
@@ -189,7 +189,7 @@ def test_remember_redacts_secrets_before_they_touch_disk(workspace):
     result = project_rules.remember(str(workspace), "la clave del bot es sk-abcdefghijklmnopqrst")
 
     assert result["oculta"] is True
-    body = (workspace / ".nova" / "MEMORY.md").read_text(encoding="utf-8")
+    body = (workspace / ".fathom" / "MEMORY.md").read_text(encoding="utf-8")
     assert "sk-abcdefghijklmnopqrst" not in body
     assert "[REDACTED]" in body
 
@@ -199,7 +199,7 @@ def test_remember_caps_the_note_and_says_so(workspace):
 
     assert result["recortada"] is True
     assert len(result["nota"]) == project_rules.MAX_MEMORY_CHARS
-    assert "- " + "y" * 900 not in (workspace / ".nova" / "MEMORY.md").read_text(encoding="utf-8")
+    assert "- " + "y" * 900 not in (workspace / ".fathom" / "MEMORY.md").read_text(encoding="utf-8")
 
 
 def test_remember_stops_at_the_entry_cap_without_touching_the_file(workspace):
@@ -207,16 +207,16 @@ def test_remember_stops_at_the_entry_cap_without_touching_the_file(workspace):
     for note in notes:
         assert project_rules.remember(str(workspace), note)["status"] == "success"
 
-    before = (workspace / ".nova" / "MEMORY.md").read_text(encoding="utf-8")
+    before = (workspace / ".fathom" / "MEMORY.md").read_text(encoding="utf-8")
     overflow = project_rules.remember(str(workspace), "una de más")
 
     assert overflow["status"] == "error"
     assert str(project_rules.MAX_MEMORY_ENTRIES) in overflow["error"]
-    assert (workspace / ".nova" / "MEMORY.md").read_text(encoding="utf-8") == before
+    assert (workspace / ".fathom" / "MEMORY.md").read_text(encoding="utf-8") == before
 
 
 def test_remember_refuses_an_oversized_memory_file(workspace):
-    memory = workspace / ".nova" / "MEMORY.md"
+    memory = workspace / ".fathom" / "MEMORY.md"
     memory.parent.mkdir(parents=True, exist_ok=True)
     memory.write_text("x" * (project_rules.MAX_MEMORY_FILE_BYTES + 10), encoding="utf-8")
 
@@ -227,7 +227,7 @@ def test_remember_refuses_an_oversized_memory_file(workspace):
 
 
 def test_remember_keeps_prose_the_user_wrote_first(workspace):
-    memory = workspace / ".nova" / "MEMORY.md"
+    memory = workspace / ".fathom" / "MEMORY.md"
     memory.parent.mkdir(parents=True, exist_ok=True)
     memory.write_text("Convenciones del equipo:\n- ya había una nota\n", encoding="utf-8")
 
@@ -245,8 +245,8 @@ def test_remember_can_target_the_user_own_memory_file(workspace, tmp_path):
     result = project_rules.remember(str(workspace), "preferir respuestas cortas", scope="global", home=str(home))
 
     assert result["status"] == "success"
-    assert (home / ".nova" / "MEMORY.md").is_file()
-    assert not (workspace / ".nova" / "MEMORY.md").exists()
+    assert (home / ".fathom" / "MEMORY.md").is_file()
+    assert not (workspace / ".fathom" / "MEMORY.md").exists()
 
 
 def test_memory_survives_a_giant_project_rules_file(workspace):
@@ -268,7 +268,7 @@ def test_memory_notes_cannot_close_the_rules_tag(workspace):
 
 
 def test_read_memory_ignores_a_file_without_bullets(workspace):
-    memory = workspace / ".nova" / "MEMORY.md"
+    memory = workspace / ".fathom" / "MEMORY.md"
     memory.parent.mkdir(parents=True, exist_ok=True)
     memory.write_text("solo párrafos, sin listas\n", encoding="utf-8")
 

@@ -738,7 +738,7 @@ class NovaWebBridge:
     def get_command_catalog(self) -> List[Dict[str, str]]:
         """Lo que el compositor puede autocompletar con `/`: sólo lo que de verdad se entiende.
 
-        Son los comandos de `.nova/commands` y `~/.nova/commands`, los prompts MCP y
+        Son los comandos de `.fathom/commands` y `~/.fathom/commands`, los prompts MCP y
         `/help`. Los comandos de la REPL (`/compact`, `/modo`) no están aquí porque la
         GUI los ofrece con sus botones; escribirlos a mano no haría nada.
         """

@@ -81,7 +81,7 @@ def _count_diff(before: Optional[bytes], after: Optional[bytes]) -> Optional[Tup
 def _atomic_write_bytes(path: str, data: bytes) -> None:
     directory = os.path.dirname(path)
     os.makedirs(directory, exist_ok=True)
-    handle, temp = tempfile.mkstemp(prefix=".nova-", dir=directory)
+    handle, temp = tempfile.mkstemp(prefix=".fathom-", dir=directory)
     try:
         with os.fdopen(handle, "wb") as stream:
             stream.write(data)

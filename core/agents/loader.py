@@ -1,4 +1,4 @@
-"""Custom subagent roles from ``.nova/agents/*.md``.
+"""Custom subagent roles from ``.fathom/agents/*.md``.
 
 Each file adds a role the model can ask ``spawn_subagent`` for. The body is the
 role prompt; frontmatter may carry ``description`` and ``name``. Custom roles
@@ -61,9 +61,9 @@ class AgentLoader:
     def _compose_dirs(self) -> List[str]:
         dirs = list(self.extra_dirs)
         if self.project_dir:
-            dirs.append(os.path.join(self.project_dir, ".nova", "agents"))
+            dirs.append(os.path.join(self.project_dir, ".fathom", "agents"))
         if self.home_dir:
-            dirs.append(os.path.join(self.home_dir, ".nova", "agents"))
+            dirs.append(os.path.join(self.home_dir, ".fathom", "agents"))
         return dirs
 
     def set_project_dir(self, base_path: str) -> None:

@@ -26,7 +26,7 @@ def sessions_dir(tmp_path, monkeypatch):
 def _runner(tmp_path, event, body, matcher="*"):
     script = tmp_path / "hook.py"
     script.write_text(body, encoding="utf-8")
-    hooks_dir = tmp_path / ".nova"
+    hooks_dir = tmp_path / ".fathom"
     hooks_dir.mkdir(exist_ok=True)
     (hooks_dir / "hooks.json").write_text(
         json.dumps(
@@ -388,7 +388,7 @@ def test_a_broken_notification_hook_does_not_break_the_turn(tmp_path):
 def test_a_typo_in_an_event_name_is_reported_not_swallowed(tmp_path):
     script = tmp_path / "hook.py"
     script.write_text("import sys\nsys.stdin.read()\nprint('allow')\n", encoding="utf-8")
-    hooks_dir = tmp_path / ".nova"
+    hooks_dir = tmp_path / ".fathom"
     hooks_dir.mkdir(exist_ok=True)
     (hooks_dir / "hooks.json").write_text(
         json.dumps(

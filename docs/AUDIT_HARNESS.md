@@ -45,13 +45,13 @@ Antes de hablar de huecos, lo que no falta:
 | Revisor automático | clasificador de modo auto | `auto_review` con LLM, falla cerrado | no | **`policy.auto_review` opt-in** (ALLOW explícito, tope por turno, falla cerrado) | Hecho: opt-in; duplica latencia |
 | Hooks | ~30 eventos, 5 tipos de handler | 12 eventos, `hooks.json`, hash-pinned | plugins JS/TS | `hooks.json` con 9 eventos (`PreToolUse`, `PostToolUse`, `UserPromptSubmit`, `Stop`, `SubagentStop`, `SessionStart`, `PreCompact`, `SessionEnd`, `Notification`), fail-closed en los tres bloqueantes | Hecho: llega a compactar y cerrar sesión; el JSON del hook viaja en UTF-8 por stdin y su salida se decodifica en UTF-8 con el codepage de la consola como red, así que el idioma del sistema ya no cambia el veredicto;  falta el tipo prompt/agent, a propósito: costaría una llamada al modelo por acción |
 | Skills | `SKILL.md` + frontmatter | `SKILL.md`, listado ~2 % del contexto | `SKILL.md` | `SKILL.md` + `load_skill` (divulgación progresiva) | Hecho |
-| Comandos propios | `.claude/commands/*.md` | prompts guardados | `.opencode/commands/*.md` con `$ARGUMENTS` | `.nova/commands/*.md` con `$ARGUMENTS`, `$1`..`$9`, `@ruta`, sin shell | Hecho |
+| Comandos propios | `.claude/commands/*.md` | prompts guardados | `.opencode/commands/*.md` con `$ARGUMENTS` | `.fathom/commands/*.md` con `$ARGUMENTS`, `$1`..`$9`, `@ruta`, sin shell | Hecho |
 | Menciones `@archivo` | `@ruta` en el prompt | `@` en la TUI | `@` en la TUI | **`@ruta` en cualquier mensaje** (máx. 3, 6000 caracteres, secretos y rutas externas excluidos, tolerante con correos y rutas inexistentes) | Hecho |
-| Autocompletado al escribir | `/` y `@` con desplegable en la TUI | `/` comandos y rutas con completion | completion de comandos y archivos | **desplegable sobre el compositor de la GUI**: `/` al inicio de línea ofrece el catálogo vivo del momento (`.nova/commands/`, prompts MCP y `help`) y `@` dentro de cualquier palabra busca con la herramienta `glob`, así que hereda sus podas (`venv/`, `node_modules/`) y su exclusión de secretos; flechas y `Tab` recorren y completan, `Enter` completa y —si lo escrito ya es exacto— envía, `Escape` cierra el desplegable antes de plantearse detener el turno, y una respuesta que llega tarde se descarta si el usuario ya escribió otra cosa | Hecho en la GUI, y solo con lo que `_prepare_input` de verdad expande; la REPL sigue siendo de texto corrido, sin desplegable |
-| Agentes propios | `.claude/agents/*.md` | perfiles TOML | `.opencode/agents/*.md` | `.nova/agents/*.md` como roles de subagente | Hecho: rol de solo lectura |
+| Autocompletado al escribir | `/` y `@` con desplegable en la TUI | `/` comandos y rutas con completion | completion de comandos y archivos | **desplegable sobre el compositor de la GUI**: `/` al inicio de línea ofrece el catálogo vivo del momento (`.fathom/commands/`, prompts MCP y `help`) y `@` dentro de cualquier palabra busca con la herramienta `glob`, así que hereda sus podas (`venv/`, `node_modules/`) y su exclusión de secretos; flechas y `Tab` recorren y completan, `Enter` completa y —si lo escrito ya es exacto— envía, `Escape` cierra el desplegable antes de plantearse detener el turno, y una respuesta que llega tarde se descarta si el usuario ya escribió otra cosa | Hecho en la GUI, y solo con lo que `_prepare_input` de verdad expande; la REPL sigue siendo de texto corrido, sin desplegable |
+| Agentes propios | `.claude/agents/*.md` | perfiles TOML | `.opencode/agents/*.md` | `.fathom/agents/*.md` como roles de subagente | Hecho: rol de solo lectura |
 | Subagentes | fondo, 20 concurrentes, profundidad 3, worktree | paralelos, `/subagents` | primario/subagente | **lote de hasta 4 con `tasks`, solapados con backend de nube (`agent.max_parallel_subagents`, defecto 2)**; en local siguen en serie porque el motor tiene un único contexto; consentimiento único que lista todas las tareas; el hijo no recibe callback humana y su muro de solo lectura se mide por nombre canónico, así que un alias no le abre la escritura | Hecho dentro del presupuesto de 4 GB: paralelo solo donde no cuesta RAM |
 | Plugins | marketplaces | plugins con hooks/skills | plugins npm/Bun | no | Posponer: sin ecosistema |
-| Memoria de proyecto | `CLAUDE.md` jerárquico | `AGENTS.md` + memoria v2 | `AGENTS.md` | `AGENTS.md`/`FATHOM.md` de raíz + **misma convención en subcarpetas al leer** + `~/.nova/AGENTS.md` + RAG | Hecho: raíz, subcarpetas y global |
+| Memoria de proyecto | `CLAUDE.md` jerárquico | `AGENTS.md` + memoria v2 | `AGENTS.md` | `AGENTS.md`/`FATHOM.md` de raíz + **misma convención en subcarpetas al leer** + `~/.fathom/AGENTS.md` + RAG | Hecho: raíz, subcarpetas y global |
 | Arranque de proyecto (`/init`) | `/init`: el modelo analiza el repo y escribe `CLAUDE.md` | `codex init`: genera la plantilla de `AGENTS.md` | no verificado | **`--init`/`--iniciar`, `/init [-f]` y `POST /init` escriben `AGENTS.md` midiendo el disco, sin pedirle una palabra al modelo**: lenguaje por extensión, carpetas por peso y solo los comandos que el proyecto declara (`pyproject.toml`/`pytest.ini`/`requirements.txt`, `scripts` de `package.json` con el gestor real según el lockfile, `Makefile`, `Cargo.toml`, `go.mod`, `pom.xml`, `compose.yaml`). Recorrido con las mismas podas que `glob` (sin `node_modules`/`.git`/venv, sin seguir enlaces, corte a 4000 archivos avisado), nunca copia el contenido de un archivo, no pisa un `AGENTS.md` existente salvo `-f`, avisa si convivía con `FATHOM.md`/`CLAUDE.md`, escribe atómico y el resultado cabe entero en los 800 caracteres que el lector de reglas concede a la raíz | Hecho, y adaptado al modelo pequeño: donde ellos piden un resumen a un modelo grande, Fathom mide; con motor de nube seguiría faltando el resumen narrativo |
 | Compactación de contexto | `/compact` y auto-compact al llenar la ventana | no verificado | no verificado | **manual** (`--compact`, `/compact [N]`, `POST /sessions/<id>/compact`, botón Compactar): el modelo resume los turnos viejos, se guardan en `summary` y quedan los N últimos (6 por defecto); **automática en mitad de turno** (`agent.autocompact`): cuando el prompt llena la ventana el arnés dobla el principio del turno en un `[RESUMEN PREVIO]` en vez de borrar los pasos viejos, con tope de dobles (`autocompact_folds`, 0-4; 0 lo apaga), doble determinista gratis por defecto (`autocompact_model` para usar el modelo), veto de `PreCompact` con `matcher: auto` y recuento visible en la línea del turno y en `/context` | Hecho: manual y automática, con el dígito de dobles (`autocompacts`) en la traza |
 | Editar y reintentar | volver a un punto de la conversación | no verificado | `/undo` de turno | **botón Editar y reenviar por mensaje + `POST /sessions/<id>/edit`**: revierte archivos y transcripción hasta ese punto y devuelve el texto al compositor; si el turno ya no tiene snapshot lo dice en vez de fingir | Hecho: reutiliza el rebobinado por turnos |
@@ -91,7 +91,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
 1. **`SKILL.md` cableado.** El prompt lista solo `name` + `description`; el cuerpo
    se carga con `load_skill`, validado y acotado. Hecho en
    `core/skills/loader.py`, `core/tools/registry.py` y `core/agent/loop.py`.
-2. **Hooks `PreToolUse`/`PostToolUse`.** `.nova/hooks.json` opt-in, JSON por stdin,
+2. **Hooks `PreToolUse`/`PostToolUse`.** `.fathom/hooks.json` opt-in, JSON por stdin,
    `allow`/`ask`/`deny`, reescritura de argumentos, `deny` gana también en
    `autonomous` y fail-closed ante error. Dos tipos de handler: comando y **HTTP**
    (webhook que responde allow/ask/deny, con SSRF, allowlist previa al DNS y payload redactado). Ampliado después con
@@ -189,7 +189,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   bubblewrap en WSL2; la política de Fathom ya no afirma lo contrario.
 - **Skills con divulgación progresiva**: catálogo de nombre+descripción en el
   prompt y `load_skill` para el cuerpo; nada de cargar todos los `SKILL.md`.
-- **Hooks deterministas** (`.nova/hooks.json`, opt-in): nueve eventos con handlers de
+- **Hooks deterministas** (`.fathom/hooks.json`, opt-in): nueve eventos con handlers de
   comando. `PreToolUse` puede reescribir argumentos, pedir aprobación o denegar; un
   fallo bloquea. `UserPromptSubmit` corre antes del modelo y su stdout entra como
   `<hook_context>` (deny/exit 2 rechaza el turno sin gastar tokens; un fallo también
@@ -201,7 +201,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   turno. `PreCompact` sí es bloqueante: un hook roto deja la conversación intacta en vez de
   recortarla a ciegas, y su `matcher` es el disparador (`manual`/`auto`). `Notification` avisa
   cuando un turno queda esperando aprobación; `SessionEnd` corre en `shutdown()`.
-- **Memoria durable del proyecto** (`# nota`, `/recordar`, `--recordar`, `POST /memory`): una línea por nota en `.nova/MEMORY.md`, deduplicada, con tope por nota (400), por archivo (60 notas / 32 KB), redacción de credenciales antes de escribir y presupuesto propio en el prompt. El modelo no puede escribir ahí, a propósito.
+- **Memoria durable del proyecto** (`# nota`, `/recordar`, `--recordar`, `POST /memory`): una línea por nota en `.fathom/MEMORY.md`, deduplicada, con tope por nota (400), por archivo (60 notas / 32 KB), redacción de credenciales antes de escribir y presupuesto propio en el prompt. El modelo no puede escribir ahí, a propósito.
 - **Reglas de permiso por proyecto** con última-gana y `external_directory`;
   los muros de secretos y comandos destructivos siguen por encima de las reglas.
 - **Reglas por pieza ejecutable**: una regla `allow` sobre `npm run *` autorizaba también el
@@ -288,12 +288,12 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   pendiente se resuelve como `cancelled` al reanudar, no se ejecuta. El turno
   termina con `stop_reason=user_cancelled` y texto explícito; `POST /abort` no
   espera el cerrojo del turno y la UI/REPL comparten la misma vía.
-- **Comandos y agentes propios**: `.nova/commands/*.md` se leen de la carpeta del proyecto y de
+- **Comandos y agentes propios**: `.fathom/commands/*.md` se leen de la carpeta del proyecto y de
   la del usuario (hasta 200 archivos por carpeta, `description` en el frontmatter y reescaneo
   cuando la carpeta cambia, así que un comando recién escrito vale desde el mensaje siguiente) y se
   invocan con `/nombre argumentos`; la plantilla admite `$ARGUMENTS` y `$1`..`$9` (con o sin
   llaves, con comillas respetadas por `shlex`)
-  y `@ruta` (sin shell, sin `.env`, sin rutas externas); `.nova/agents/*.md` añaden roles a
+  y `@ruta` (sin shell, sin `.env`, sin rutas externas); `.fathom/agents/*.md` añaden roles a
   `spawn_subagent` sin quitarles el muro de solo lectura. `/help` los lista en CLI y UI.
   El `@ruta` se envuelve en `<untrusted_file>` y se corta a 60 KB; si el argumento no encaja en el
   tamaño (`$ARGUMENTS` a 4 KB) se trunca; si la plantilla no usa los argumentos, se añaden al final
@@ -381,7 +381,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   contra el servidor), workspace, carpeta de sesiones, hooks, servidores LSP, MCP (comando en `PATH`,
   URL https o loopback) y espacio libre. Cada línea es `[ok]`, `[warn]` o `[fail]` con pista; un
   `fail` devuelve código 1 y `--doctor --json` / `GET /doctor` entregan el mismo informe a scripts.
-- **Reglas globales de usuario**: `~/.nova/AGENTS.md` (o `FATHOM.md`) acompaña a las del proyecto
+- **Reglas globales de usuario**: `~/.fathom/AGENTS.md` (o `FATHOM.md`) acompaña a las del proyecto
   con menor prioridad y un tope de 600 caracteres; el proyecto conserva la mayor parte del
   presupuesto y ambos archivos están enjaulados y neutralizados.
 - **Memoria jerárquica de proyecto**: las reglas de la raíz entran en el prompt de sistema; al leer
@@ -395,7 +395,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   regenerar) escriben `AGENTS.md` **sin una sola generación**: `_scan` recorre el árbol una vez con
   las podas de `glob` (21 carpetas de herramienta fuera), `_commands` solo devuelve lo que el
   repo declara y `render` ensambla bloques hasta 780 caracteres porque `project_rules.load` deja
-  800 a la raíz (1600 de presupuesto menos 400 reservados a `~/.nova` y 400 a las notas), así que el
+  800 a la raíz (1600 de presupuesto menos 400 reservados a `~/.fathom` y 400 a las notas), así que el
   archivo llega entero al modelo y no recortado a mitad de frase. No copia el contenido de ningún
   archivo, no pisa un `AGENTS.md` que ya exista (lo dice con sus bytes y manda a `-f`), no escribe a
   través de un enlace, avisa si convivía con `FATHOM.md`/`CLAUDE.md`, y lo hace con temporal +
@@ -476,7 +476,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   detalle en `logs/real_model_eval.json`. Los evals con gateway guionizado siguen
   midiendo el arnés, no al modelo.
 - **Evals multi-turno (`evals/flows.jsonl`)**: doce historias contra el `Orchestrator` real con workspace, sesiones, traces, memoria y snapshots redirigidos a un directorio temporal: rebobinar archivos y charla con su diffstat y su diff, `/compact` con el resumen llegando al prompt del turno siguiente y el recorte ya no, **auto-compact a mitad de turno** (ventana prestada de 1200 tokens para desbordar en cinco lecturas: el doble deja `f1.txt` y su `MARCA1` en el prompt final, la petición sigue ahí, `/context` lo lista como "resumen de charla" y `calls: 6` prueba que el doble extractivo no cuesta ni una generación extra), lote de subagentes en paralelo con API frente a serie con motor local, nota durable, comando en segundo plano, reglas de permiso por pieza y por objeto (incluido el parche que intenta esconder un segundo archivo tras un `\r`), el muro de solo lectura de un hijo que prueba a escribir por alias, el turno de `apply_patch` que se rebobina: tras el parche el manifiesto trae los tres archivos (`file_count: 3`, `+2 −2`) y al volver atrás el `Update` recupera su texto, el `Delete` vuelve a existir y el `Add` desaparece, y el **cambio de carpeta desde dentro** (`proyecto_nueva_carpeta`): dos turnos escribiendo en la raíz, `/proyecto nueva` (creada por el arnés), el rebobinado del turno anterior se niega con "otra carpeta" y deja `primero.txt`/`segundo.txt` intactos, el turno siguiente escribe `tercero.txt` y acaba en `nueva/tercero.txt` sin dejar nada en la vieja, y el manifiesto del turno nuevo no trae `otra_carpeta` marcada. Cada flujo trae sus reglas y su modo de permiso por el camino real (`config.yaml` → `Settings` → `PolicyEngine`), no construidas a mano: el modo se escribía bajo `agent:` en el config temporal, que es una sección que `Settings` no lee, así que un flujo marcado `autonomous` corría en `balanced` y sus pasos `permission` medían otro modo. Se verificó por mutación que los flujos fallan cuando se rompe cada una de esas piezas; el de auto-compact se comprobó apagando `agent.autocompact` (falla por `autocompacts=0` y por las marcas que faltan) y encendiendo `agent.autocompact_model` (falla por `calls=7 != 6`), y el de cambio de carpeta dejando `PolicyEngine.set_root` sin efecto (no aparece `nueva/tercero.txt` y `tercero.txt` se queda en la raíz vieja) y anulando `CheckpointStore._foreign_root` (el rebobinado ajeno daría éxito).
-- **El run de evals es hermético con el estado real**: `python evals/run_evals.py` no deja ni una línea en `data/` ni en `logs/` del repo. Antes sí: el `Tracer` y la `MemoryEngine` se abren en `Orchestrator.__init__` con las rutas del repo y el bucle conserva sus propias referencias, así que reasignarlos después no cortaba nada — cada corrida de CI añadía ~15 KB de trazas y ~1.3 KB de auditoría (con eventos falsos de `write_file success`) al historial del usuario y reescribía su memoria de largo plazo. Ahora las rutas de observabilidad van en el `config.yaml` temporal del flujo y se reasigna también la memoria del bucle; `test_toda_la_bateria_de_evals_deja_el_repo_intacto` congela el hash de cada archivo de `data/`, `logs/` y `.nova/` alrededor de la batería completa.
+- **El run de evals es hermético con el estado real**: `python evals/run_evals.py` no deja ni una línea en `data/` ni en `logs/` del repo. Antes sí: el `Tracer` y la `MemoryEngine` se abren en `Orchestrator.__init__` con las rutas del repo y el bucle conserva sus propias referencias, así que reasignarlos después no cortaba nada — cada corrida de CI añadía ~15 KB de trazas y ~1.3 KB de auditoría (con eventos falsos de `write_file success`) al historial del usuario y reescribía su memoria de largo plazo. Ahora las rutas de observabilidad van en el `config.yaml` temporal del flujo y se reasigna también la memoria del bucle; `test_toda_la_bateria_de_evals_deja_el_repo_intacto` congela el hash de cada archivo de `data/`, `logs/` y `.fathom/` alrededor de la batería completa.
 - **Evals offline ampliadas**: la batería guionizada cubre `apply_patch` multiarchivo
   (añadir, actualizar y borrar con `files_absent`), `glob` y la recuperación de una
   edición fallida reescribiendo el archivo. Fue lo que destapó que `apply_patch` no
@@ -821,7 +821,7 @@ diagnósticos LSP de Codex, fecha exacta de OpenCode 2.0 y semántica de su Code
   **`!` en las plantillas** —el loader no ejecuta shell a propósito y el test lo exige por dos
   vías: el `!whoami` sigue literal en el prompt y el fuente del módulo no contiene ninguna puerta
   (`subprocess`, `run_command`, `os.system`, `Popen`, `exec(`).
-  Dos hallazgos del sondeo eran falsos: el `render_json` descartado de `nova.py:656` sí devuelve
+  Dos hallazgos del sondeo eran falsos: el `render_json` descartado de `fathom.py:656` sí devuelve
   su código (la rama de `--carpeta` inválida termina en `return 2`, probado ya en
   `tests/test_project_folder.py`) y el alias implícito `www.` de `host_allowed` ya tenía test; lo
   que faltaba era la frase en `docs/POLICY.md` §5, que ahora dice que `example.com` autoriza

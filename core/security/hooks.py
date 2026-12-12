@@ -1,6 +1,6 @@
 """Project command hooks, opt-in and fail-closed.
 
-`.nova/hooks.json` maps events to shell commands. Each command receives one JSON
+`.fathom/hooks.json` maps events to shell commands. Each command receives one JSON
 object on stdin and may answer with `allow`, `ask` or `deny`, plus optional
 rewritten arguments. Hook commands may only narrow what the policy allows:
 `allow` never bypasses a policy denial or an `.env`/private-key wall, `deny`
@@ -54,7 +54,7 @@ CONTEXT_EVENTS = ("UserPromptSubmit", "SessionStart", "PreCompact")
 # These filter by `matcher`: tool name, subagent role or compact/end trigger.
 MATCHED_EVENTS = TOOL_EVENTS + ("SubagentStop", "PreCompact", "SessionEnd")
 ACTIONS = {"allow", "ask", "deny"}
-HOOK_FILE = os.path.join(".nova", "hooks.json")
+HOOK_FILE = os.path.join(".fathom", "hooks.json")
 MAX_HOOKS = 20
 MAX_TIMEOUT_SEC = 15
 MAX_OUTPUT_CHARS = 4096

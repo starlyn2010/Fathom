@@ -169,7 +169,7 @@ def test_session_id_traversal_is_rejected(session_env, tmp_path):
 
     assert not SessionManager.save_session({"id": "../escape", "messages": []})
     assert outside.read_text(encoding="utf-8") == '{"id": "escape", "messages": []}'
-    assert not (tmp_path / "escape.json.nova").exists()
+    assert not (tmp_path / "escape.json.fathom").exists()
 
 
 def test_session_roundtrip_redacts_and_clamps(session_env, monkeypatch):

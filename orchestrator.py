@@ -804,8 +804,8 @@ class Orchestrator:
             "",
             "- `/help` — esta lista.",
             "",
-            "Comandos del proyecto (`.nova/commands/*.md`) y del usuario "
-            "(`~/.nova/commands/*.md`):",
+            "Comandos del proyecto (`.fathom/commands/*.md`) y del usuario "
+            "(`~/.fathom/commands/*.md`):",
         ]
         catalog = self.commands.catalog()
         if catalog:

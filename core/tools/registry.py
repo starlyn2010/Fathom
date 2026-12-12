@@ -2019,7 +2019,7 @@ def _atomic_write(path: str, content: str) -> None:
     directory = os.path.dirname(path) or "."
     os.makedirs(directory, exist_ok=True)
     handle = tempfile.NamedTemporaryFile(
-        "w", encoding="utf-8", dir=directory, delete=False, suffix=".nova-tmp"
+        "w", encoding="utf-8", dir=directory, delete=False, suffix=".fathom-tmp"
     )
     try:
         handle.write(content)

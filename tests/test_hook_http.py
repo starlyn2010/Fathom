@@ -49,7 +49,7 @@ def endpoint():
 
 
 def _runner(tmp_path, body: dict, host_check=None):
-    folder = tmp_path / ".nova"
+    folder = tmp_path / ".fathom"
     folder.mkdir(exist_ok=True)
     (folder / "hooks.json").write_text(json.dumps(body), encoding="utf-8")
     return HookRunner(str(tmp_path), enabled=True, host_check=host_check)
@@ -201,7 +201,7 @@ def test_command_and_url_together_is_refused(tmp_path, endpoint):
 
 
 def test_disabled_hooks_never_talk_to_the_network(tmp_path, endpoint):
-    folder = tmp_path / ".nova"
+    folder = tmp_path / ".fathom"
     folder.mkdir(exist_ok=True)
     (folder / "hooks.json").write_text(json.dumps(_pre_hook(endpoint)), encoding="utf-8")
     runner = HookRunner(str(tmp_path), enabled=False)
@@ -230,8 +230,8 @@ def test_the_orchestrator_hands_its_allowlist_to_the_hook_runner(tmp_path, monke
 
     workspace = tmp_path / "proyecto"
     workspace.mkdir()
-    (workspace / ".nova").mkdir()
-    (workspace / ".nova" / "hooks.json").write_text(
+    (workspace / ".fathom").mkdir()
+    (workspace / ".fathom" / "hooks.json").write_text(
         json.dumps({"hooks": {"PreToolUse": [{"matcher": "*", "url": "https://ci.example.com/hook"}]}}),
         encoding="utf-8",
     )

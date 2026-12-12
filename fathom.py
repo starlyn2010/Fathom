@@ -1,10 +1,10 @@
 """Fathom CLI — same agent harness as the GUI, zero browser/WebView overhead.
 
 Usage:
-    python nova.py "lee a.txt y resume"
-    python nova.py                 # sesión interactiva
-    python nova.py --backend gemini --api-model gemini-2.5-flash "tarea"
-    python nova.py --carpeta ~/Desktop/mi-web   # trabajar en esa carpeta
+    python fathom.py "lee a.txt y resume"
+    python fathom.py                 # sesión interactiva
+    python fathom.py --backend gemini --api-model gemini-2.5-flash "tarea"
+    python fathom.py --carpeta ~/Desktop/mi-web   # trabajar en esa carpeta
 """
 
 from __future__ import annotations
@@ -157,7 +157,7 @@ def render_context_lines(report: dict) -> list[str]:
 def repl_help_lines(catalog: list) -> list[str]:
     """Project commands and MCP prompts, for `/help` in the REPL."""
     if not catalog:
-        return ["[sin comandos de proyecto: crea .nova/commands/<nombre>.md]"]
+        return ["[sin comandos de proyecto: crea .fathom/commands/<nombre>.md]"]
     lines = []
     for item in catalog:
         name = str(item.get("name") or "").strip()
@@ -165,7 +165,7 @@ def repl_help_lines(catalog: list) -> list[str]:
             continue
         description = " ".join(str(item.get("description") or "").split())[:90]
         lines.append(f"  /{name}  {description or '(sin descripción)'}")
-    return lines or ["[sin comandos de proyecto: crea .nova/commands/<nombre>.md]"]
+    return lines or ["[sin comandos de proyecto: crea .fathom/commands/<nombre>.md]"]
 
 
 def render_shell_lines(report: dict) -> list[str]:
@@ -243,7 +243,7 @@ REPL_HELP = """Comandos de la REPL:
   /context             qué partes del prompt ocupan la ventana de contexto
   /comandos            lista los comandos en segundo plano
   /parar <id>          termina uno de esos comandos y sus hijos
-  /recordar <nota>     guarda una nota durable en .nova/MEMORY.md (-g: en ~/.nova)
+  /recordar <nota>     guarda una nota durable en .fathom/MEMORY.md (-g: en ~/.fathom)
   /undo                deshace el último turno
   /checkpoints         lista los checkpoints de la sesión
   /diff <id>           muestra en texto lo que ese turno cambió
@@ -565,12 +565,12 @@ def main() -> int:
         "--recordar",
         default="",
         metavar="NOTA",
-        help="guarda una nota durable en .nova/MEMORY.md y sale",
+        help="guarda una nota durable en .fathom/MEMORY.md y sale",
     )
     parser.add_argument(
         "--nota-global",
         action="store_true",
-        help="con --recordar, guarda la nota en ~/.nova/MEMORY.md en vez del proyecto",
+        help="con --recordar, guarda la nota en ~/.fathom/MEMORY.md en vez del proyecto",
     )
     parser.add_argument(
         "--init",

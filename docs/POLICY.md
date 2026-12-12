@@ -132,40 +132,40 @@ policy:
 
 ### 2.2 Hooks de proyecto (opt-in)
 
-Con `agent.hooks: true`, Fathom lee `.nova/hooks.json`:
+Con `agent.hooks: true`, Fathom lee `.fathom/hooks.json`:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
-      {"matcher": "write_file|edit_file", "command": ["python", ".nova/check.py"], "timeout_sec": 10}
+      {"matcher": "write_file|edit_file", "command": ["python", ".fathom/check.py"], "timeout_sec": 10}
     ],
     "PostToolUse": [
-      {"matcher": "run_command", "command": "python .nova/audit.py"}
+      {"matcher": "run_command", "command": "python .fathom/audit.py"}
     ],
     "UserPromptSubmit": [
-      {"command": "python .nova/branch.py"}
+      {"command": "python .fathom/branch.py"}
     ],
     "Stop": [
-      {"command": "python .nova/tests.py"}
+      {"command": "python .fathom/tests.py"}
     ],
     "SubagentStop": [
-      {"matcher": "explorer", "command": "python .nova/evidence.py"}
+      {"matcher": "explorer", "command": "python .fathom/evidence.py"}
     ],
     "PreToolUse": [
       {"matcher": "write_file", "url": "https://ci.example.com/nova-hook"}
     ],
     "SessionStart": [
-      {"command": "python .nova/environment.py"}
+      {"command": "python .fathom/environment.py"}
     ],
     "PreCompact": [
-      {"matcher": "manual", "command": "python .nova/keep_notes.py"}
+      {"matcher": "manual", "command": "python .fathom/keep_notes.py"}
     ],
     "SessionEnd": [
-      {"command": "python .nova/cleanup.py"}
+      {"command": "python .fathom/cleanup.py"}
     ],
     "Notification": [
-      {"command": "python .nova/ping.py"}
+      {"command": "python .fathom/ping.py"}
     ]
   }
 }
@@ -208,7 +208,7 @@ Con `agent.hooks: true`, Fathom lee `.nova/hooks.json`:
 - Los hooks se ejecutan con el entorno depurado y `cwd` en el workspace, sin
   privilegios extra. Son código del proyecto: revísalos antes de activarlos.
 - Un nombre de evento mal escrito (`precompactor`, `PostToolUses`) no se calla:
-  se ignora pero queda en `warnings` de `.nova/hooks.json`, que `--doctor`
+  se ignora pero queda en `warnings` de `.fathom/hooks.json`, que `--doctor`
   muestra como `warn`. Un hook que nunca corre por un typo es peor que un aviso.
 
 ### 2.3 Cárcel de recursos por comando
@@ -495,7 +495,7 @@ No cubre (límites declarados):
   **no** el enmascarado ni la denegación de búsqueda; no se recomienda.
 - UI → Ajustes → máx. por archivo del RAG, o `config.yaml` →
   `hardware.rag_max_file_mb` (0 = automático, 1–256 MB).
-- Hooks → `agent.hooks: true` y `.nova/hooks.json` (ver §2.2).
+- Hooks → `agent.hooks: true` y `.fathom/hooks.json` (ver §2.2).
 - Cambios de política se prueban en `tests/test_policy_and_tools.py`,
   `tests/test_adversarial.py`, `tests/test_environment_and_aliases.py` y
   `tests/test_p0_features.py`; el gate exige `pytest`, `ruff`, `compileall` y

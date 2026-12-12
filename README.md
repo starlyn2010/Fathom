@@ -20,7 +20,7 @@ setup_nova.bat
 ```
 
 1. Pega una clave **gratis** en `.env`: `NOVA_GROQ_API_KEY` ([console.groq.com](https://console.groq.com)) o `NOVA_GEMINI_API_KEY` ([aistudio.google.com](https://aistudio.google.com))
-2. GUI: `start.bat` · CLI: `python nova.py "hola"` · diagnóstico: `python nova.py --doctor`
+2. GUI: `start.bat` · CLI: `python fathom.py "hola"` · diagnóstico: `python fathom.py --doctor`
 3. ¿Sin nube? Pon tus `.gguf` en `models/` y `backend: llama_cpp` en `config.yaml`
 
 ## Qué hace
@@ -47,13 +47,13 @@ setup_nova.bat
 ## CLI esencial
 
 ```
-python nova.py "tarea"            ejecuta una tarea
-python nova.py                    abre el REPL
-python nova.py --doctor           revisa hardware, backend, clave y workspace
-python nova.py --json --events    salida JSON + NDJSON por paso (aprobaciones se deniegan)
-python nova.py --serve            servidor local para la GUI
-python nova.py --checkpoints      lista checkpoints · --diff ID · --rewind ID
-python nova.py --sessions         sesiones guardadas · --fork · --export
+python fathom.py "tarea"            ejecuta una tarea
+python fathom.py                    abre el REPL
+python fathom.py --doctor           revisa hardware, backend, clave y workspace
+python fathom.py --json --events    salida JSON + NDJSON por paso (aprobaciones se deniegan)
+python fathom.py --serve            servidor local para la GUI
+python fathom.py --checkpoints      lista checkpoints · --diff ID · --rewind ID
+python fathom.py --sessions         sesiones guardadas · --fork · --export
 ```
 
 ## Arquitectura
@@ -62,7 +62,7 @@ python nova.py --sessions         sesiones guardadas · --fork · --export
 
 ## Referencia rápida
 
-**CLI** (`python nova.py ...`):
+**CLI** (`python fathom.py ...`):
 
 ```
 --api-model --backend --carpeta --checkpoints --compact --context --diff --doctor --events --export --fork --host --image --init --init-force --json --matar-shell --no-color --nota-global --port --recordar --rewind --rewind-scope --serve --session --sessions --shells --title --token --undo
