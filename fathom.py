@@ -57,6 +57,7 @@ def pick_approver(args):
 
 
 _live: dict = {}
+BOX_WIDTH = 73
 
 
 def _pt_session(orchestrator):
@@ -74,7 +75,13 @@ def _pt_session(orchestrator):
         os.makedirs(history_dir, exist_ok=True)
     except OSError:
         return None
-    style = Style.from_dict({"prompt": "#9d2f22 bold", "toolbar": "#6f6a5f"})
+    style = Style.from_dict(
+        {
+            "prompt": "#9d2f22 bold",
+            "box": "#8b8578",
+            "hint": "#6f6a5f",
+        }
+    )
     return PromptSession(
         history=FileHistory(os.path.join(history_dir, "cli_history")), style=style
     )
@@ -86,97 +93,126 @@ def _session(orchestrator):
     return _live["session"] or None
 
 
-def read_task(orchestrator) -> str:
-    """Una linea del usuario: caja fija abajo si hay terminal real, si no la simple."""
+def _box_top(label: str) -> str:
+    head = f"\u250c\u2500 {label} "
+    return head + "\u2500" * max(0, BOX_WIDTH - len(head)) + "\u2510"
+
+
+def _box_bottom() -> str:
+    return "\u2514" + "\u2500" * BOX_WIDTH + "\u2518"
+
+
+def _prompt_message():
+    from prompt_toolkit.formatted_text import HTML
+
+    return HTML(f"<box>{_box_top('Tu')}</box>\n<box>\u2502</box> <prompt>&gt;</prompt> ")
+
+
+def _toolbar(hint: str):
+    from prompt_toolkit.formatted_text import HTML
+
+    return HTML(f"<box>{_box_bottom()}</box>  <hint>{hint}</hint>")
+
+
+def read_task(orchestrator, hint: str = "") -> str:
+    """Una linea del usuario dentro de la caja, con historial si hay terminal real."""
     session = _session(orchestrator)
     if session is None:
         return cli_style.read_input("Tu")
-    from prompt_toolkit.formatted_text import HTML
+    return session.prompt(
+        _prompt_message(),
+        bottom_toolbar=lambda: _toolbar(hint or "\u2191 historial - /ayuda comandos - /salir"),
+    )
 
-    return session.prompt(HTML("<prompt>Tu</prompt> > "))
 
+def _live_run(orchestrator, action, session_id: str = ""):
+    """Corre action() en un hilo dejando la entrada viva: Enter guia, Esc interrumpe.
 
-def run_with_steer(orchestrator, line, session_id, on_step, images, cancel):
-    """Ejecuta el turno dejando la entrada viva: Enter guia al agente, Esc interrumpe."""
+    La aprobacion NO se pide desde el hilo del agente (competiria por la
+    terminal con el prompt): en modo vivo el turno devuelve needs_approval y el
+    bucle del REPL la pregunta y llama a orchestrator.resume().
+    """
     import threading
 
     box: dict = {}
 
     def work():
         try:
-            box["result"] = orchestrator.process_request(
-                line,
-                session_id=session_id,
-                persist=True,
-                on_step=on_step,
-                cancel=cancel,
-                images=images,
-            )
+            box["result"] = action()
         except BaseException as exc:  # noqa: BLE001 - se re-lanza en el hilo principal
             box["error"] = exc
 
-    worker = threading.Thread(target=work, daemon=True)
-    worker.start()
     session = _session(orchestrator)
-    if session is None:
-        worker.join()
-        if "error" in box:
-            raise box["error"]
-        return box.get("result")
-    from prompt_toolkit.formatted_text import HTML
-    from prompt_toolkit.key_binding import KeyBindings
-    from prompt_toolkit.patch_stdout import patch_stdout
-
-    state = {"abort": False}
-    keys = KeyBindings()
-
-    @keys.add("escape")
-    def _(event):
-        state["abort"] = True
-        orchestrator.abort_active()
-        cancel.set()
-        event.app.exit(result=None)
-
-    @keys.add("c-c")
-    def _(event):
-        state["abort"] = True
-        orchestrator.abort_active()
-        cancel.set()
-        event.app.exit(exception=KeyboardInterrupt)
-
-    def wake():
-        worker.join()
-        try:
-            session.app.exit(result=None)
-        except Exception:
-            pass
-
-    threading.Thread(target=wake, daemon=True).start()
-    toolbar = HTML(
-        "<toolbar>agente trabajando - Enter envia al vuelo - Esc interrumpe</toolbar>"
-    )
+    previous = None
+    if session is not None:
+        previous = getattr(orchestrator.loop, "approval_callback", None)
+        orchestrator.set_approval_callback(None)
+    worker = threading.Thread(target=work, daemon=True)
     try:
-        with patch_stdout(raw=True):
-            while worker.is_alive():
-                text = session.prompt(
-                    HTML("<prompt>Tu</prompt> > "),
-                    bottom_toolbar=lambda: toolbar,
-                    key_bindings=keys,
-                )
-                if state["abort"]:
-                    break
-                if text and text.strip():
-                    sent = orchestrator.steer_active(text.strip(), session_id)
-                    mark = "enviado" if sent.get("status") == "delivered" else "sin turno activo"
-                    print(
-                        cli_style.paint(f"  [{mark}: {text.strip()[:60]}]", "cyan"),
-                        flush=True,
-                    )
-    except KeyboardInterrupt:
-        state["abort"] = True
-        orchestrator.abort_active()
-        cancel.set()
-    worker.join()
+        worker.start()
+        if session is None:
+            worker.join()
+        else:
+            from prompt_toolkit.key_binding import KeyBindings
+            from prompt_toolkit.patch_stdout import patch_stdout
+
+            state = {"abort": False}
+            keys = KeyBindings()
+
+            @keys.add("escape")
+            def _(event):
+                state["abort"] = True
+                orchestrator.abort_active()
+                event.app.exit(result=None)
+
+            @keys.add("c-c")
+            def _(event):
+                state["abort"] = True
+                orchestrator.abort_active()
+                event.app.exit(exception=KeyboardInterrupt)
+
+            def wake():
+                worker.join()
+                try:
+                    session.app.exit(result=None)
+                except Exception:
+                    pass
+
+            threading.Thread(target=wake, daemon=True).start()
+            try:
+                with patch_stdout(raw=True):
+                    while worker.is_alive():
+                        text = session.prompt(
+                            _prompt_message(),
+                            bottom_toolbar=lambda: _toolbar(
+                                "agente trabajando - Enter envia al vuelo - Esc interrumpe"
+                            ),
+                            key_bindings=keys,
+                        )
+                        if state["abort"]:
+                            break
+                        if not worker.is_alive() and text is None:
+                            break
+                        if text and text.strip():
+                            sent = orchestrator.steer_active(text.strip(), session_id)
+                            mark = (
+                                "enviado"
+                                if sent.get("status") == "delivered"
+                                else "sin turno activo"
+                            )
+                            print(
+                                cli_style.paint(
+                                    f"  [{mark}: {text.strip()[:60]}]", "cyan"
+                                ),
+                                flush=True,
+                            )
+            except KeyboardInterrupt:
+                state["abort"] = True
+                orchestrator.abort_active()
+    finally:
+        worker.join()
+        if session is not None:
+            orchestrator.set_approval_callback(previous)
     if "error" in box:
         raise box["error"]
     return box.get("result")
@@ -990,6 +1026,10 @@ def main() -> int:
     if repl_images:
         print(f"[{len(repl_images)} imagen(es) se adjuntarán al primer turno]\n")
     repl_on_step = emit_step_json if args.events else print_step
+    if _session(orchestrator) is not None:
+        # La aprobacion pasa al bucle del REPL: el hilo del agente no puede
+        # leer la terminal mientras prompt_toolkit la tiene tomada.
+        orchestrator.set_approval_callback(None)
     while True:
         try:
             line = read_task(orchestrator).strip()
@@ -1166,9 +1206,43 @@ def main() -> int:
             continue
         cancel = threading.Event()
         try:
-            result = run_with_steer(
-                orchestrator, line, session_id, repl_on_step, repl_images, cancel
+            result = _live_run(
+                orchestrator,
+                lambda: orchestrator.process_request(
+                    line,
+                    session_id=session_id,
+                    persist=True,
+                    on_step=repl_on_step,
+                    cancel=cancel,
+                    images=repl_images,
+                ),
+                session_id,
             )
+            # En modo vivo la aprobacion la pregunta el REPL, no el hilo del agente.
+            while isinstance(result, dict) and result.get("status") == "needs_approval":
+                approval = result.get("approval") or {}
+                print()
+                print(
+                    cli_style.paint(
+                        f"  [!] Aprobacion requerida: {approval.get('tool')}",
+                        "yellow",
+                        bold=True,
+                    )
+                )
+                print(
+                    cli_style.paint(
+                        f"  {str(approval.get('preview') or '')[:900]}", "muted"
+                    )
+                )
+                answer = read_task(orchestrator, "aprobacion pendiente - s autoriza / n deniega")
+                allowed = answer.strip().lower() in {"s", "si", "sí", "y", "yes"}
+                result = _live_run(
+                    orchestrator,
+                    lambda ap_id=str(approval.get("id") or ""), ok=allowed: orchestrator.resume(
+                        ap_id, ok
+                    ),
+                    session_id,
+                )
         except KeyboardInterrupt:
             cancel.set()
             orchestrator.abort_active()
