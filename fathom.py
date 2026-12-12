@@ -215,7 +215,7 @@ def render(result: dict, show_steps: bool = True) -> None:
         # Un volcado enorme no es una respuesta: se enseña el principio y el final.
         text = text[:1500] + "\n...[recortado]...\n" + text[-1200:]
     if text:
-        print("\n" + cli_style.prompt("Fathom> ", "green") + cli_style.markdown_lite(text) + "\n")
+        print("\n" + cli_style.prompt("Fathom> ", "green") + cli_style.markdown_lite(cli_style.safe(text)) + "\n")
     if result.get("status") in {"error", "incomplete"}:
         print(
             cli_style.paint(

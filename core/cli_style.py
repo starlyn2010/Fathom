@@ -134,6 +134,15 @@ def prompt(label: str, color: str = "accent") -> str:
     return paint(label, color, bold=True)
 
 
+def safe(text: str) -> str:
+    """Texto imprimible aunque la consola no soporte algún carácter (emoji en cp1252)."""
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        return str(text).encode(encoding, "replace").decode(encoding, "replace")
+    except Exception:
+        return str(text)
+
+
 def _box_chars() -> tuple:
     """Caja de una linea si la consola puede dibujarla; ASCII si no."""
     encoding = str(getattr(sys.stdout, "encoding", "") or "utf-8")
