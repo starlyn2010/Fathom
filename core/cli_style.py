@@ -18,6 +18,7 @@ DIM = "\x1b[2m"
 
 _COLORS_256 = {
     "accent": "130",  # bermellón del sitio
+    "clay": "209",  # #DA7756 del arnés de Claude Code
     "green": "36",
     "red": "203",
     "yellow": "178",
@@ -168,3 +169,14 @@ def read_input(label: str = "Tu") -> str:
         raise
     print(paint(bot_l + dash * width + bot_r, "muted"))
     return line
+
+
+def glyph(symbol: str, fallback: str) -> str:
+    """El simbolo si la consola lo soporta; si no, el ASCII de respaldo."""
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        symbol.encode(encoding)
+        return symbol
+    except (LookupError, UnicodeEncodeError):
+        return fallback
+

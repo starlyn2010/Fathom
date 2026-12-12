@@ -93,6 +93,21 @@ def _session(orchestrator):
     return _live["session"] or None
 
 
+def _status_text(orchestrator) -> str:
+    """Lo que la barra inferior dice del motor: modelo, contexto y modo."""
+    if "status" not in _live:
+        try:
+            api = orchestrator.gateway.api_status()
+        except Exception:
+            api = {}
+        if api.get("enabled"):
+            engine = f"{api.get('provider')} - {api.get('model')}"
+        else:
+            engine = "modelo local"
+        _live["status"] = f"{engine} - ctx {orchestrator.context_window}"
+    return _live["status"]
+
+
 def _box_top(label: str) -> str:
     head = f"\u250c\u2500 {label} "
     return head + "\u2500" * max(0, BOX_WIDTH - len(head)) + "\u2510"
@@ -108,10 +123,12 @@ def _prompt_message():
     return HTML(f"<box>{_box_top('Tu')}</box>\n<box>\u2502</box> <prompt>&gt;</prompt> ")
 
 
-def _toolbar(hint: str):
+def _toolbar(orchestrator, hint: str):
     from prompt_toolkit.formatted_text import HTML
 
-    return HTML(f"<box>{_box_bottom()}</box>  <hint>{hint}</hint>")
+    return HTML(
+        f"<box>{_box_bottom()}</box>  <hint>{hint}  |  {_status_text(orchestrator)}</hint>"
+    )
 
 
 def read_task(orchestrator, hint: str = "") -> str:
@@ -121,8 +138,45 @@ def read_task(orchestrator, hint: str = "") -> str:
         return cli_style.read_input("Tu")
     return session.prompt(
         _prompt_message(),
-        bottom_toolbar=lambda: _toolbar(hint or "\u2191 historial - /ayuda comandos - /salir"),
+        bottom_toolbar=lambda: _toolbar(
+            orchestrator, hint or "\u2191 historial - /ayuda comandos - /salir"
+        ),
     )
+
+
+def _welcome_box(orchestrator) -> None:
+    """La tarjeta de bienvenida estilo Claude Code, con los datos de esta sesion."""
+    try:
+        api = orchestrator.gateway.api_status()
+    except Exception:
+        api = {}
+    engine = (
+        f"{api.get('provider')} - {api.get('model')}" if api.get("enabled") else "modelo local"
+    )
+    rows = [
+        " Welcome back!",
+        "",
+        " Tips for getting started",
+        "  1. Pide, edita archivos o ejecuta comandos.",
+        "  2. Sé específico para mejores resultados.",
+        "  3. /ayuda muestra comandos - /salir termina.",
+        "",
+        " Recent activity",
+        "  /sesiones lista tus conversaciones guardadas.",
+    ]
+    inner = BOX_WIDTH
+    print(
+        cli_style.paint(f"Fathom {orchestrator.version}", "accent", bold=True)
+        + cli_style.paint(f"  {engine}", "muted")
+    )
+    border = cli_style.paint("\u250c" + "\u2500" * inner + "\u2510", "muted")
+    side = cli_style.paint("\u2502", "muted")
+    print(border)
+    for row in rows:
+        print(side + cli_style.safe(row.ljust(inner)[:inner]) + side)
+    print(cli_style.paint("\u2514" + "\u2500" * inner + "\u2518", "muted"))
+    print(cli_style.paint(f" proyecto {orchestrator.workspace}", "muted"))
+    print()
 
 
 def _live_run(orchestrator, action, session_id: str = ""):
@@ -185,7 +239,8 @@ def _live_run(orchestrator, action, session_id: str = ""):
                         text = session.prompt(
                             _prompt_message(),
                             bottom_toolbar=lambda: _toolbar(
-                                "agente trabajando - Enter envia al vuelo - Esc interrumpe"
+                                orchestrator,
+                                "agente trabajando - Enter envia al vuelo - Esc interrumpe",
                             ),
                             key_bindings=keys,
                         )
@@ -357,7 +412,17 @@ def step_line(step: dict) -> str:
 
 
 def print_step(step: dict) -> None:
-    print(step_line(step), flush=True)
+    tool = str(step.get("tool") or "?")
+    status = str(step.get("status") or "")
+    ms = step.get("duration_ms")
+    timing = f" ({float(ms):.0f}ms)" if isinstance(ms, (int, float)) else ""
+    good = status in {"success", "ok"}
+    mark = cli_style.paint("\u00bb", "green" if good else ("yellow" if status == "denied" else "red"))
+    name = tool if good else f"{tool} {status or 'error'}"
+    print("  " + mark + " " + cli_style.paint(name, "white" if good else "muted") + cli_style.paint(timing, "muted"), flush=True)
+    preview = str(step.get("preview") or "").strip().split("\n")[0][:90]
+    if preview and preview.lower() not in tool.lower():
+        print(cli_style.paint(f"    \u00b7 {preview}", "muted"), flush=True)
 
 
 def json_step(step: dict) -> str:
@@ -1021,7 +1086,10 @@ def main() -> int:
         orchestrator.shutdown()
         return 0
 
-    print(cli_style.paint("Escribe tu tarea. /ayuda comandos · /salir salir", "muted") + "\n")
+    if quiet:
+        print("Escribe tu tarea. /ayuda comandos - /salir")
+    else:
+        _welcome_box(orchestrator)
     repl_images = list(args.image)
     if repl_images:
         print(f"[{len(repl_images)} imagen(es) se adjuntarán al primer turno]\n")
