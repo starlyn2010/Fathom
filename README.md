@@ -65,10 +65,8 @@ python fathom.py --sessions         sesiones guardadas · --fork · --export
 **CLI** (`python fathom.py ...`):
 
 ```
---api-model --backend --carpeta --checkpoints --compact --context --diff --doctor --events --export --fork --host --image --init --init-force --json --matar-shell --no-color --nota-global --port --recordar --rewind --rewind-scope --serve --session --sessions --shells --title --token --undo
+--api-model --backend --carpeta --checkpoints --compact --context --diff --doctor --events --export --fork --hive --host --image --init --init-force --json --matar-shell --name --no-color --nota-global --phrase --port --recordar --rewind --rewind-scope --serve --serve-now --session --sessions --shells --title --token --undo
 ```
-
-`--init` mide la carpeta y escribe `AGENTS.md` con lo que hay de verdad (`--init-force` lo regenera).
 
 ### Comandos de la REPL
 
@@ -78,7 +76,13 @@ python fathom.py --sessions         sesiones guardadas · --fork · --export
 
 `/abort` · `/approve` · `/chat` · `/checkpoints` · `/commands` · `/diff` · `/doctor` · `/health` · `/init` · `/memory` · `/profile` · `/shells` · `/shells/kill` · `/steer` · `/undo`
 
-**MCP**: cada llamada exige aprobación humana; los prompts del servidor se usan como /mcp__<servidor>__<prompt>.
+**Fathom Hive** (tus PCs como flota, sin servicios ajenos):
+
+`--hive connect` registra esta m?quina como nodo (manifiesto `.fathom/node.json` con la frase de la flota cifrada con tu token) · `--hive serve` levanta el servidor · `--hive status` muestra id, capacidad y huella · `--hive nodes` lista nodos · `--hive run <nodo> <tarea>` ejecuta trabajo remoto · `--hive send <archivo>` env?a un archivo cifrado con la frase de la flota.
+
+`--name` nombra el nodo, `--phrase` fija la frase compartida y `--serve-now` conecta y sirve.
+
+**MCP**: cada llamada exige aprobaci?n humana; los prompts del servidor se usan como /mcp__<servidor>__<prompt>.
 
 ## Licencia
 
