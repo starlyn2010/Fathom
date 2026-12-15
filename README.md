@@ -68,6 +68,8 @@ python fathom.py --sessions         sesiones guardadas · --fork · --export
 --api-model --backend --carpeta --checkpoints --compact --context --diff --doctor --events --export --fork --hive --host --image --init --init-force --json --matar-shell --name --no-color --nota-global --phrase --port --recordar --rewind --rewind-scope --serve --serve-now --session --sessions --shells --title --token --undo
 ```
 
+`--init` mide la carpeta y escribe `AGENTS.md` con lo que hay de verdad (`--init-force` lo regenera).
+
 ### Comandos de la REPL
 
 `/ayuda` · `/bifurcar` · `/cargar` · `/carpeta` · `/checkpoints` · `/comandos` · `/compact` · `/context` · `/contexto` · `/deshacer` · `/diff` · `/exit` · `/export` · `/exportar` · `/help` · `/imagen` · `/iniciar` · `/init` · `/nueva` · `/parar` · `/perfil` · `/proyecto` · `/quit` · `/recordar` · `/rewind` · `/salir` · `/sesion` · `/sesiones` · `/sessions` · `/shells` · `/undo`
