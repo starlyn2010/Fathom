@@ -1,0 +1,14 @@
+{
+  "name": "fathom-node",
+  "host": "127.0.0.1",
+  "port": 4096,
+  "token": "PGau8TxlWfiUQMdSLIynTHffEYnIypcw",
+  "phrase_b64": "RkhWMVKZwduMpvshL12MkoDVOQEuBg++W5R61Jq5F8Gqap00gpmo+jnWDCoRGLsy90GZ1DX73bA6AeLeE49ia5WDC8YCZRrZLEutyJrD9V9rSPxsemBZjg==",
+  "capabilities": [
+    "api:groq",
+    "model:qwen/qwen3.8-27b",
+    "agent",
+    "steer"
+  ],
+  "created_at": ""
+}

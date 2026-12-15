@@ -273,6 +273,130 @@ def _live_run(orchestrator, action, session_id: str = ""):
     return box.get("result")
 
 
+# ── Fathom Hive: tus PCs como una sola flota ─────────────────────────
+
+
+def _hive_node_args(args):
+    """Argumentos del subcomando hive, o None si no se usó."""
+    hive = getattr(args, "hive", None) or []
+    if not hive:
+        return None
+    return list(hive)
+
+
+def _hive_connect(orchestrator, args) -> int:
+    """Registra ESTA máquina como nodo y arranca su servidor Hive."""
+    from core.hive import HiveNode, load_node, save_node
+    from core.hive.crypto import HiveCrypto, new_phrase
+    from core.hive.node import capabilities, fingerprint, phrase_of
+
+    existing = load_node(orchestrator.base_path)
+    phrase = (
+        getattr(args, "phrase", "") or (phrase_of(existing) if existing else "") or new_phrase()
+    )
+    if existing is None:
+        from core.hive.node import new_node
+
+        existing = new_node(
+            getattr(args, "name", "") or "fathom-node",
+            getattr(args, "host", "0.0.0.0"),
+            int(getattr(args, "port", 4096)),
+            phrase,
+        )
+    existing.capabilities = capabilities(orchestrator)
+    path = save_node(orchestrator.base_path, existing, phrase=phrase)
+    print()
+    print(cli_style.paint("Nodo Hive", "accent", bold=True) + f"  {existing.name}")
+    print(f"  servidor  {existing.base_url}  (token: {len(existing.token)} chars)")
+    print(f"  frase     {phrase}")
+    print(f"  huella    {fingerprint(phrase)}  (copia la frase en el otro PC)")
+    print(f"  manifiesto {path}")
+    if getattr(args, "serve_now", False):
+        from core.server.local import serve
+
+        print(cli_style.paint("  arrancando servidor... (Ctrl+C para parar)", "muted"))
+        try:
+            return serve(orchestrator, existing.host, existing.port, existing.token or None)
+        finally:
+            orchestrator.shutdown()
+    print("  Para servir: fathom.py hive serve   (o levanta el servidor tú mismo)")
+    return 0
+
+
+def _hive_client_for(orchestrator, name: str = ""):
+    """Cliente para el nodo guardado en esta máquina (o el primero que haya)."""
+    from core.hive import HiveClient, load_node
+    from core.hive.node import phrase_of
+
+    node = load_node(orchestrator.base_path)
+    if node is None:
+        raise SystemExit(
+            "Esta máquina aún no es nodo Hive. Corre primero: fathom.py hive connect"
+        )
+    phrase = phrase_of(node) or ""
+    return HiveClient(node, phrase=phrase)
+
+
+def _hive_command(orchestrator, args, rest) -> int:
+    verb = rest[0] if rest else "status"
+    if verb == "connect":
+        return _hive_connect(orchestrator, args)
+    if verb == "serve":
+        from core.hive import load_node
+        from core.server.local import serve
+
+        node = load_node(orchestrator.base_path)
+        if node is None:
+            print("Esta máquina aún no es nodo Hive. Corre: fathom.py hive connect")
+            return 1
+        print(
+            cli_style.paint("Hive sirviendo", "accent", bold=True)
+            + f"  {node.name}@{node.base_url}"
+        )
+        try:
+            return serve(orchestrator, node.host, node.port, node.token or None)
+        finally:
+            orchestrator.shutdown()
+    if verb == "status":
+        from core.hive import load_node
+        from core.hive.node import phrase_of, fingerprint
+
+        node = load_node(orchestrator.base_path)
+        if node is None:
+            print("Esta máquina aún no es nodo Hive.")
+            return 1
+        phrase = phrase_of(node) or ""
+        print(f"nodo     {node.name}")
+        print(f"servidor {node.base_url}")
+        print(f"frase    {'configurada' if phrase else 'sin configurar'} ({fingerprint(phrase)})")
+        print(f"capacidades: {', '.join(node.capabilities or [])}")
+        return 0
+    if verb == "run":
+        if len(rest) < 3:
+            print('uso: fathom.py hive run <nodo> "tarea"')
+            return 2
+        client = _hive_client_for(orchestrator, rest[1])
+        result = client.chat(" ".join(rest[2:]))
+        text = str(result.get("text") or "")
+        print(f"Fathom@{rest[1]}> {text}" if text else f"[sin respuesta: {result}]")
+        return 0
+    if verb == "send":
+        if len(rest) < 2:
+            print("uso: fathom.py hive send <archivo>")
+            return 2
+        client = _hive_client_for(orchestrator)
+        result = client.send_file(rest[1])
+        print(f"enviado cifrado a {client.node.name}: {result.get('status')}")
+        return 0
+    if verb == "nodes":
+        client = _hive_client_for(orchestrator)
+        info = client.describe()
+        print(f"{info['name']}  {info['base_url']}  ({', '.join(info['capabilities'])})")
+        return 0
+    print("uso: fathom.py hive connect|serve|status|nodes|run <nodo> <tarea>|send <archivo>")
+    return 2
+
+
 def render_checkpoint_line(item: dict) -> str:
     """One checkpoint row: id, what it touches, the lines it changed, the chat."""
     prompt = str(item.get("prompt") or "").strip()
@@ -840,6 +964,10 @@ def main() -> int:
     parser.add_argument("--host", default="127.0.0.1", help="host de la API (loopback por defecto)")
     parser.add_argument("--port", type=int, default=4096, help="puerto de la API")
     parser.add_argument("--token", default="", help="token de la API (o NOVA_SERVER_TOKEN)")
+    parser.add_argument("--hive", nargs="+", default=None, help="Hive: connect | serve | status | nodes | run <nodo> <tarea> | send <archivo>")
+    parser.add_argument("--name", default="", help="nombre de este nodo Hive")
+    parser.add_argument("--phrase", default="", help="frase de la flota Hive (se copia en ambos PCs)")
+    parser.add_argument("--serve-now", action="store_true", help="al conectar, arranca el servidor Hive")
     parser.add_argument("--no-color", action="store_true", help="sin colores ANSI en la CLI")
     args = parser.parse_args()
     if getattr(args, "no_color", False):
@@ -1025,6 +1153,12 @@ def main() -> int:
             f"~{result.get('tokens_ahorrados', 0)} tokens ahorrados"
         )
         return 0
+
+    hive_rest = _hive_node_args(args)
+    if hive_rest is not None:
+        code = _hive_command(orchestrator, args, hive_rest)
+        orchestrator.shutdown()
+        return code
 
     if args.serve:
         from core.server.local import serve
