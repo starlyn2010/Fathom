@@ -40,3 +40,6 @@ docs/promotion/
 
 # historial de la CLI (local)
 .fathom/cli_history
+
+# manifiesto Hive local (token y frase cifrada)
+.fathom/node.json
